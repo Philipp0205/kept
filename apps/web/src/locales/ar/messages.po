@@ -6168,6 +6168,10 @@ msgstr "صندوق داخله، لم يُفتح"
 msgid "Box unpacked"
 msgstr "فُرِّغ الصندوق"
 
+#: src/components/display-prefs.tsx
+msgid "Box-first layout on phones"
+msgstr "الصناديق أولًا على الهاتف"
+
 #: src/components/moving/move-screen.tsx
 #: src/graph/graph-view.tsx
 #: src/routes/gallery.tsx
@@ -24661,6 +24665,10 @@ msgstr "غرف {fromName}"
 #: src/graph/floors-3d.tsx
 msgid "Rooms on no floor"
 msgstr "غرف بلا طابق"
+
+#: src/components/display-prefs.tsx
+msgid "Rooms, shelves and boxes come first; buttons and reports follow further down."
+msgstr "تظهر الغرف والرفوف والصناديق أولًا، والأزرار والتقارير في الأسفل."
 
 #: src/map/labels.ts
 msgid "Router"

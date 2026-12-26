@@ -9,7 +9,7 @@ import { signOut } from '@/api/auth';
 import { INV_IDS } from '@/api/inventory/mock/fixtures';
 import { IDS, signedOutScenario } from '@/api/mock/fixtures';
 import { paths } from '@/api/paths';
-import { legacyRegionToSend } from '@/lib/prefs';
+import { legacyRegionToSend, setBoxFirst } from '@/lib/prefs';
 import { findHeading, renderApp } from '@/test/app';
 import { expectLogicalOnly } from '@/test/render';
 
@@ -28,6 +28,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   vi.useRealTimers();
+  setBoxFirst(true);
 });
 
 describe('Settings → Me → Display', () => {
@@ -423,6 +424,28 @@ describe('Settings → Me → Display', () => {
     expect(localStorage.getItem('kept.placeTreeBeside')).toBe('always');
     await user.click(within(tree).getByRole('radio', { name: 'On wide screens' }));
     expect(localStorage.getItem('kept.placeTreeBeside')).toBeNull();
+    expectLogicalOnly();
+  });
+
+  it('turns the box-first layout on phones off and on, as a choice for this device', async () => {
+    const { user } = await renderApp('/settings');
+    await findHeading('Settings');
+    const name = 'Box-first layout on phones';
+    const toggle = screen.getByRole('switch', { name });
+    expect(toggle).toBeChecked();
+    // A phone's own choice, so nothing around it hides it there.
+    expect(toggle.closest('[class*="hidden"]:not([data-react-aria-hidden])')).toBeNull();
+    await user.click(toggle);
+    expect(toggle).not.toBeChecked();
+    expect(localStorage.getItem('kept.boxFirst')).toBe('off');
+    // Still off when the page is drawn again.
+    cleanup();
+    const again = await renderApp('/settings');
+    await findHeading('Settings');
+    expect(screen.getByRole('switch', { name })).not.toBeChecked();
+    await again.user.click(screen.getByRole('switch', { name }));
+    expect(screen.getByRole('switch', { name })).toBeChecked();
+    expect(localStorage.getItem('kept.boxFirst')).toBeNull();
     expectLogicalOnly();
   });
 

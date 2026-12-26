@@ -6168,6 +6168,10 @@ msgstr "Box inside, not opened"
 msgid "Box unpacked"
 msgstr "Box unpacked"
 
+#: src/components/display-prefs.tsx
+msgid "Box-first layout on phones"
+msgstr "Box-first layout on phones"
+
 #: src/components/moving/move-screen.tsx
 #: src/graph/graph-view.tsx
 #: src/routes/gallery.tsx
@@ -24661,6 +24665,10 @@ msgstr "Rooms of {fromName}"
 #: src/graph/floors-3d.tsx
 msgid "Rooms on no floor"
 msgstr "Rooms on no floor"
+
+#: src/components/display-prefs.tsx
+msgid "Rooms, shelves and boxes come first; buttons and reports follow further down."
+msgstr "Rooms, shelves and boxes come first; buttons and reports follow further down."
 
 #: src/map/labels.ts
 msgid "Router"

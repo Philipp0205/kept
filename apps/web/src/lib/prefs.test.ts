@@ -2,9 +2,11 @@
  * Device preferences: the languages, their Intl tags, content width, and
  * the pre-paint script in index.html, which must make the same choices before React loads.
  */
+import { renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import indexHtml from '../../index.html?raw';
 import {
+  BOX_FIRST_KEY,
   clampPlaceTreeWidth,
   formatLocale,
   initialLocale,
@@ -22,6 +24,7 @@ import {
   PLACE_TREE_WIDTH_KEY,
   parsePlaceTreeWidth,
   REGION_KEY,
+  setBoxFirst,
   setLocale,
   setPlaceTreeBeside,
   setPlaceTreeCollapsed,
@@ -29,6 +32,7 @@ import {
   setRegion,
   setThemePref,
   setWidthPref,
+  storedBoxFirst,
   storedPlaceTreeBeside,
   storedPlaceTreeCollapsed,
   storedPlaceTreeWidth,
@@ -46,6 +50,7 @@ afterEach(() => {
   setPlaceTreeWidth(PLACE_TREE_DEFAULT);
   setPlaceTreeCollapsed(false);
   setPlaceTreeBeside('wide');
+  setBoxFirst(true);
 });
 
 describe('languages', () => {
@@ -249,6 +254,26 @@ describe('the place tree beside the page (#505)', () => {
     expect(localStorage.getItem(PLACE_TREE_BESIDE_KEY)).toBeNull();
     localStorage.setItem(PLACE_TREE_BESIDE_KEY, 'sometimes');
     expect(storedPlaceTreeBeside()).toBe('wide');
+  });
+});
+
+describe('the box-first layout on phones', () => {
+  it('is on by default, stores only off, and reads anything else as on', () => {
+    expect(storedBoxFirst()).toBe(true);
+    setBoxFirst(false);
+    expect(localStorage.getItem(BOX_FIRST_KEY)).toBe('off');
+    expect(storedBoxFirst()).toBe(false);
+    setBoxFirst(true);
+    expect(localStorage.getItem(BOX_FIRST_KEY)).toBeNull();
+    localStorage.setItem(BOX_FIRST_KEY, 'sometimes');
+    expect(storedBoxFirst()).toBe(true);
+  });
+
+  it('is read back when the app starts again', async () => {
+    setBoxFirst(false);
+    vi.resetModules();
+    const { useBoxFirst } = await import('./prefs');
+    expect(renderHook(() => useBoxFirst()).result.current).toBe(false);
   });
 });
 

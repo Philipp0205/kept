@@ -57,6 +57,7 @@ import { sep, useFormat } from '@/lib/format';
 import { servedOverHttp } from '@/lib/https';
 import { useMediaQuery, WIDE } from '@/lib/media';
 import { usePersonalName } from '@/lib/personal-name';
+import { useBoxFirst } from '@/lib/prefs';
 import { cn } from '@/lib/utils';
 
 export const Route = createFileRoute('/_app/')({
@@ -83,10 +84,11 @@ function Home() {
   const hidden = useTwoFactorHidden();
   useChecklistSync(home.data);
   // On a phone the places come first, as you'd go to the room before the box: level with the date
-  // (order-0), which stays above them because it comes first in the page.
+  // (order-0), which stays above them because it comes first in the page. With the box-first layout
+  // off in Settings, a phone keeps the one-column order.
   const wide = useMediaQuery(WIDE);
-  // box-first
-  const placesFirst = !wide;
+  const boxFirst = useBoxFirst();
+  const placesFirst = boxFirst && !wide;
 
   if (locations.isPending || !me.data) {
     return (

@@ -70,6 +70,7 @@ import { locationAddress, locationIdOf, useCanonicalLocationAddress } from '@/li
 import { sep, useFormat } from '@/lib/format';
 import { useKindLabels, useLocationName, usePresetCopy, useRoleLabels } from '@/lib/labels';
 import { SHEET, useMediaQuery, WIDE } from '@/lib/media';
+import { useBoxFirst } from '@/lib/prefs';
 import { LocationMapLazy } from '@/map/lazy';
 import { LayoutSwitch, useRememberedLayout } from '@/map/remembered';
 
@@ -146,9 +147,11 @@ function LocationBody({ location }: { location: LocationDetail }) {
   const sheetFits = useMediaQuery(SHEET);
   const layout = remembered === 'table' && !sheetFits ? 'list' : remembered;
   // On a phone the list or grid comes first, as you walk in and look at the shelves: the reports
-  // and Add here follow it. A map or a graph leads its page already.
+  // and Add here follow it. A map or a graph leads its page already. Off in Settings → Me →
+  // Display, a phone keeps the desktop's order.
   const wide = useMediaQuery(WIDE);
-  const contentsFirst = !wide && layout !== 'map' && layout !== 'graph';
+  const boxFirst = useBoxFirst();
+  const contentsFirst = boxFirst && !wide && layout !== 'map' && layout !== 'graph';
 
   const meta = (
     <>

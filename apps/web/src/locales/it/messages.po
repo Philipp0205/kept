@@ -6168,6 +6168,10 @@ msgstr "Scatola dentro, non aperta"
 msgid "Box unpacked"
 msgstr "Scatolone disimballato"
 
+#: src/components/display-prefs.tsx
+msgid "Box-first layout on phones"
+msgstr "Prima le scatole sul telefono"
+
 #: src/components/moving/move-screen.tsx
 #: src/graph/graph-view.tsx
 #: src/routes/gallery.tsx
@@ -24661,6 +24665,10 @@ msgstr "Stanze di {fromName}"
 #: src/graph/floors-3d.tsx
 msgid "Rooms on no floor"
 msgstr "Stanze senza piano"
+
+#: src/components/display-prefs.tsx
+msgid "Rooms, shelves and boxes come first; buttons and reports follow further down."
+msgstr "Stanze, scaffali e scatole vengono prima; pulsanti e report più in basso."
 
 #: src/map/labels.ts
 msgid "Router"

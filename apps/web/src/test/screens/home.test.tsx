@@ -6,7 +6,7 @@
  */
 import { KEPT_VERSION } from '@kept/shared';
 import { screen, waitFor, within } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { householdPaths as hp } from '@/api/household/paths';
 import { inventoryPaths as p } from '@/api/inventory/paths';
 import type { ChecklistKey, HomeResponse } from '@/api/inventory/types';
@@ -24,6 +24,7 @@ import type { LocationDetail } from '@/api/types';
 import { ensureVehiclesSeeded } from '@/api/vehicles/mock';
 import { assistantStore, setDraft, showThread } from '@/assistant/store';
 import { ATTENTION_ORDER } from '@/components/home/attention';
+import { setBoxFirst } from '@/lib/prefs';
 import { findHeading, pathOf, renderApp } from '@/test/app';
 import { expectLogicalOnly } from '@/test/render';
 
@@ -164,6 +165,8 @@ describe('the signed-in gate', () => {
 });
 
 describe('Home', () => {
+  afterEach(() => setBoxFirst(true));
+
   it('loads with skeleton rows', async () => {
     await renderApp('/', { setup: (m) => m.hang('GET', paths.locations) });
     expect(
@@ -265,6 +268,54 @@ describe('Home', () => {
       ['Locations', 0],
       ['Welcome', 1],
       ['Shortcuts', 4],
+      ['Recent activity', 7],
+    ]);
+  });
+
+  it('with the box-first layout off, a phone keeps the one-column order', async () => {
+    media([]);
+    setBoxFirst(false);
+    await renderApp('/');
+    await section('Insights');
+    const started = await startedRegion();
+    expect(
+      shownOrder({
+        Locations: await section('Locations'),
+        Invite: screen.getByText('Invite people to Garage'),
+        'Get started': started,
+        Banners: started.nextElementSibling as Element,
+        'Needs you': await section('Needs you'),
+        Shortcuts: await section('Shortcuts'),
+        'Recent activity': await section('Recent activity'),
+        Insights: await section('Insights'),
+      }),
+    ).toEqual([
+      ['Get started', 1],
+      ['Banners', 2],
+      ['Needs you', 3],
+      ['Shortcuts', 4],
+      ['Locations', 5],
+      ['Invite', 6],
+      ['Recent activity', 7],
+      ['Insights', 8],
+    ]);
+  });
+
+  it('with the box-first layout off, a phone’s first run shows the welcome before the Personal card', async () => {
+    media([]);
+    setBoxFirst(false);
+    await renderApp('/', { state: firstRunScenario() });
+    expect(
+      shownOrder({
+        Locations: await section('Locations'),
+        Welcome: await section('Welcome, Ibrahim'),
+        Shortcuts: await section('Shortcuts'),
+        'Recent activity': await section('Recent activity'),
+      }),
+    ).toEqual([
+      ['Welcome', 1],
+      ['Shortcuts', 4],
+      ['Locations', 5],
       ['Recent activity', 7],
     ]);
   });

@@ -6168,6 +6168,10 @@ msgstr "Hộp bên trong, chưa mở"
 msgid "Box unpacked"
 msgstr "Đã dỡ thùng"
 
+#: src/components/display-prefs.tsx
+msgid "Box-first layout on phones"
+msgstr "Bố cục ưu tiên hộp trên điện thoại"
+
 #: src/components/moving/move-screen.tsx
 #: src/graph/graph-view.tsx
 #: src/routes/gallery.tsx
@@ -24661,6 +24665,10 @@ msgstr "Các phòng của {fromName}"
 #: src/graph/floors-3d.tsx
 msgid "Rooms on no floor"
 msgstr "Phòng không thuộc tầng nào"
+
+#: src/components/display-prefs.tsx
+msgid "Rooms, shelves and boxes come first; buttons and reports follow further down."
+msgstr "Phòng, kệ và hộp hiện trước; các nút và báo cáo nằm bên dưới."
 
 #: src/map/labels.ts
 msgid "Router"

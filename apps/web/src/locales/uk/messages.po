@@ -6168,6 +6168,10 @@ msgstr "Коробка всередині, не відкрито"
 msgid "Box unpacked"
 msgstr "Коробку розпаковано"
 
+#: src/components/display-prefs.tsx
+msgid "Box-first layout on phones"
+msgstr "Спершу коробки на телефоні"
+
 #: src/components/moving/move-screen.tsx
 #: src/graph/graph-view.tsx
 #: src/routes/gallery.tsx
@@ -24661,6 +24665,10 @@ msgstr "Кімнати {fromName}"
 #: src/graph/floors-3d.tsx
 msgid "Rooms on no floor"
 msgstr "Кімнати без поверху"
+
+#: src/components/display-prefs.tsx
+msgid "Rooms, shelves and boxes come first; buttons and reports follow further down."
+msgstr "Кімнати, полиці й коробки йдуть першими; кнопки та звіти — нижче."
 
 #: src/map/labels.ts
 msgid "Router"
