@@ -48,9 +48,10 @@ describe('manifest.webmanifest', () => {
       start_url: '/',
       scope: '/',
       display: 'standalone',
-      theme_color: '#F2F1EC',
       background_color: '#F2F1EC',
     });
+    // Android paints the navigation bar with it, in dark mode too (index.html).
+    expect(manifest).not.toHaveProperty('theme_color');
   });
 
   it('lists the icons, maskable included, and each exists', () => {

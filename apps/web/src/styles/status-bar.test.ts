@@ -41,7 +41,8 @@ describe('the status bar and the page header', () => {
     );
     // The pre-paint script points both metas at the stored theme, with the same two colours.
     expect(html).toContain(`theme === 'dark' ? '${dark}' : '${light}'`);
-    expect(JSON.parse(manifestText).theme_color).toBe(light);
+    // None in the manifest: Android would paint its navigation bar with it, in dark mode too.
+    expect(JSON.parse(manifestText)).not.toHaveProperty('theme_color');
   });
 
   it('keeps the default status bar: black-translucent shortens the installed viewport', () => {
