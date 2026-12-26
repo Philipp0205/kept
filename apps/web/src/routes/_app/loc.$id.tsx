@@ -6,6 +6,8 @@
  * insurance report where money shows, Incidents for owners and admins (D158), and Condition
  * reports in any location but Personal (D235).
  *
+ * On a phone the places come first: "Add here" and the row of reports follow the settings links.
+ *
  * "Order of the floors" (#694) sits there too, for anyone who edits, once there are two floors at
  * the top: the order the map stacks them in.
  *
@@ -67,7 +69,7 @@ import { LocationGraphLazy } from '@/graph/lazy';
 import { locationAddress, locationIdOf, useCanonicalLocationAddress } from '@/lib/address';
 import { sep, useFormat } from '@/lib/format';
 import { useKindLabels, useLocationName, usePresetCopy, useRoleLabels } from '@/lib/labels';
-import { SHEET, useMediaQuery } from '@/lib/media';
+import { SHEET, useMediaQuery, WIDE } from '@/lib/media';
 import { LocationMapLazy } from '@/map/lazy';
 import { LayoutSwitch, useRememberedLayout } from '@/map/remembered';
 
@@ -143,6 +145,10 @@ function LocationBody({ location }: { location: LocationDetail }) {
   const remembered = useRememberedLayout(location.id);
   const sheetFits = useMediaQuery(SHEET);
   const layout = remembered === 'table' && !sheetFits ? 'list' : remembered;
+  // On a phone the list or grid comes first, as you walk in and look at the shelves: the reports
+  // and Add here follow it. A map or a graph leads its page already.
+  const wide = useMediaQuery(WIDE);
+  const contentsFirst = !wide && layout !== 'map' && layout !== 'graph';
 
   const meta = (
     <>
@@ -157,8 +163,75 @@ function LocationBody({ location }: { location: LocationDetail }) {
       )}
     </>
   );
+  // D201: every role that can see the location, viewers too.
+  const actions = (
+    <div key="actions" className="flex flex-wrap items-center gap-2">
+      <PrintInventory scope={{ locationId: location.id }} locationIds={[location.id]} />
+      {/* 1.1: what was never labelled here; a place's own page narrows it to that place. */}
+      {access.moduleOn('labels') && access.can('labels.use') ? (
+        <Link
+          to="/labels"
+          search={{ loc: location.id, unprinted: 1 }}
+          className={buttonClass('secondary', 'small')}
+        >
+          <TagIcon className="size-4" />
+          <Trans>Print labels</Trans>
+        </Link>
+      ) : null}
+      {/* D158: the insurance report where money shows; incidents for their managers. */}
+      {access.money ? (
+        <Link
+          to="/reports/$kind"
+          params={{ kind: 'insurance' }}
+          search={{ loc: location.id }}
+          className={buttonClass('secondary', 'small')}
+        >
+          <PrinterIcon className="size-4" />
+          <Trans>Insurance report</Trans>
+        </Link>
+      ) : null}
+      {access.moduleOn('warranties') && access.can('incidents.manage') ? (
+        <Link
+          to="/incidents"
+          search={{ 'f.location': location.id }}
+          className={buttonClass('secondary', 'small')}
+        >
+          <AlertIcon className="size-4" />
+          <Trans>Incidents</Trans>
+        </Link>
+      ) : null}
+      {/* 1.14 (#172): every count and box check of the location, everyone's to read. With
+          Counts off here (#506) the same list holds the box checks, which need no module. */}
+      <Link
+        to="/counts"
+        search={{ 'f.location': location.id }}
+        className={buttonClass('secondary', 'small')}
+      >
+        <QrIcon className="size-4" />
+        {access.moduleOn('counts') ? <Trans>Counts</Trans> : <Trans>Box checks</Trans>}
+      </Link>
+      {/* #694: the order of the floors, the one the map stacks them in. */}
+      {canEdit && floorCount > 1 ? (
+        <Button size="small" variant="secondary" onPress={() => setFloorOrder(true)}>
+          <ArrowUpDownIcon className="size-4" />
+          <Trans>Order of the floors</Trans>
+        </Button>
+      ) : null}
+      {/* 1.x (D235): move-in and move-out condition reports, everyone's to read. */}
+      {location.kind === 'personal' ? null : (
+        <Link
+          to="/condition-reports"
+          search={{ 'f.location': location.id }}
+          className={buttonClass('secondary', 'small')}
+        >
+          <DocumentIcon className="size-4" />
+          <Trans>Condition reports</Trans>
+        </Link>
+      )}
+    </div>
+  );
   const header = (
-    <div className="flex items-start gap-3">
+    <div key="header" className="flex items-start gap-3">
       <IconTile className="size-12 [&_svg]:size-6">
         <KindIcon kind={location.kind} icon={location.icon} />
       </IconTile>
@@ -178,77 +251,13 @@ function LocationBody({ location }: { location: LocationDetail }) {
             </Pill>
           ) : null}
         </div>
-        {/* D201: every role that can see the location, viewers too. */}
-        <div className="flex flex-wrap items-center gap-2">
-          <PrintInventory scope={{ locationId: location.id }} locationIds={[location.id]} />
-          {/* 1.1: what was never labelled here; a place's own page narrows it to that place. */}
-          {access.moduleOn('labels') && access.can('labels.use') ? (
-            <Link
-              to="/labels"
-              search={{ loc: location.id, unprinted: 1 }}
-              className={buttonClass('secondary', 'small')}
-            >
-              <TagIcon className="size-4" />
-              <Trans>Print labels</Trans>
-            </Link>
-          ) : null}
-          {/* D158: the insurance report where money shows; incidents for their managers. */}
-          {access.money ? (
-            <Link
-              to="/reports/$kind"
-              params={{ kind: 'insurance' }}
-              search={{ loc: location.id }}
-              className={buttonClass('secondary', 'small')}
-            >
-              <PrinterIcon className="size-4" />
-              <Trans>Insurance report</Trans>
-            </Link>
-          ) : null}
-          {access.moduleOn('warranties') && access.can('incidents.manage') ? (
-            <Link
-              to="/incidents"
-              search={{ 'f.location': location.id }}
-              className={buttonClass('secondary', 'small')}
-            >
-              <AlertIcon className="size-4" />
-              <Trans>Incidents</Trans>
-            </Link>
-          ) : null}
-          {/* 1.14 (#172): every count and box check of the location, everyone's to read. With
-              Counts off here (#506) the same list holds the box checks, which need no module. */}
-          <Link
-            to="/counts"
-            search={{ 'f.location': location.id }}
-            className={buttonClass('secondary', 'small')}
-          >
-            <QrIcon className="size-4" />
-            {access.moduleOn('counts') ? <Trans>Counts</Trans> : <Trans>Box checks</Trans>}
-          </Link>
-          {/* #694: the order of the floors, the one the map stacks them in. */}
-          {canEdit && floorCount > 1 ? (
-            <Button size="small" variant="secondary" onPress={() => setFloorOrder(true)}>
-              <ArrowUpDownIcon className="size-4" />
-              <Trans>Order of the floors</Trans>
-            </Button>
-          ) : null}
-          {/* 1.x (D235): move-in and move-out condition reports, everyone's to read. */}
-          {location.kind === 'personal' ? null : (
-            <Link
-              to="/condition-reports"
-              search={{ 'f.location': location.id }}
-              className={buttonClass('secondary', 'small')}
-            >
-              <DocumentIcon className="size-4" />
-              <Trans>Condition reports</Trans>
-            </Link>
-          )}
-        </div>
+        {contentsFirst ? null : actions}
       </div>
     </div>
   );
   const addHere =
     canEdit && unplaced ? (
-      <div data-tour="location-add">
+      <div key="add" data-tour="location-add">
         <AddHere
           locationId={location.id}
           thingTarget={{ placeId: unplaced.id }}
@@ -259,15 +268,94 @@ function LocationBody({ location }: { location: LocationDetail }) {
     ) : null;
   const unplacedCard = unplaced ? (
     <UnplacedCard
+      key="unplaced"
       unplaced={unplaced}
       locationId={location.id}
       locationName={name}
       canEdit={canEdit}
     />
   ) : null;
+  // D237 (M11): the layouts as a visible switch, not only in the list's Display menu, so Map can
+  // be found from List and Grid.
+  const layoutSwitch = (
+    <div key="layout" className="flex justify-end">
+      <LayoutSwitch />
+    </div>
+  );
+  const contents =
+    layout === 'table' ? (
+      <SheetLazy key="table" location={location} />
+    ) : (
+      <div key="contents" className="grid min-w-0 gap-5" data-tour="location-contents">
+        <ContentsList
+          parent={{
+            kind: 'location',
+            locationId: location.id,
+            name,
+            unplacedId: unplaced?.id ?? null,
+          }}
+          canEdit={canEdit}
+        />
+
+        <div>
+          {panel ? null : (
+            <PlaceTree places={places} boxes={tree.data?.boxes ?? []} locationId={location.id} />
+          )}
+        </div>
+      </div>
+    );
 
   const link =
     'block outline-none hover:bg-sunken focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-info';
+
+  // D155: the whole home's documents (the lease, the insurance), while Paperwork is on.
+  const paperwork = (location.effectiveModules ?? location.modules).includes('paperwork') ? (
+    <SubjectPaperwork
+      key="paperwork"
+      subject={{ type: 'location', locationId: location.id, name }}
+      role={location.role}
+    />
+  ) : null;
+  const settings = admin ? (
+    <Section key="settings" title={<Trans>Settings</Trans>}>
+      <List>
+        {personal ? null : (
+          <li>
+            <Link to="/settings/location/$id/members" params={{ id: location.id }} className={link}>
+              <Row
+                leading={
+                  <IconTile>
+                    <PeopleIcon />
+                  </IconTile>
+                }
+                title={<Trans>Members and roles</Trans>}
+                subtitle={<Trans>Who can see this location, and what each person can do</Trans>}
+                trailing={<ChevronEndIcon className="size-5 text-ink-3" />}
+              />
+            </Link>
+          </li>
+        )}
+        <li>
+          <Link to="/settings/location/$id/track" params={{ id: location.id }} className={link}>
+            <Row
+              leading={
+                <IconTile>
+                  <GearIcon />
+                </IconTile>
+              }
+              title={<Trans>What to track</Trans>}
+              subtitle={presets[location.preset].outcome}
+              trailing={<ChevronEndIcon className="size-5 text-ink-3" />}
+            />
+          </Link>
+        </li>
+      </List>
+    </Section>
+  ) : null;
+  // Keyed, so turning a phone to a wider layout moves the blocks and keeps what is open in them.
+  const listBlocks = contentsFirst
+    ? [header, layoutSwitch, unplacedCard, contents, paperwork, settings, addHere, actions]
+    : [header, layoutSwitch, addHere, unplacedCard, contents, paperwork, settings];
 
   return (
     <Page
@@ -318,93 +406,12 @@ function LocationBody({ location }: { location: LocationDetail }) {
           {header}
           {addHere}
           {unplacedCard}
+          {paperwork}
+          {settings}
         </>
       ) : (
-        <>
-          {header}
-          {/* D237 (M11): the layouts as a visible switch, not only in the list's Display menu, so
-              Map can be found from List and Grid. */}
-          <div className="flex justify-end">
-            <LayoutSwitch />
-          </div>
-          {addHere}
-          {unplacedCard}
-          {layout === 'table' ? (
-            <SheetLazy location={location} />
-          ) : (
-            <div className="grid min-w-0 gap-5" data-tour="location-contents">
-              <ContentsList
-                parent={{
-                  kind: 'location',
-                  locationId: location.id,
-                  name,
-                  unplacedId: unplaced?.id ?? null,
-                }}
-                canEdit={canEdit}
-              />
-
-              <div>
-                {panel ? null : (
-                  <PlaceTree
-                    places={places}
-                    boxes={tree.data?.boxes ?? []}
-                    locationId={location.id}
-                  />
-                )}
-              </div>
-            </div>
-          )}
-        </>
+        listBlocks
       )}
-
-      {/* D155: the whole home's documents (the lease, the insurance), while Paperwork is on. */}
-      {(location.effectiveModules ?? location.modules).includes('paperwork') ? (
-        <SubjectPaperwork
-          subject={{ type: 'location', locationId: location.id, name }}
-          role={location.role}
-        />
-      ) : null}
-
-      {admin ? (
-        <Section title={<Trans>Settings</Trans>}>
-          <List>
-            {personal ? null : (
-              <li>
-                <Link
-                  to="/settings/location/$id/members"
-                  params={{ id: location.id }}
-                  className={link}
-                >
-                  <Row
-                    leading={
-                      <IconTile>
-                        <PeopleIcon />
-                      </IconTile>
-                    }
-                    title={<Trans>Members and roles</Trans>}
-                    subtitle={<Trans>Who can see this location, and what each person can do</Trans>}
-                    trailing={<ChevronEndIcon className="size-5 text-ink-3" />}
-                  />
-                </Link>
-              </li>
-            )}
-            <li>
-              <Link to="/settings/location/$id/track" params={{ id: location.id }} className={link}>
-                <Row
-                  leading={
-                    <IconTile>
-                      <GearIcon />
-                    </IconTile>
-                  }
-                  title={<Trans>What to track</Trans>}
-                  subtitle={presets[location.preset].outcome}
-                  trailing={<ChevronEndIcon className="size-5 text-ink-3" />}
-                />
-              </Link>
-            </li>
-          </List>
-        </Section>
-      ) : null}
 
       <FloorOrderSheet
         locationId={location.id}
