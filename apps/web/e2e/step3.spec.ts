@@ -38,6 +38,7 @@ import { CAPTURE_INSTANCE, fakeCameraArgs, fixtureFile, fixtureVideo } from './c
 import { writeCodeVideo } from './code-video';
 import { stateDirOf, urlOf } from './instances';
 import { sheetLeftHistory } from './sheets';
+import { openStockList } from './stock-picker';
 
 const BASE = urlOf(CAPTURE_INSTANCE);
 const PASSWORD = 'kept-seed-password';
@@ -592,10 +593,8 @@ test('labels: three things on an A4 sheet from cell 5, printed to PDF at the she
     .click();
   await expect(page.getByRole('heading', { name: 'Print labels', level: 1 })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Printing 3' })).toBeVisible();
-  await page
-    .getByRole('radiogroup', { name: 'Label stock' })
-    .getByRole('radio', { name: /^A4 sheet, 24 labels/ })
-    .check({ force: true });
+  const stocks = await openStockList(page);
+  await stocks.getByRole('radio', { name: /^A4 sheet, 24 labels/ }).check({ force: true });
   await page.getByRole('radio', { name: 'Label 5, row 2, column 2' }).check({ force: true });
   await axe(page, 'Print labels');
   await page.getByRole('button', { name: 'Print 3 labels' }).click();

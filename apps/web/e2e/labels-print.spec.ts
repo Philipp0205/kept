@@ -22,6 +22,7 @@ import { type Browser, type BrowserContext, expect, type Page, test } from '@pla
 import { getDocument, OPS } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import sharp from 'sharp';
 import { INSTANCES, stateDirOf, urlOf } from './instances';
+import { openStockList } from './stock-picker';
 
 const INSTANCE = INSTANCES.labels;
 const BASE = urlOf(INSTANCE);
@@ -140,10 +141,8 @@ async function shelfWith(page: Page, home: string, names: readonly string[]) {
 
 async function openBuilder(page: Page, home: string, shelf: string, count: number) {
   await page.goto(`/labels?loc=${home}&unprinted=1&place=${shelf}`);
-  await page
-    .getByRole('radiogroup', { name: 'Label stock' })
-    .getByRole('radio', { name: /^A4 sheet, 24 labels/ })
-    .check({ force: true });
+  const stocks = await openStockList(page);
+  await stocks.getByRole('radio', { name: /^A4 sheet, 24 labels/ }).check({ force: true });
   await expect(page.getByRole('button', { name: `Print ${count} labels` })).toBeEnabled();
   await page.evaluate(() => document.fonts.ready);
 }
@@ -514,10 +513,8 @@ test('"Label everything here" in a room, as places: the sheet lists the room and
   await expect(what.getByRole('radio', { name: 'Things' })).toBeChecked();
   await what.getByRole('radio', { name: 'Places' }).check({ force: true });
   await expect(page).toHaveURL(/kind=places/);
-  await page
-    .getByRole('radiogroup', { name: 'Label stock' })
-    .getByRole('radio', { name: /^A4 sheet, 24 labels/ })
-    .check({ force: true });
+  const stocks = await openStockList(page);
+  await stocks.getByRole('radio', { name: /^A4 sheet, 24 labels/ }).check({ force: true });
   const list = page.getByRole('heading', { name: 'Printing 3' }).locator('xpath=..');
   for (const name of ['Bottom shelf', `Study ${tag}`, 'Top shelf']) {
     await expect(list.getByText(name, { exact: true })).toBeVisible();
@@ -551,9 +548,12 @@ test('12 mm tape (#303): one 50 × 12 mm page a label, the code and the name, no
   const names = ['Spare keys', 'Bike lock key'];
   const { shelf } = await shelfWith(page, home, names);
   await page.goto(`/labels?loc=${home}&unprinted=1&place=${shelf}`);
-  const stocks = page.getByRole('radiogroup', { name: 'Label stock' });
+  const stocks = await openStockList(page);
   // The card itself, as a finger taps it (the radio inside is visually hidden).
   await stocks.getByText('12 mm tape', { exact: true }).click();
+  // Picking a stock collapses the list: open it again to see which one is chosen.
+  await expect(stocks).toBeHidden();
+  await openStockList(page);
   await expect(stocks.getByRole('radio', { name: /^12 mm tape/ })).toBeChecked();
   await expect(page.getByRole('button', { name: 'Print 2 labels' })).toBeEnabled();
   await page.evaluate(() => document.fonts.ready);
