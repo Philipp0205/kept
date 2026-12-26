@@ -120,7 +120,7 @@ export function sheetOfDraft(d: SheetDraft): SheetTemplate | null {
 const LETTER = labelStock('letter_30_67x25');
 
 /** What the form can start from: each entry's title and figures. */
-function useStarters(): { id: string; title: string; sheet: SheetTemplate }[] {
+function useStarters(): { id: string; title: string; name: string; sheet: SheetTemplate }[] {
   const { t } = useLingui();
   const fmt = useFormat();
   const { system, imperial } = useLengths();
@@ -137,12 +137,18 @@ function useStarters(): { id: string; title: string; sheet: SheetTemplate }[] {
     return {
       id: p.key,
       title: p.eurobox ? [title, t`for 20 L Euroboxes`].join(fmt.sep) : title,
+      name: p.eurobox ? t`20 L Euroboxes (A4, ${count})` : title,
       sheet: { ...p, name: '' },
     };
   });
   return [
     ...presets,
-    { id: LETTER.key, title: stockText(LETTER).title, sheet: sheetFromStock(LETTER, '') },
+    {
+      id: LETTER.key,
+      title: stockText(LETTER).title,
+      name: stockText(LETTER).title,
+      sheet: sheetFromStock(LETTER, ''),
+    },
   ];
 }
 
@@ -227,8 +233,8 @@ export function SheetEditor({
             const starter = starters.find((s) => s.id === key);
             if (!starter) return;
             // A name a preset filled in follows the next preset; a typed one stays.
-            const filled = !d.name.trim() || starters.some((s) => s.title === d.name);
-            const name = filled ? starter.title : d.name;
+            const filled = !d.name.trim() || starters.some((s) => s.name === d.name);
+            const name = filled ? starter.name : d.name;
             setD(draftOf({ ...starter.sheet, name }));
           }}
         >
