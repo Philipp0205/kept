@@ -31,6 +31,7 @@ import { editableFields } from './form-model';
 import { LabelCard } from './label-sheet';
 import { useConditionLabels } from './labels';
 import { useFieldLabel, useTypeName } from './names';
+import { PhotoCarousel } from './photos';
 import { PurchaseSection } from './purchase-section';
 import { SecretsSection } from './secrets';
 import { FitLine, SizeSheet, useSizeText } from './size';
@@ -89,6 +90,9 @@ export function Overview({
               {editing ? <EditForm editor={editor} /> : <Details rows={rows} />}
             </Section>
           ) : null}
+          {/* A box with no photo yet, on a phone: its first photo is added here, so the header has
+              no empty placeholder above the contents. */}
+          {thing.isContainer && thing.photos.length === 0 && !wide ? <PhotoCarousel /> : null}
           <ThingTags />
           {!editing && Object.keys(thing.archivedCustom).length ? <Archived /> : null}
         </div>

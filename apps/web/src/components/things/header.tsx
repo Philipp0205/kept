@@ -82,7 +82,14 @@ export function ThingPath({ path, usually = false }: { path: PathStep[]; usually
   );
 }
 
-export function ThingHeader({ onType }: { onType?: (() => void) | undefined }) {
+export function ThingHeader({
+  onType,
+  hideEmptyPhoto = false,
+}: {
+  onType?: (() => void) | undefined;
+  /** With no photos, no placeholder here: a box on a phone has it in its Details instead. */
+  hideEmptyPhoto?: boolean;
+}) {
   const { thing, location, can, moduleOn } = useThingCtx();
   const { t } = useLingui();
   const fmt = useFormat();
@@ -152,7 +159,9 @@ export function ThingHeader({ onType }: { onType?: (() => void) | undefined }) {
             }
           />
         </div>
-        <PhotoCarousel className="md:@lg:col-start-1 md:@lg:row-span-2 md:@lg:row-start-1" />
+        {hideEmptyPhoto && thing.photos.length === 0 ? null : (
+          <PhotoCarousel className="md:@lg:col-start-1 md:@lg:row-span-2 md:@lg:row-start-1" />
+        )}
         {/* Nothing to say, no row: an empty block would leave a gap under the photo. */}
         <div className="grid content-start gap-2.5 empty:hidden md:@lg:col-start-2 md:@lg:row-start-2">
           {pills ? (
