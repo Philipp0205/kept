@@ -172,10 +172,38 @@ describe('the batch builder', () => {
     expect(await findHeading('Print labels')).toBeInTheDocument();
     expect(await screen.findByRole('button', { name: 'Print 24 labels' })).toBeEnabled();
     await user.click(screen.getByRole('button', { name: 'More' }));
-    expect(screen.getByRole('button', { name: 'Print 34 labels' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Print 25 labels' })).toBeInTheDocument();
     await pickStock(user, /40 × 30 mm roll/);
     expect(screen.queryByRole('radio', { name: /^Label 1,/ })).toBeNull();
     expect(screen.getByText('Label preview')).toBeInTheDocument();
+    // Customised, so the stock switch leaves it.
+    expect(screen.getByRole('button', { name: 'Print 25 labels' })).toBeInTheDocument();
+  });
+
+  it('switching stock on a blank sheet follows the default count until it is customised', async () => {
+    const { user } = await renderApp(`/labels?loc=${IDS.home}&blank=24`);
+    expect(await screen.findByRole('button', { name: 'Print 24 labels' })).toBeEnabled();
+    await pickStock(user, /A4 sheet, 65 labels/);
+    expect(screen.getByRole('button', { name: 'Print 65 labels' })).toBeInTheDocument();
+    await pickStock(user, /40 × 30 mm roll/);
+    expect(screen.getByRole('button', { name: 'Print 10 labels' })).toBeInTheDocument();
+  });
+
+  it('on a partly used blank sheet, "Rest of sheet" counts the labels left', async () => {
+    const { user } = await renderApp(`/labels?loc=${IDS.home}&blank=24`);
+    expect(await screen.findByRole('button', { name: 'Print 24 labels' })).toBeEnabled();
+    await user.click(await screen.findByRole('radio', { name: /^Label 20,/ }));
+    await user.click(screen.getByRole('button', { name: 'Rest of sheet (5)' }));
+    expect(screen.getByRole('button', { name: 'Print 5 labels' })).toBeInTheDocument();
+  });
+
+  it('on start cell 1, "1 sheet" resets the count to the labels on a sheet', async () => {
+    const { user } = await renderApp(`/labels?loc=${IDS.home}&blank=24`);
+    expect(await screen.findByRole('button', { name: 'Print 24 labels' })).toBeEnabled();
+    await user.click(screen.getByRole('button', { name: 'More' }));
+    expect(screen.getByRole('button', { name: 'Print 25 labels' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '1 sheet (24)' }));
+    expect(screen.getByRole('button', { name: 'Print 24 labels' })).toBeInTheDocument();
   });
   it('offers "Print the place" only on a stock that prints the place (#695)', async () => {
     const { user } = await renderApp(`/labels?loc=${IDS.home}&things=${T.hdmiCable}`);
