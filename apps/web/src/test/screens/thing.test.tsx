@@ -5,9 +5,10 @@
  */
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { PIXEL } from '@/api/inventory/mock/files';
 import { INV_IDS } from '@/api/inventory/mock/fixtures';
 import { inventoryPaths as p } from '@/api/inventory/paths';
-import type { ResolvedField } from '@/api/inventory/types';
+import type { AttachmentView, ResolvedField } from '@/api/inventory/types';
 import { IDS, type MockState, ownerScenario } from '@/api/mock/fixtures';
 import { MockReply } from '@/api/mock/server';
 import { findHeading, pathOf, renderApp } from '@/test/app';
@@ -131,6 +132,140 @@ describe('header and layout', () => {
         { value: '53000' },
       ),
     );
+  });
+});
+
+describe('a box’s page, contents first on a phone', () => {
+  const header = () => document.querySelector('[data-slot="thing-header"]') as HTMLElement;
+  const details = () => document.getElementById('thing-overview') as HTMLElement;
+  const outline = () =>
+    screen.queryByText((_, el) => el?.tagName === 'SUMMARY' && el.textContent === 'All places');
+
+  /** Home with one photo on the cable box. */
+  function withBoxPhoto(): MockState {
+    const s = ownerScenario();
+    const box = s.inventory.things.find((x) => x.id === T.cableBox);
+    if (!box) throw new Error('fixture');
+    const photo: AttachmentView = {
+      id: 'box-photo',
+      role: 'photo',
+      sort: 0,
+      file: {
+        id: 'box-photo-file',
+        sha256: '0'.repeat(64),
+        bytes: 1,
+        mime: 'image/png',
+        class: 'photo',
+        hasGps: false,
+        width: 1,
+        height: 1,
+        derivativeState: 'ready',
+        thumbUrl: PIXEL,
+        displayUrl: PIXEL,
+      },
+      url: null,
+      subject: { thingId: T.cableBox },
+      createdBy: { displayName: 'Ibrahim' },
+      rowVersion: 1,
+    };
+    box.photos = [photo];
+    return s;
+  }
+
+  it('without a photo: no placeholder, Back to or All places above the contents', async () => {
+    const { queryClient } = await renderApp(`/t/${T.cableBox}`);
+    await findHeading('Cable box');
+    expect(await screen.findByText('HDMI cable, 2 m')).toBeInTheDocument();
+    // The outline's places are in, so its absence is not only that they are still loading.
+    await waitFor(() =>
+      expect(
+        queryClient.getQueriesData({ predicate: (q) => q.queryKey.includes('places') }).length,
+      ).toBeGreaterThan(0),
+    );
+    await waitFor(() => expect(queryClient.isFetching()).toBe(0));
+    expect(within(header()).queryByRole('region', { name: 'Photos' })).toBeNull();
+    expect(screen.queryByRole('link', { name: /Back to/ })).toBeNull();
+    expect(outline()).toBeNull();
+    // The path is the way back, by name.
+    const path = within(header()).getByRole('navigation', { name: 'Where it is' });
+    expect(within(path).getByRole('link', { name: 'Desk drawer' })).toBeInTheDocument();
+    // Its first photo is added from Details.
+    expect(within(details()).getByRole('region', { name: 'Photos' })).toBeInTheDocument();
+    expect(
+      within(details()).getByRole('button', { name: 'Add the first photo' }),
+    ).toBeInTheDocument();
+  });
+
+  it('Add a thing and Label come before the sections, and work', async () => {
+    const { user, mock, router } = await renderApp(`/t/${T.cableBox}`);
+    await findHeading('Cable box');
+    // One Add a thing: the Contents section leaves it to the row.
+    const add = screen.getByRole('button', { name: 'Add a thing' });
+    const label = screen.getByRole('button', { name: 'Label' });
+    const sections = screen.getByRole('navigation', { name: 'Sections' });
+    for (const button of [add, label])
+      expect(
+        button.compareDocumentPosition(sections) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+
+    await user.click(add);
+    const dialog = await screen.findByRole('dialog', { name: 'Add a thing' });
+    await user.type(within(dialog).getByLabelText('Name'), 'USB-C cable');
+    await user.click(within(dialog).getByRole('button', { name: 'Add' }));
+    await waitFor(() =>
+      expect(mock.lastCall('POST', p.things)?.body).toMatchObject({
+        locationId: IDS.home,
+        containerId: T.cableBox,
+        name: 'USB-C cable',
+      }),
+    );
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    // The box stays open (at its short ID), for the next one.
+    expect(pathOf(router)).toBe('/t/B0X3QF');
+
+    await user.click(screen.getByRole('button', { name: 'Label' }));
+    expect(await screen.findByRole('dialog', { name: 'Label' })).toBeInTheDocument();
+  });
+
+  it('offers only what the person and the location can use', async () => {
+    const off = withHome((h) => Object.assign(h, { modules: [] }));
+    const { unmount } = await renderApp(`/t/${T.cableBox}`, { state: off });
+    await findHeading('Cable box');
+    expect(screen.getByRole('button', { name: 'Add a thing' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Label' })).toBeNull();
+    unmount();
+    const viewer = withHome((h) => Object.assign(h, { role: 'viewer' }));
+    await renderApp(`/t/${T.cableBox}`, { state: viewer });
+    await findHeading('Cable box');
+    expect(screen.queryByRole('button', { name: 'Add a thing' })).toBeNull();
+  });
+
+  it('with a photo: the photo stays in the header, and only there', async () => {
+    await renderApp(`/t/${T.cableBox}`, { state: withBoxPhoto() });
+    await findHeading('Cable box');
+    const photos = within(header()).getByRole('region', { name: 'Photos' });
+    expect(within(photos).getByRole('img', { name: 'Photo 1 of 1' })).toBeInTheDocument();
+    expect(within(details()).queryByRole('region', { name: 'Photos' })).toBeNull();
+  });
+
+  it('on desktop keeps its layout: photo in the header, Back to, All places, Add in Contents', async () => {
+    desktop();
+    const { user } = await renderApp(`/t/${T.cableBox}`);
+    await findHeading('Cable box');
+    expect(within(header()).getByRole('region', { name: 'Photos' })).toBeInTheDocument();
+    expect(
+      within(header()).getByRole('button', { name: 'Add the first photo' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Back to/ })).toBeInTheDocument();
+    await waitFor(() => expect(outline()).not.toBeNull());
+    const contents = screen.getByRole('tabpanel', { name: 'Contents' });
+    expect(within(contents).getByRole('button', { name: 'Add a thing' })).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'Add a thing' })).toHaveLength(1);
+    expect(screen.queryByRole('button', { name: 'Label' })).toBeNull();
+    // Details doesn't repeat the photo.
+    await user.click(screen.getByRole('tab', { name: 'Details' }));
+    expect(await screen.findByRole('tabpanel', { name: 'Details' })).toBeInTheDocument();
+    expect(screen.getAllByRole('region', { name: 'Photos' })).toHaveLength(1);
   });
 });
 

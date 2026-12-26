@@ -9,7 +9,7 @@
  *   into boxes in one step; its tree lists them as boxes in number order (Box 2 before Box 10),
  *   each saying what is in it;
  * - Pantry, turned into a box from its page, opens as the box at once and is still in the tree,
- *   now as a box;
+ *   now as a box (on a phone a box's page has no outline, so the tree is read on the Garage's);
  * - Select → Move puts a thing into that box.
  *
  * Every page is checked with axe (nothing above "minor"). Runs twice per project
@@ -148,6 +148,12 @@ test('places read A to Z, boxes stay in the tree, and Move puts a thing into a b
     const after = await tree();
     expect(after.places.some((p) => p.id === pantry.id)).toBe(false);
     expect(after.boxes.find((b) => b.id === pantry.id)).toBeTruthy();
+    if (test.info().project.name !== 'desktop') {
+      // On a phone a box's page is its contents first, with no outline: the Garage's page has it.
+      await expect(page.locator('details').filter({ hasText: 'All places' })).toHaveCount(0);
+      await page.goto(`/p/${garage.id}`);
+      await expect(page.getByRole('heading', { name: 'Garage', level: 1 })).toBeVisible();
+    }
     const onBoxPage = await placeTree(page, name);
     await expect(onBoxPage.locator(`a[href^="/t/"]`).filter({ hasText: 'Pantry' })).toBeVisible();
     await axe(page, 'a box in the tree');
