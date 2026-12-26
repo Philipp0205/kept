@@ -192,6 +192,99 @@ describe('the batch builder', () => {
   });
 });
 
+describe('choosing which labels print', () => {
+  const tickOf = (name: RegExp) => screen.getByRole('checkbox', { name });
+  const which = () => screen.findByRole('radiogroup', { name: 'Which things' });
+  /** The body of the real create (not a dry run) among the app's POSTs. */
+  const created = () =>
+    vi
+      .mocked(globalThis.fetch)
+      .mock.calls.filter(([url]) => String(url).endsWith('/api/v1/labels/batches'))
+      .map(([, init]) => JSON.parse(String(init?.body ?? '{}')))
+      .find((b) => !b.dryRun);
+  // The cable is inside the cable box; Box 3 is in a place.
+  const path = `/labels?loc=${IDS.home}&things=${T.hdmiCable},${T.cableBox},${T.box3}`;
+
+  it('leaves an unticked label out of the count, the preview and the batch', async () => {
+    vi.spyOn(window, 'print').mockImplementation(() => {});
+    const { user, router } = await renderApp(path);
+    await screen.findByRole('button', { name: 'Print 3 labels' });
+    expect(tickOf(/HDMI cable/)).toBeChecked();
+    await user.click(tickOf(/HDMI cable/));
+    expect(screen.getByRole('heading', { name: 'Printing 2' })).toBeInTheDocument();
+    expect(screen.queryByRole('radio', { name: /^Label 1,.*7KQ4MZ/ })).toBeNull();
+    expect(screen.getByRole('radio', { name: /^Label 2,.*B0X3AA/ })).toBeInTheDocument();
+    batchPosts();
+    await user.click(screen.getByRole('button', { name: 'Print 2 labels' }));
+    await waitFor(() => expect(pathOf(router)).toMatch(/^\/labels\/[\w-]+$/));
+    expect(created()).toMatchObject({ kind: 'things', thingIds: [T.cableBox, T.box3] });
+    expect(created()).not.toHaveProperty('unprinted');
+  });
+
+  it('with nothing ticked, there is nothing to print', async () => {
+    const { user } = await renderApp(`/labels?loc=${IDS.home}&things=${T.hdmiCable},${T.box3}`);
+    await screen.findByRole('button', { name: 'Print 2 labels' });
+    await user.click(tickOf(/HDMI cable/));
+    await user.click(tickOf(/Box 3/));
+    expect(screen.getByRole('button', { name: 'Print 0 labels' })).toBeDisabled();
+  });
+
+  it('keeps the tick boxes, without "Which things", when the things can\'t be read', async () => {
+    localStorage.setItem('kept.labels.which', 'boxes');
+    await renderApp(path, {
+      setup: (mock) => {
+        const real = mock.fetch;
+        mock.fetch = (url, init) =>
+          String(url).includes('/things/sheet')
+            ? Promise.reject(new TypeError('offline'))
+            : real(url, init);
+      },
+    });
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Print 3 labels' })).toBeEnabled(),
+    );
+    expect(tickOf(/HDMI cable/)).toBeChecked();
+    expect(screen.queryByRole('radiogroup', { name: 'Which things' })).toBeNull();
+  });
+
+  it('"Boxes and loose things" unticks what is inside a box, and is remembered', async () => {
+    // Box 3 inside the cable box: a box in a box keeps its label.
+    const state = ownerScenario();
+    const box = state.inventory.things.find((x) => x.id === T.box3);
+    if (!box) throw new Error('no box');
+    Object.assign(box, { placeId: null, containerId: T.cableBox });
+    const first = await renderApp(path, { state });
+    const group = await which();
+    expect(within(group).getByRole('radio', { name: 'All' })).toBeChecked();
+    await first.user.click(within(group).getByRole('radio', { name: 'Boxes and loose things' }));
+    expect(tickOf(/HDMI cable/)).not.toBeChecked();
+    expect(tickOf(/Cable box/)).toBeChecked();
+    expect(tickOf(/Box 3/)).toBeChecked();
+    expect(screen.getByRole('button', { name: 'Print 2 labels' })).toBeEnabled();
+    // Ticks by hand that match neither option.
+    await first.user.click(tickOf(/Box 3/));
+    for (const radio of within(group).getAllByRole('radio')) expect(radio).not.toBeChecked();
+    first.unmount();
+
+    // A selection was picked by hand: it starts with all of it ticked.
+    const again = await renderApp(path, { state });
+    expect(within(await which()).getByRole('radio', { name: 'All' })).toBeChecked();
+    expect(tickOf(/HDMI cable/)).toBeChecked();
+    again.unmount();
+
+    // "Label everything unprinted" starts from the remembered choice.
+    for (const t of state.inventory.things) t.labelPrinted = false;
+    for (const c of state.capture.codes) c.printedAt = null;
+    await renderApp(`/labels?loc=${IDS.home}&unprinted=1`, { state });
+    expect(
+      within(await which()).getByRole('radio', { name: 'Boxes and loose things' }),
+    ).toBeChecked();
+    expect(tickOf(/HDMI cable/)).not.toBeChecked();
+    // The tick made by hand is not remembered.
+    expect(tickOf(/Box 3/)).toBeChecked();
+  });
+});
+
 describe('label-maker tape', () => {
   it('narrow tape previews the code large and the name beside it, with no QR', async () => {
     const { user } = await renderApp(`/labels?loc=${IDS.home}&things=${T.hdmiCable}`);

@@ -4886,6 +4886,7 @@ msgstr "أسماء بديلة للأشياء المستوردة"
 #: src/components/filters/views.tsx
 #: src/components/home/recent-activity.tsx
 #: src/components/inbox/inbox-list.tsx
+#: src/components/labels/batch-builder.tsx
 #: src/components/reports/print-sheet.tsx
 #: src/components/vehicles/overview.tsx
 #: src/graph/floors-3d.tsx
@@ -6156,6 +6157,10 @@ msgstr "فُرِّغ الصندوق"
 #: src/routes/gallery.tsx
 msgid "Boxes"
 msgstr "الصناديق"
+
+#: src/components/labels/batch-builder.tsx
+msgid "Boxes and loose things"
+msgstr "الصناديق والأشياء غير المعبأة"
 
 #: src/components/vehicles/starter-schedules.tsx
 msgid "Brake fluid"
@@ -21146,6 +21151,10 @@ msgstr "أو اقرأ بطاقة تسجيلها في وضع الملصق"
 msgid "Or search"
 msgstr "أو ابحث"
 
+#: src/components/labels/batch-builder.tsx
+msgid "Or tick them all to print them together."
+msgstr "أو حددها كلها لطباعتها معًا."
+
 #: src/components/tags/palette.ts
 msgid "Orange"
 msgstr "برتقالي"
@@ -30227,6 +30236,10 @@ msgstr "للتأكيد: {list}"
 msgid "To full"
 msgstr "حتى الامتلاء"
 
+#: src/components/labels/batch-builder.tsx
+msgid "To leave some out, tick at most {maxListed}"
+msgstr "لترك بعضها، حدد {maxListed} على الأكثر"
+
 #: src/components/sign-in-methods.tsx
 msgid "To link one, go to <0/>: outside sign-ins come back to that address."
 msgstr "لربط واحدة، انتقل إلى <0/>: تسجيلات الدخول الخارجية تعود إلى ذلك العنوان."
@@ -32686,6 +32699,10 @@ msgstr "أيّهما يبقى؟"
 #: src/components/capture/room-grid.tsx
 msgid "Which room are you in?"
 msgstr "في أي غرفة أنت؟"
+
+#: src/components/labels/batch-builder.tsx
+msgid "Which things"
+msgstr "أي الأشياء"
 
 #: src/components/vehicles/starter-schedules.tsx
 msgid "Whichever comes first. These are common defaults, not your maker's advice: check the handbook and edit them to match."

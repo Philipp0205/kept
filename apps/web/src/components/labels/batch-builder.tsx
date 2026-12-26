@@ -20,6 +20,9 @@
  * lands (the labels queries are refreshed, the preview left out), so a print is one dry run when
  * the builder opens and one create.
  *
+ * Labels can be left out (label-choice.ts). The batch then lists the ticked things or places, and
+ * a second dry run of just those looks for a sheet already made for them.
+ *
  * "Print the place" (#695) leaves the place out of every label, for things that move around; the
  * choice is remembered on this browser (print-place.ts) and the print view follows it.
  */
@@ -45,10 +48,12 @@ import { IdChip } from '@/components/id-chip';
 import { EmptyState, LoadingRows, Notice, useErrorText } from '@/components/page';
 import { Button } from '@/components/ui/button';
 import { Segmented } from '@/components/ui/segmented';
+import { TickBox } from '@/components/ui/tick-box';
 import { isolate } from '@/lib/bidi';
 import { useFormat } from '@/lib/format';
 import { labelsTooLong, useLabelMeasure } from './fit';
 import { LabelCell } from './label-cell';
+import { useLabelChoice, type WhichThings } from './label-choice';
 import { cellMetrics, perPage } from './layout';
 import { usePrintPlace } from './print-place';
 import { useQrEncoder } from './qr';
@@ -124,6 +129,9 @@ function NothingToLabel({ excluded }: { excluded: LabelExclusions }) {
 /** A blank sheet at most (D172 caps unclaimed labels at 1,000 per location; a batch at 500). */
 export const MAX_BLANK = 500;
 
+/** Things or places a batch can list by id (the server's `MAX_LISTED`). */
+const MAX_LISTED = 500;
+
 export function BatchBuilder({
   source,
   location,
@@ -176,11 +184,38 @@ export function BatchBuilder({
     retry: false,
   });
   const labels = preview.data?.labels ?? [];
-  const count = blank ? blankCount : labels.length;
+  const choice = useLabelChoice({
+    labels,
+    locationId: location.id,
+    things: source.kind === 'things',
+    unprinted: !!source.unprinted,
+  });
+  const picked = choice.picked;
+  const count = blank ? blankCount : picked.length;
   const pending = preview.data?.excluded.pending ?? 0;
+  // Some left out: list the ticked ones, so exactly those print (a listed thing reprints too).
+  // All ticked, the body is the preview's own.
+  const some = picked.length < labels.length;
+  const tooMany = some && picked.length > MAX_LISTED;
+  const pickedIds = picked.flatMap((l) => (l.targetId ? [l.targetId] : []));
+  const { thingIds: _things, placeIds: _places, unprinted: _unprinted, ...rest } = body;
+  const printBody: CreateLabelBatchBody = some
+    ? { ...rest, ...(source.kind === 'places' ? { placeIds: pickedIds } : { thingIds: pickedIds }) }
+    : body;
+  // The sheet already made must hold the ticked labels, so ask again for just those.
+  const pickedPreview = useQuery({
+    queryKey: [
+      ...captureKeys.labels.all,
+      'preview',
+      { ...printBody, stock: null, startCell: null },
+    ],
+    queryFn: () => captureApi.previewLabelBatch(printBody),
+    enabled: some && picked.length > 0 && !tooMany,
+    retry: false,
+  });
 
   const create = useMutation({
-    mutationFn: () => captureApi.createLabelBatch(body),
+    mutationFn: () => captureApi.createLabelBatch(printBody),
     // The list changed under the preview (printed, trashed or pending since): show it as it is.
     onError: (e) => {
       if (nothingToLabel(e)) void preview.refetch();
@@ -203,11 +238,12 @@ export function BatchBuilder({
   const nothingLeft = nothingToLabel(create.error);
   const place = usePrintPlace();
   const tooLong = useMemo(
-    () => labelsTooLong(stock, labels, measure, place),
-    [stock, labels, measure, place],
+    () => labelsTooLong(stock, picked, measure, place),
+    [stock, picked, measure, place],
   );
-  const already = preview.data?.unconfirmed ?? null;
-  const first = labels[0];
+  const already = (some ? pickedPreview.data : preview.data)?.unconfirmed ?? null;
+  const first = picked[0];
+  const maxListed = fmt.num(MAX_LISTED);
   const { title: stockTitle } = stockText(stock);
   const countText = fmt.num(count);
   const pendingText = plural(pending, {
@@ -246,6 +282,17 @@ export function BatchBuilder({
             <h2 className="eyebrow m-0">
               <Trans>Printing {countText}</Trans>
             </h2>
+            {choice.offered ? (
+              <Segmented<WhichThings>
+                label={t`Which things`}
+                value={choice.which}
+                onChange={choice.choose}
+                options={[
+                  { id: 'all', label: t`All` },
+                  { id: 'boxes', label: t`Boxes and loose things` },
+                ]}
+              />
+            ) : null}
             {preview.isPending ? (
               <LoadingRows rows={2} />
             ) : labels.length === 0 && !preview.isError ? (
@@ -258,18 +305,36 @@ export function BatchBuilder({
               </EmptyState>
             ) : (
               <ul className="m-0 grid list-none gap-0 overflow-hidden rounded-[10px] border border-line bg-surface p-0 sm:grid-cols-2">
-                {labels.map((l) => (
-                  <li
-                    key={l.code}
-                    className="flex min-w-0 items-center gap-2.5 border-line px-3 py-2 not-first:border-t sm:nth-2:border-t-0 sm:even:border-s"
-                  >
-                    {/* Not printed yet: the code quietly; amber is for a printed label. */}
-                    <IdChip code={l.code} variant="quiet" />
-                    <bdi className="min-w-0 text-small text-ink-2 [overflow-wrap:anywhere]">
-                      {l.name ?? ''}
-                    </bdi>
-                  </li>
-                ))}
+                {labels.map((l) => {
+                  const row = (
+                    <>
+                      {/* Not printed yet: the code quietly; amber is for a printed label. */}
+                      <IdChip code={l.code} variant="quiet" />
+                      <bdi className="min-w-0 text-small text-ink-2 [overflow-wrap:anywhere]">
+                        {l.name ?? ''}
+                      </bdi>
+                    </>
+                  );
+                  return (
+                    <li
+                      key={l.code}
+                      className="flex min-w-0 items-center gap-2.5 border-line px-3 py-2 not-first:border-t sm:nth-2:border-t-0 sm:even:border-s"
+                    >
+                      {choice.choosable ? (
+                        <TickBox
+                          isSelected={choice.isTicked(l)}
+                          onChange={(on) => choice.tick(l, on)}
+                          // The row keeps its own height: the padding is the box's, a 44 px target.
+                          className="-my-2 flex-1"
+                        >
+                          <span className="flex min-w-0 items-center gap-2.5">{row}</span>
+                        </TickBox>
+                      ) : (
+                        row
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
             )}
           </section>
@@ -307,12 +372,26 @@ export function BatchBuilder({
             <Notice tone="danger">{errorText(create.error)}</Notice>
           )
         ) : null}
+        {tooMany ? (
+          <Notice tone="warn" title={t`To leave some out, tick at most ${maxListed}`}>
+            <Trans>Or tick them all to print them together.</Trans>
+          </Notice>
+        ) : null}
         <div className="grid gap-2">
           <div className="flex flex-wrap gap-2">
             <Button
               onPress={() => create.mutate()}
               isPending={create.isPending}
-              isDisabled={count === 0 || preview.isError || preview.isPending || own.isPending}
+              isDisabled={
+                count === 0 ||
+                tooMany ||
+                choice.waiting ||
+                // The old list's ids, while the new one is on its way.
+                (some && preview.isPlaceholderData) ||
+                preview.isError ||
+                preview.isPending ||
+                own.isPending
+              }
             >
               <PrinterIcon className="size-5" />
               {plural(count, { one: 'Print # label', other: 'Print # labels' })}
@@ -346,7 +425,7 @@ export function BatchBuilder({
             stock={stock}
             value={startCell}
             onChange={setStart}
-            labels={labels}
+            labels={picked}
             count={count}
             encode={encode}
             measure={measure}
@@ -362,12 +441,15 @@ export function BatchBuilder({
                 style={{ zoom: 260 / ((stock.cell.w * 96) / 25.4) }}
               >
                 <div style={{ inlineSize: `${stock.cell.w}mm`, blockSize: `${stock.cell.h}mm` }}>
-                  <LabelCell
-                    label={first ?? blankSample()}
-                    stock={stock}
-                    encode={encode}
-                    measure={measure}
-                  />
+                  {/* Nothing ticked: empty paper, not a sample that looks like a blank label. */}
+                  {some && !first ? null : (
+                    <LabelCell
+                      label={first ?? blankSample()}
+                      stock={stock}
+                      encode={encode}
+                      measure={measure}
+                    />
+                  )}
                 </div>
               </div>
             </div>

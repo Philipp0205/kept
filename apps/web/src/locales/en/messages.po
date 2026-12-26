@@ -4886,6 +4886,7 @@ msgstr "Aliases for imported things"
 #: src/components/filters/views.tsx
 #: src/components/home/recent-activity.tsx
 #: src/components/inbox/inbox-list.tsx
+#: src/components/labels/batch-builder.tsx
 #: src/components/reports/print-sheet.tsx
 #: src/components/vehicles/overview.tsx
 #: src/graph/floors-3d.tsx
@@ -6156,6 +6157,10 @@ msgstr "Box unpacked"
 #: src/routes/gallery.tsx
 msgid "Boxes"
 msgstr "Boxes"
+
+#: src/components/labels/batch-builder.tsx
+msgid "Boxes and loose things"
+msgstr "Boxes and loose things"
 
 #: src/components/vehicles/starter-schedules.tsx
 msgid "Brake fluid"
@@ -21146,6 +21151,10 @@ msgstr "or read its registration card in LABEL mode"
 msgid "Or search"
 msgstr "Or search"
 
+#: src/components/labels/batch-builder.tsx
+msgid "Or tick them all to print them together."
+msgstr "Or tick them all to print them together."
+
 #: src/components/tags/palette.ts
 msgid "Orange"
 msgstr "Orange"
@@ -30227,6 +30236,10 @@ msgstr "To confirm: {list}"
 msgid "To full"
 msgstr "To full"
 
+#: src/components/labels/batch-builder.tsx
+msgid "To leave some out, tick at most {maxListed}"
+msgstr "To leave some out, tick at most {maxListed}"
+
 #: src/components/sign-in-methods.tsx
 msgid "To link one, go to <0/>: outside sign-ins come back to that address."
 msgstr "To link one, go to <0/>: outside sign-ins come back to that address."
@@ -32686,6 +32699,10 @@ msgstr "Which one stays?"
 #: src/components/capture/room-grid.tsx
 msgid "Which room are you in?"
 msgstr "Which room are you in?"
+
+#: src/components/labels/batch-builder.tsx
+msgid "Which things"
+msgstr "Which things"
 
 #: src/components/vehicles/starter-schedules.tsx
 msgid "Whichever comes first. These are common defaults, not your maker's advice: check the handbook and edit them to match."

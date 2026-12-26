@@ -4886,6 +4886,7 @@ msgstr "Tên gọi khác cho các đồ vật đã nhập"
 #: src/components/filters/views.tsx
 #: src/components/home/recent-activity.tsx
 #: src/components/inbox/inbox-list.tsx
+#: src/components/labels/batch-builder.tsx
 #: src/components/reports/print-sheet.tsx
 #: src/components/vehicles/overview.tsx
 #: src/graph/floors-3d.tsx
@@ -6156,6 +6157,10 @@ msgstr "Đã dỡ thùng"
 #: src/routes/gallery.tsx
 msgid "Boxes"
 msgstr "Các hộp"
+
+#: src/components/labels/batch-builder.tsx
+msgid "Boxes and loose things"
+msgstr "Hộp và đồ để rời"
 
 #: src/components/vehicles/starter-schedules.tsx
 msgid "Brake fluid"
@@ -21146,6 +21151,10 @@ msgstr "hoặc đọc giấy đăng ký xe của nó ở chế độ NHÃN"
 msgid "Or search"
 msgstr "Hoặc tìm kiếm"
 
+#: src/components/labels/batch-builder.tsx
+msgid "Or tick them all to print them together."
+msgstr "Hoặc chọn tất cả để in cùng nhau."
+
 #: src/components/tags/palette.ts
 msgid "Orange"
 msgstr "Cam"
@@ -30227,6 +30236,10 @@ msgstr "Để xác nhận: {list}"
 msgid "To full"
 msgstr "Đổ đầy"
 
+#: src/components/labels/batch-builder.tsx
+msgid "To leave some out, tick at most {maxListed}"
+msgstr "Để bỏ bớt, hãy chọn tối đa {maxListed}"
+
 #: src/components/sign-in-methods.tsx
 msgid "To link one, go to <0/>: outside sign-ins come back to that address."
 msgstr "Để liên kết, hãy đến <0/>: đăng nhập bên ngoài sẽ quay về địa chỉ đó."
@@ -32686,6 +32699,10 @@ msgstr "Cái nào được giữ lại?"
 #: src/components/capture/room-grid.tsx
 msgid "Which room are you in?"
 msgstr "Bạn đang ở phòng nào?"
+
+#: src/components/labels/batch-builder.tsx
+msgid "Which things"
+msgstr "Những đồ vật nào"
 
 #: src/components/vehicles/starter-schedules.tsx
 msgid "Whichever comes first. These are common defaults, not your maker's advice: check the handbook and edit them to match."
