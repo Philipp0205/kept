@@ -74,7 +74,8 @@ de **Inicio** y de **Perspectivas** lo dejan fuera, y la búsqueda lo muestra co
    manda a la papelera con sus fotos, donde se puede restaurar durante 30 días.
 
 Para terminar varios a la vez, márcalos y luego **Aceptar nombres**. Los borradores sin nombre, o
-con valores por confirmar, quedan para que los revises.
+con valores por confirmar, quedan para que los revises. **Seleccionar todo** marca todos los
+borradores cargados según tu búsqueda y tus filtros.
 
 ### Borradores de una aplicación conectada
 

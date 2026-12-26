@@ -55,7 +55,8 @@ Modificarlo nella sua pagina non lo completa; lo fa In arrivo.
    cestino con le sue foto, dove si può ripristinare per 30 giorni.
 
 Per completarne diverse insieme, selezionale, poi **Accetta i nomi**. Le bozze senza nome, o con
-valori da confermare, restano da controllare.
+valori da confermare, restano da controllare. **Seleziona tutto** spunta tutte le bozze caricate
+secondo la ricerca e i filtri.
 
 ### Bozze da un'app collegata
 

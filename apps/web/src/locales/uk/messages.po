@@ -25735,6 +25735,7 @@ msgstr "Вибрати {name}"
 
 #: src/components/places/sub-places.tsx
 #: src/components/sheet/sheet-view.tsx
+#: src/components/things/select-all-button.tsx
 msgid "Select all"
 msgstr "Вибрати все"
 
@@ -25743,6 +25744,7 @@ msgid "Select drafts from one location to set a type, place or tags."
 msgstr "Виберіть чернетки з однієї локації, щоб задати тип, місце або теги."
 
 #: src/components/sheet/sheet-view.tsx
+#: src/components/things/select-all-button.tsx
 msgid "Select none"
 msgstr "Зняти виділення"
 

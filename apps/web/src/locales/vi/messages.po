@@ -25735,6 +25735,7 @@ msgstr "Chọn {name}"
 
 #: src/components/places/sub-places.tsx
 #: src/components/sheet/sheet-view.tsx
+#: src/components/things/select-all-button.tsx
 msgid "Select all"
 msgstr "Chọn tất cả"
 
@@ -25743,6 +25744,7 @@ msgid "Select drafts from one location to set a type, place or tags."
 msgstr "Chọn các bản nháp từ một địa điểm để đặt loại, vị trí hoặc thẻ."
 
 #: src/components/sheet/sheet-view.tsx
+#: src/components/things/select-all-button.tsx
 msgid "Select none"
 msgstr "Bỏ chọn tất cả"
 

@@ -25735,6 +25735,7 @@ msgstr "Sélectionner {name}"
 
 #: src/components/places/sub-places.tsx
 #: src/components/sheet/sheet-view.tsx
+#: src/components/things/select-all-button.tsx
 msgid "Select all"
 msgstr "Tout sélectionner"
 
@@ -25743,6 +25744,7 @@ msgid "Select drafts from one location to set a type, place or tags."
 msgstr "Sélectionnez des brouillons d'un seul lieu pour définir un type, un emplacement ou des étiquettes."
 
 #: src/components/sheet/sheet-view.tsx
+#: src/components/things/select-all-button.tsx
 msgid "Select none"
 msgstr "Ne rien sélectionner"
 

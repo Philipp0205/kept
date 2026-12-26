@@ -17,7 +17,8 @@ jeszcze miejsca.
 - **Zaznacz** (obok pola wyszukiwania, dla każdego, kto może edytować przedmioty) pozwala zaznaczać
   przedmioty na liście lokalizacji, miejsca lub pudełka, w układzie Lista lub Siatka. Kliknij pole
   wyboru wiersza z **Shift** (albo naciśnij na nim **Shift+Space**), aby zaznaczyć wszystkie wiersze
-  od ostatnio zaznaczonego. Potem: **Przenieś**, **Dodaj tagi…** lub **Usuń tagi…**, **Ustaw
+  od ostatnio zaznaczonego. **Zaznacz wszystko** zaznacza wszystkie wczytane przedmioty na liście
+  po wyszukiwaniu i filtrach (jest też na stronie tagu). Potem: **Przenieś**, **Dodaj tagi…** lub **Usuń tagi…**, **Ustaw
   pole…**, **Weź** (na tackę), **Drukuj etykiety**, **Dodaj do zdarzenia** i **Pakiet dla
   ubezpieczyciela** (właściciele i administratorzy, tam gdzie włączone są Paragony i gwarancje)
   albo **Przenieś do kosza**. To ten sam pasek co w [Tabeli](/pl/users/spreadsheet/).

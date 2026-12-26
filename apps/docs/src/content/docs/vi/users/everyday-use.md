@@ -41,7 +41,7 @@ Một đồ vật được chụp khi chưa có tên mang nhãn **Bản nháp**:
 3. **Kiểm tra các trường.** Bản nháp chưa có tên hiện là **Đồ vật không tên**: **Sửa**, gõ tên, rồi **Lưu**. Các giá trị AI đọc được nhưng không tự điền sẽ chờ dưới dạng gợi ý: **Xác nhận** hoặc **Từ chối** từng cái. **Di chuyển** và **Đặt loại** sửa vị trí và loại của nó; trên điện thoại, chúng và **Hủy bỏ** nằm trong **Thêm**.
 4. **Chấp nhận** hoặc **Hủy bỏ**. **Chấp nhận** hoàn tất nó, khi nó đã có tên và mọi gợi ý đã được xác nhận hoặc từ chối; **Lưu** sau **Sửa** cũng hoàn tất nó. **Hủy bỏ** chuyển nó vào thùng rác cùng các ảnh, nơi có thể khôi phục trong 30 ngày.
 
-Để hoàn tất nhiều cái cùng lúc, đánh dấu chúng, rồi **Chấp nhận tên**. Bản nháp chưa có tên, hoặc còn giá trị cần xác nhận, vẫn đợi bạn xem lại.
+Để hoàn tất nhiều cái cùng lúc, đánh dấu chúng, rồi **Chấp nhận tên**. Bản nháp chưa có tên, hoặc còn giá trị cần xác nhận, vẫn đợi bạn xem lại. **Chọn tất cả** đánh dấu mọi bản nháp đã tải theo tìm kiếm và bộ lọc của bạn.
 
 ### Bản nháp từ một ứng dụng đã kết nối
 

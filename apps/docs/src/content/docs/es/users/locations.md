@@ -14,7 +14,8 @@ lugares** ("sala o lugar" es la palabra de Kept para cualquier sitio), que conti
   orden y el agrupamiento. Los filtros están en la dirección, así que una lista filtrada se puede marcar o compartir.
 - **Seleccionar** (junto al cuadro de búsqueda, para quien pueda editar objetos) marca objetos en la lista de una
   ubicación, lugar o caja, en Lista o Cuadrícula. **Shift-click** en la casilla de una fila (o **Shift+Space** en
-  ella) para marcar todas las filas desde la última que marcaste. Luego: **Mover**, **Agregar etiquetas…** o **Quitar
+  ella) para marcar todas las filas desde la última que marcaste. **Seleccionar todo** marca todos los
+  objetos cargados en la lista tal como está buscada y filtrada (también en la página de una etiqueta). Luego: **Mover**, **Agregar etiquetas…** o **Quitar
   etiquetas…**, **Establecer un campo…**, **Recoger** (en la bandeja), **Imprimir etiquetas**, **Añadir a incidente** y
   **Paquete de reclamación** (dueños y administradores, cuando recibos y garantías están activados), o **Mover a la
   papelera**. La barra es la [Tabla](/es/users/spreadsheet/).

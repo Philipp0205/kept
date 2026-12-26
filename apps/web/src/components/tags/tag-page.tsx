@@ -39,6 +39,7 @@ import { MergeSheet, type MergeSubject } from '@/components/registries/merge-she
 import { RegistryEditSheet } from '@/components/registries/registry-edit-sheet';
 import { useInUseText } from '@/components/registries/registry-list';
 import { useTypeName } from '@/components/things/names';
+import { SelectAllButton } from '@/components/things/select-all-button';
 import { Button } from '@/components/ui/button';
 import { useConfirm } from '@/components/ui/confirm';
 import { toast } from '@/components/ui/toast';
@@ -245,6 +246,11 @@ function Things({
               </Trans>
             )}
           </span>
+          <SelectAllButton
+            order={rows.map((x) => x.id)}
+            ticked={selected}
+            onChange={(next) => setSelected(new Set(next.ids))}
+          />
           <Button size="small" isDisabled={selected.size === 0} onPress={() => void takeOff()}>
             {t`Take ${isolate(name)} off`}
           </Button>

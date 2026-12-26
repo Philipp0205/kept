@@ -74,7 +74,8 @@ eigenen Seite zu bearbeiten, schließt ihn nicht ab; das macht der Eingang.
    wiederherstellen lässt.
 
 Mehrere auf einmal: hake sie an, dann **Namen übernehmen**. Entwürfe ohne Namen oder mit Werten zum
-Bestätigen bleiben, bis du sie prüfst.
+Bestätigen bleiben, bis du sie prüfst. **Alle auswählen** hakt alle geladenen Entwürfe an, die
+zu Suche und Filtern passen.
 
 ### Entwürfe von einer verbundenen App
 

@@ -66,7 +66,8 @@ page doesn't finish it; the Inbox does.
    Trash with its photos, where it can be restored for 30 days.
 
 To finish several at once, tick them, then **Accept names**. Drafts with no name, or with values
-to confirm, stay for you to review.
+to confirm, stay for you to review. **Select all** ticks every draft loaded under your search and
+filters.
 
 ### Drafts from a connected app
 

@@ -75,7 +75,8 @@ fait.
    **Rejeter** l'envoie à la corbeille avec ses photos, où il peut être restauré pendant 30 jours.
 
 Pour en terminer plusieurs à la fois, cochez-les, puis **Accepter les noms**. Les brouillons sans
-nom, ou avec des valeurs à confirmer, restent à vérifier.
+nom, ou avec des valeurs à confirmer, restent à vérifier. **Tout sélectionner** coche tous les
+brouillons chargés selon votre recherche et vos filtres.
 
 ### Brouillons d'une application connectée
 

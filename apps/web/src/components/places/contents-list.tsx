@@ -46,6 +46,7 @@ import { BulkTagButtons } from '@/components/tags/lazy';
 import { BulkTrashLazy } from '@/components/things/bulk-trash-lazy';
 import { ListBulkLazy } from '@/components/things/list-bulk-lazy';
 import { useLocationAccountId } from '@/components/things/pickers';
+import { SelectAllButton } from '@/components/things/select-all-button';
 import { SelectionBar } from '@/components/things/selection-bar';
 import { Button } from '@/components/ui/button';
 import { useFormat } from '@/lib/format';
@@ -396,6 +397,7 @@ export function ContentsList({ parent, canEdit, view, empty }: ContentsListProps
             ) : null
           }
         >
+          <SelectAllButton order={order} ticked={selection.ids} onChange={setSelection} />
           <Button
             size="small"
             isDisabled={selected.length === 0}
