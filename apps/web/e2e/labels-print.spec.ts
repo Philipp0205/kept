@@ -22,7 +22,7 @@ import { type Browser, type BrowserContext, expect, type Page, test } from '@pla
 import { getDocument, OPS } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import sharp from 'sharp';
 import { INSTANCES, stateDirOf, urlOf } from './instances';
-import { openStockList } from './stock-picker';
+import { closeStockList, openStockList } from './stock-picker';
 
 const INSTANCE = INSTANCES.labels;
 const BASE = urlOf(INSTANCE);
@@ -143,6 +143,9 @@ async function openBuilder(page: Page, home: string, shelf: string, count: numbe
   await page.goto(`/labels?loc=${home}&unprinted=1&place=${shelf}`);
   const stocks = await openStockList(page);
   await stocks.getByRole('radio', { name: /^A4 sheet, 24 labels/ }).check({ force: true });
+  // Back to the builder's default: the open list pushes the preview down the page, and scrolling
+  // to it for a screenshot can leave its top under the sticky app header.
+  await closeStockList(page);
   await expect(page.getByRole('button', { name: `Print ${count} labels` })).toBeEnabled();
   await page.evaluate(() => document.fonts.ready);
 }
@@ -515,6 +518,7 @@ test('"Label everything here" in a room, as places: the sheet lists the room and
   await expect(page).toHaveURL(/kind=places/);
   const stocks = await openStockList(page);
   await stocks.getByRole('radio', { name: /^A4 sheet, 24 labels/ }).check({ force: true });
+  await closeStockList(page);
   const list = page.getByRole('heading', { name: 'Printing 3' }).locator('xpath=..');
   for (const name of ['Bottom shelf', `Study ${tag}`, 'Top shelf']) {
     await expect(list.getByText(name, { exact: true })).toBeVisible();

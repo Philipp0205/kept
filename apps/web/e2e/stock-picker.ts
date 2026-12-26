@@ -15,3 +15,14 @@ export async function openStockList(page: Page) {
   await stocks.waitFor();
   return stocks;
 }
+
+/**
+ * Collapses the "Label stock" list with "Done" if it is still open, keeping the stock in use:
+ * checking the stock already chosen changes nothing, so the list stays open after it.
+ */
+export async function closeStockList(page: Page) {
+  const stocks = page.getByRole('radiogroup', { name: 'Label stock' });
+  if (await stocks.isVisible())
+    await page.getByRole('button', { name: 'Done', exact: true }).click();
+  await stocks.waitFor({ state: 'hidden' });
+}

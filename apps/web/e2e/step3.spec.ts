@@ -38,7 +38,7 @@ import { CAPTURE_INSTANCE, fakeCameraArgs, fixtureFile, fixtureVideo } from './c
 import { writeCodeVideo } from './code-video';
 import { stateDirOf, urlOf } from './instances';
 import { sheetLeftHistory } from './sheets';
-import { openStockList } from './stock-picker';
+import { closeStockList, openStockList } from './stock-picker';
 
 const BASE = urlOf(CAPTURE_INSTANCE);
 const PASSWORD = 'kept-seed-password';
@@ -597,6 +597,7 @@ test('labels: three things on an A4 sheet from cell 5, printed to PDF at the she
   await stocks.getByRole('radio', { name: /^A4 sheet, 24 labels/ }).check({ force: true });
   await page.getByRole('radio', { name: 'Label 5, row 2, column 2' }).check({ force: true });
   await axe(page, 'Print labels');
+  await closeStockList(page);
   await page.getByRole('button', { name: 'Print 3 labels' }).click();
 
   // The print view: one sheet, the three labels in cells 5, 6 and 7.
