@@ -2990,6 +2990,10 @@ msgstr "سطر واحد للربط"
 msgid "1 or more calls (each tool it uses adds one)"
 msgstr "استدعاء أو أكثر (كل أداة يستخدمها تضيف استدعاءً)"
 
+#: src/components/labels/batch-builder.tsx
+msgid "1 sheet ({sheetText})"
+msgstr "ورقة واحدة ({sheetText})"
+
 #. placeholder {0}: RACK_LIMITS.units
 #: src/components/places/rack.tsx
 msgid "1 to {0}."
@@ -24300,6 +24304,10 @@ msgstr "حُلّت {0}"
 #: src/routes/_app/admin.alerts.tsx
 msgid "Resolved {resolvedAt}"
 msgstr "حُلّ {resolvedAt}"
+
+#: src/components/labels/batch-builder.tsx
+msgid "Rest of sheet ({remainingText})"
+msgstr "باقي الورقة ({remainingText})"
 
 #: src/components/import/archive-step.tsx
 msgid "Restart Homebox and export again: v0.26 exports once each time it starts. v0.27.0 doesn't have this limit."

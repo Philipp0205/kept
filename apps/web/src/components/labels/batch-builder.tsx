@@ -129,6 +129,10 @@ function NothingToLabel({ excluded }: { excluded: LabelExclusions }) {
 /** A blank sheet at most (D172 caps unclaimed labels at 1,000 per location; a batch at 500). */
 export const MAX_BLANK = 500;
 
+/** The count a blank batch starts at: one sheet, or 10 on a roll. */
+const defaultBlankCount = (s: LabelStock, max: number) =>
+  Math.max(1, Math.min(max, isSheet(s) ? perPage(s) : 10));
+
 /** Things or places a batch can list by id (the server's `MAX_LISTED`). */
 const MAX_LISTED = 500;
 
@@ -165,6 +169,7 @@ export function BatchBuilder({
   const blank = source.kind === 'blank';
   const summary = useLabelSummary(location.id);
   const unclaimed = summary.data?.blankUnclaimed ?? 0;
+  const maxBlank = Math.max(1, Math.min(MAX_BLANK, 1000 - unclaimed));
 
   const body: CreateLabelBatchBody = {
     locationId: location.id,
@@ -274,8 +279,10 @@ export function BatchBuilder({
           <BlankCount
             value={blankCount}
             onChange={setBlankCount}
-            max={Math.max(1, Math.min(MAX_BLANK, 1000 - unclaimed))}
+            max={maxBlank}
             unclaimed={unclaimed}
+            sheetCount={sheet ? perPage(stock) : undefined}
+            startCell={startCell}
           />
         ) : (
           <section className="grid gap-2">
@@ -356,6 +363,10 @@ export function BatchBuilder({
           stocks={own.stocks}
           accountId={location.ownerAccountId}
           onChange={(key) => {
+            const next = own.resolve(key) ?? labelStock(DEFAULT_STOCK);
+            if (blank && blankCount === defaultBlankCount(stock, maxBlank)) {
+              setBlankCount(defaultBlankCount(next, maxBlank));
+            }
             setStockKey(key);
             setStart(1);
           }}
@@ -558,14 +569,22 @@ function BlankCount({
   onChange,
   max,
   unclaimed,
+  sheetCount,
+  startCell,
 }: {
   value: number;
   onChange: (n: number) => void;
   max: number;
   unclaimed: number;
+  /** Labels on one sheet of this stock; undefined for a roll. */
+  sheetCount?: number;
+  startCell?: number;
 }) {
   const { t } = useLingui();
   const fmt = useFormat();
+  const remaining = (sheetCount ?? 0) - (startCell ?? 1) + 1;
+  const remainingText = fmt.num(remaining);
+  const sheetText = fmt.num(sheetCount ?? 0);
   const n = fmt.num(value);
   const left = fmt.num(unclaimed);
   const cap = fmt.num(1000);
@@ -575,13 +594,13 @@ function BlankCount({
       <h2 className="eyebrow m-0">
         <Trans>Blank labels</Trans>
       </h2>
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <Button
           variant="secondary"
           size="icon"
           aria-label={t`Fewer`}
           isDisabled={value <= 1}
-          onPress={() => set(value - (value > 10 ? 10 : 1))}
+          onPress={() => set(value - 1)}
         >
           −
         </Button>
@@ -596,10 +615,21 @@ function BlankCount({
           size="icon"
           aria-label={t`More`}
           isDisabled={value >= max}
-          onPress={() => set(value + (value >= 10 ? 10 : 1))}
+          onPress={() => set(value + 1)}
         >
           +
         </Button>
+        {sheetCount !== undefined && startCell && startCell > 1 ? (
+          remaining >= 1 && remaining <= max && value !== remaining ? (
+            <Button variant="secondary" size="small" onPress={() => set(remaining)}>
+              <Trans>Rest of sheet ({remainingText})</Trans>
+            </Button>
+          ) : null
+        ) : sheetCount !== undefined && sheetCount <= max && value !== sheetCount ? (
+          <Button variant="secondary" size="small" onPress={() => set(sheetCount)}>
+            <Trans>1 sheet ({sheetText})</Trans>
+          </Button>
+        ) : null}
       </div>
       <p className="m-0 text-small text-ink-2">
         <Trans>

@@ -2990,6 +2990,10 @@ msgstr "1 line to link"
 msgid "1 or more calls (each tool it uses adds one)"
 msgstr "1 or more calls (each tool it uses adds one)"
 
+#: src/components/labels/batch-builder.tsx
+msgid "1 sheet ({sheetText})"
+msgstr "1 sheet ({sheetText})"
+
 #. placeholder {0}: RACK_LIMITS.units
 #: src/components/places/rack.tsx
 msgid "1 to {0}."
@@ -24300,6 +24304,10 @@ msgstr "Resolved {0}"
 #: src/routes/_app/admin.alerts.tsx
 msgid "Resolved {resolvedAt}"
 msgstr "Resolved {resolvedAt}"
+
+#: src/components/labels/batch-builder.tsx
+msgid "Rest of sheet ({remainingText})"
+msgstr "Rest of sheet ({remainingText})"
 
 #: src/components/import/archive-step.tsx
 msgid "Restart Homebox and export again: v0.26 exports once each time it starts. v0.27.0 doesn't have this limit."

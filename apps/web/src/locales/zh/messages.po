@@ -2990,6 +2990,10 @@ msgstr "1 行待关联"
 msgid "1 or more calls (each tool it uses adds one)"
 msgstr "1 次或多次调用（每次使用工具会增加 1 次）"
 
+#: src/components/labels/batch-builder.tsx
+msgid "1 sheet ({sheetText})"
+msgstr "1 张纸（{sheetText}）"
+
 #. placeholder {0}: RACK_LIMITS.units
 #: src/components/places/rack.tsx
 msgid "1 to {0}."
@@ -24300,6 +24304,10 @@ msgstr "已解决 {0}"
 #: src/routes/_app/admin.alerts.tsx
 msgid "Resolved {resolvedAt}"
 msgstr "已于 {resolvedAt} 解决"
+
+#: src/components/labels/batch-builder.tsx
+msgid "Rest of sheet ({remainingText})"
+msgstr "整张剩余部分（{remainingText}）"
 
 #: src/components/import/archive-step.tsx
 msgid "Restart Homebox and export again: v0.26 exports once each time it starts. v0.27.0 doesn't have this limit."
