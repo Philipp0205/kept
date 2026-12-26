@@ -6825,6 +6825,7 @@ msgstr "Zentriert"
 
 #: src/assistant/confirm-card.tsx
 #: src/components/ai/caps.tsx
+#: src/components/labels/stock-picker.tsx
 #: src/components/moving/box-screen.tsx
 #: src/components/places/place-size.tsx
 #: src/components/places/rack.tsx
@@ -10063,6 +10064,7 @@ msgstr "Nicht importieren"
 #: src/components/import/archive-run.tsx
 #: src/components/import/stepper.tsx
 #: src/components/inbox/room-review.tsx
+#: src/components/labels/stock-picker.tsx
 #: src/components/moving/labels.ts
 #: src/components/moving/moves-screen.tsx
 #: src/components/notifications/notification-row.tsx

@@ -19,6 +19,7 @@ import path from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { type Browser, expect as baseExpect, type Page, test } from '@playwright/test';
 import { stateDirOf, urlOf, VEHICLES_INSTANCE } from './instances';
+import { openStockList } from './stock-picker';
 
 const expect = baseExpect.configure({ timeout: 30_000 });
 
@@ -165,6 +166,7 @@ test('metric or imperial: the map, a label sheet, a vehicle and its fuel, and ba
 
   // 3. A label sheet: stock sizes in inches.
   await page.goto(`/labels?loc=${home.id}&blank=24`);
+  await openStockList(page);
   await expect(
     page
       .getByRole('radio', { name: /A4 sheet/ })
@@ -236,6 +238,7 @@ test('metric or imperial: the map, a label sheet, a vehicle and its fuel, and ba
   await page.goto(`/t/${car.id}?tab=fuel`);
   await expect(page.getByRole('region', { name: 'Fuel' }).getByText('4.7 L/100 km')).toBeVisible();
   await page.goto(`/labels?loc=${home.id}&blank=24`);
+  await openStockList(page);
   await expect(
     page.getByRole('radio', { name: /Letter sheet/ }).locator('xpath=ancestor::label'),
   ).toContainText('67 × 25 mm');
