@@ -146,6 +146,9 @@ async function openBuilder(page: Page, home: string, shelf: string, count: numbe
   // Back to the builder's default: the open list pushes the preview down the page, and scrolling
   // to it for a screenshot can leave its top under the sticky app header.
   await closeStockList(page);
+  // Clicking "Done" below the long list scrolled the page, and collapsing it keeps that offset:
+  // back to the top, as on a fresh load.
+  await page.evaluate(() => window.scrollTo(0, 0));
   await expect(page.getByRole('button', { name: `Print ${count} labels` })).toBeEnabled();
   await page.evaluate(() => document.fonts.ready);
 }
