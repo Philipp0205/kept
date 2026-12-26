@@ -113,6 +113,8 @@ describe('SheetEditor', () => {
 
 describe('SheetEditor: starting from a preset', () => {
   const EUROBOX = 'A4, 8 labels, 105 × 74.2 mm, for 20 L Euroboxes';
+  // The Name is shorter than the picker's title, to fit a phone.
+  const EUROBOX_NAME = '20 L Euroboxes (A4, 8 labels)';
 
   const open = async (isNew: boolean, initial = EMPTY_SHEET) => {
     const onSave = vi.fn();
@@ -146,11 +148,11 @@ describe('SheetEditor: starting from a preset', () => {
     expect(field('Bottom margin').value).toBe('0.1');
     expect(field('Left margin').value).toBe('0');
     expect(field('Right margin').value).toBe('0');
-    expect(field('Name').value).toBe(EUROBOX);
+    expect(field('Name').value).toBe(EUROBOX_NAME);
     expect(picker().textContent).toContain(EUROBOX);
     await user.click(screen.getByRole('button', { name: 'Save' }));
     expect(onSave).toHaveBeenCalledWith({
-      name: EUROBOX,
+      name: EUROBOX_NAME,
       page: { w: 210, h: 297 },
       cols: 2,
       rows: 4,

@@ -3003,6 +3003,10 @@ msgstr "من ١ إلى {0}."
 msgid "10% of the interval past the due reading, unless you change it."
 msgstr "١٠٪ من المدة بعد القراءة المستحقة، ما لم تغيّرها."
 
+#: src/components/labels/sheet-editor.tsx
+msgid "20 L Euroboxes (A4, {count})"
+msgstr "صناديق يورو 20 لتر (A4، {count})"
+
 #: src/graph/graph-view.tsx
 msgid "2D or 3D"
 msgstr "ثنائي أو ثلاثي الأبعاد"

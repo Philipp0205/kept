@@ -3003,6 +3003,10 @@ msgstr "Từ 1 đến {0}."
 msgid "10% of the interval past the due reading, unless you change it."
 msgstr "10% của chu kỳ, tính sau chỉ số đến hạn, trừ khi bạn thay đổi."
 
+#: src/components/labels/sheet-editor.tsx
+msgid "20 L Euroboxes (A4, {count})"
+msgstr "Thùng Euro 20 L (A4, {count})"
+
 #: src/graph/graph-view.tsx
 msgid "2D or 3D"
 msgstr "2D hoặc 3D"
