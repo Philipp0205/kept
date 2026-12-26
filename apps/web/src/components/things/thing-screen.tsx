@@ -510,7 +510,7 @@ function Loaded({
             <nav
               aria-label={t`Sections`}
               data-tour="thing-tabs"
-              className="sticky top-14 z-10 -mx-3.5 flex gap-1.5 overflow-x-auto overscroll-x-contain bg-paper px-3.5 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              className="top-bar-tabs sticky top-14 z-10 -mx-3.5 flex gap-1.5 overflow-x-auto overscroll-x-contain bg-paper px-3.5 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             >
               {tabs.map((x) => (
                 <a
@@ -526,7 +526,7 @@ function Loaded({
               ))}
             </nav>
             {tabs.map((x) => (
-              <div key={x} id={`thing-${x}`} className="scroll-mt-28">
+              <div key={x} id={`thing-${x}`} className="top-bar-anchor scroll-mt-28">
                 {/* A vehicle's Overview is cards (h3) with no section heading of its own. */}
                 {asVehicle && x === 'overview' ? <h2 className="sr-only">{titles[x]}</h2> : null}
                 {panel(x)}
