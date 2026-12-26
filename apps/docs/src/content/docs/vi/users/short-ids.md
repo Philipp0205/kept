@@ -40,7 +40,9 @@ Một địa điểm có thể gửi từng nhãn đến một dịch vụ riên
 Một tờ không có trong danh sách sẽ có mẫu riêng: Cài đặt → Tài khoản → **Nhãn** → **Mẫu tờ nhãn
 mới** (hoặc **Tờ nhãn và máy in của bạn** bên dưới loại nhãn). Nhập khổ trang, số cột và hàng,
 chiều rộng và chiều cao nhãn, khoảng cách ngang và dọc, và bốn lề, theo bao bì hoặc mẫu của nhà
-sản xuất; **Bắt đầu từ** điền sẵn số đo của một tờ có sẵn để chỉnh. Trái và phải là hai cạnh của
+sản xuất; **Bắt đầu từ** điền sẵn số đo của một tờ nhãn A4 phổ biến (từ 8 đến 65 nhãn, trong đó có
+loại 24 nhãn 70 × 37,1 mm và loại 8 nhãn 105 × 74,2 mm cho thùng Euro 20 L) hoặc tờ Letter, và bạn
+vẫn đổi được mọi số đo. Trái và phải là hai cạnh của
 chính tờ giấy, dù ngôn ngữ nào. Số đo theo cài đặt **Đơn vị đo**: mm hoặc inch.
 
 Các số đo nói nhiều hơn mức bố cục cần (lề trái + nhãn + khoảng cách + lề phải là chiều rộng

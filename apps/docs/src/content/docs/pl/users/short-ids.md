@@ -73,7 +73,8 @@ Arkusz, którego nie ma na liście, dostaje własny szablon: Ustawienia → Kont
 **Nowy szablon arkusza** (albo **Twoje własne arkusze i drukarki** pod nośnikami). Wpisz rozmiar
 strony, liczbę kolumn i wierszy, szerokość i wysokość etykiety, odstęp w poziomie i w pionie oraz
 cztery marginesy, z opakowania albo z szablonu producenta; **Zacznij od** wypełnia je danymi
-wbudowanego arkusza do dopasowania. Lewa i prawa strona to strony samego papieru w każdym języku.
+popularnego arkusza etykiet A4 (od 8 do 65 etykiet, w tym 24 po 70 × 37,1 mm i 8 po 105 × 74,2 mm
+na pojemniki Euro 20 L) albo arkusza Letter, a każdy wymiar można potem zmienić. Lewa i prawa strona to strony samego papieru w każdym języku.
 Rozmiary są zgodne z ustawieniem **Jednostki**: mm albo cale.
 
 Te liczby mówią więcej, niż potrzeba do układu (lewy margines + etykiety + odstępy + prawy margines

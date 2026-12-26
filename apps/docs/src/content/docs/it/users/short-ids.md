@@ -41,7 +41,9 @@ Un foglio che non è nell'elenco riceve un modello suo: Impostazioni → Account
 **Nuovo modello di foglio** (o **I tuoi fogli e stampanti** sotto il supporto). Inserisci la misura
 della pagina, colonne e righe, larghezza e altezza dell'etichetta, gli spazi orizzontale e
 verticale e i quattro margini, dalla confezione o dal modello del produttore; **Parti da** li
-compila con le misure di un foglio incluso da adattare. Sinistra e destra sono i lati del foglio
+compila con le misure di un comune foglio di etichette A4 (da 8 a 65 etichette, tra cui 24 da
+70 × 37,1 mm e 8 da 105 × 74,2 mm per contenitori Euro da 20 L) o del foglio Letter, e ogni misura si
+può ancora cambiare. Sinistra e destra sono i lati del foglio
 stesso in ogni lingua. Le misure seguono le **Unità**: mm o pollici.
 
 Le misure dicono più di quanto serva a un layout (margine sinistro + etichette + spazi + margine

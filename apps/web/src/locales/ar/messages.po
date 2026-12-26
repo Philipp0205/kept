@@ -1195,10 +1195,12 @@ msgstr "استُهلك {0}٪"
 msgid "{0}× {1}"
 msgstr "{0}× {1}"
 
+#: src/components/labels/sheet-editor.tsx
 #: src/components/labels/stock-picker.tsx
 msgid "{a} × {b} in"
 msgstr "{a} × {b} بوصة"
 
+#: src/components/labels/sheet-editor.tsx
 #: src/components/labels/stock-picker.tsx
 msgid "{a} × {b} mm"
 msgstr "{a} × {b} مم"
@@ -1915,6 +1917,7 @@ msgid "{n, plural, one {# captured} other {# captured}}"
 msgstr "{n, plural, zero {لم يُلتقط شيء} one {التُقط شيء واحد} two {التُقط شيئان} few {التُقطت # أشياء} many {التُقط # شيئًا} other {التُقط # شيء}}"
 
 #: src/components/labels/batch-summary.ts
+#: src/components/labels/sheet-editor.tsx
 #: src/components/labels/stock-picker.tsx
 msgid "{n, plural, one {# label} other {# labels}}"
 msgstr "{n, plural, zero {لا ملصقات} one {ملصق واحد} two {ملصقان} few {# ملصقات} many {# ملصقًا} other {# ملصق}}"
@@ -3066,10 +3069,6 @@ msgstr "الصندوق الذي تمسحه يحتسب ما بداخله"
 msgid "a brand"
 msgstr "علامة تجارية"
 
-#: src/components/labels/sheet-editor.tsx
-msgid "A built-in sheet's figures, to adjust to yours."
-msgstr "أرقام ورقة جاهزة، لتعدّلها على ورقتك."
-
 #: src/components/ai/labels.ts
 msgid "a cap or budget was reached"
 msgstr "بُلغ حدّ أو ميزانية"
@@ -3110,6 +3109,10 @@ msgstr "ملف المطالبة يحمل الأسعار والمستندات، �
 #: src/components/codes/code-settings.tsx
 msgid "A code that doesn't match is refused when it's added or imported. Changing the rule never changes the codes you have."
 msgstr "يُرفض الرمز الذي لا يطابقها عند إضافته أو استيراده. وتعديل القاعدة لا يغيّر الرموز الموجودة لديك."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "A common sheet's figures, to adjust to yours."
+msgstr "أرقام ورقة شائعة، لتعدّلها على ورقتك."
 
 #: src/components/places/furniture.tsx
 msgid "A compartment can't have compartments of its own: add them to the furniture or to a place inside it."
@@ -3880,6 +3883,10 @@ msgstr "ملف ZIP لشركة التأمين: تقرير التأمين، وكل
 #: src/components/labels/label-setup.tsx
 msgid "A4"
 msgstr "A4"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "A4, {count}, {size}"
+msgstr "A4، {count}، {size}"
 
 #: src/assistant/panel.tsx
 msgid "About"
@@ -7364,6 +7371,10 @@ msgstr "اختر رمز PIN من ٦ إلى ١٢ رقمًا."
 #: src/components/tray/tray.tsx
 msgid "Choose a place"
 msgstr "اختر مكانًا"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Choose a preset"
+msgstr "اختر قالبًا جاهزًا"
 
 #: src/components/moving/box-write.tsx
 msgid "Choose a room"
@@ -12068,6 +12079,10 @@ msgstr "لـ<0>{incidentName}</0>"
 #: src/components/reports/claim-pack.tsx
 msgid "For <0>{what}</0>"
 msgstr "لـ<0>{what}</0>"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "for 20 L Euroboxes"
+msgstr "لصناديق يورو سعة 20 لترًا"
 
 #: src/routes/_app/settings.location.$id.members.tsx
 msgid "For a child or a parent with no email: they sign in with a username. You can reset their password later; they can add an email to take it over."

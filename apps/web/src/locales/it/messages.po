@@ -1195,10 +1195,12 @@ msgstr "{0}% usato"
 msgid "{0}× {1}"
 msgstr "{0}× {1}"
 
+#: src/components/labels/sheet-editor.tsx
 #: src/components/labels/stock-picker.tsx
 msgid "{a} × {b} in"
 msgstr "{a} × {b} in"
 
+#: src/components/labels/sheet-editor.tsx
 #: src/components/labels/stock-picker.tsx
 msgid "{a} × {b} mm"
 msgstr "{a} × {b} mm"
@@ -1915,6 +1917,7 @@ msgid "{n, plural, one {# captured} other {# captured}}"
 msgstr "{n, plural, one {# acquisito} other {# acquisiti}}"
 
 #: src/components/labels/batch-summary.ts
+#: src/components/labels/sheet-editor.tsx
 #: src/components/labels/stock-picker.tsx
 msgid "{n, plural, one {# label} other {# labels}}"
 msgstr "{n, plural, one {# etichetta} other {# etichette}}"
@@ -3066,10 +3069,6 @@ msgstr "Una scatola scansionata conta ciò che contiene"
 msgid "a brand"
 msgstr "una marca"
 
-#: src/components/labels/sheet-editor.tsx
-msgid "A built-in sheet's figures, to adjust to yours."
-msgstr "Le misure di un foglio incluso, da adattare al tuo."
-
 #: src/components/ai/labels.ts
 msgid "a cap or budget was reached"
 msgstr "è stato raggiunto un tetto o un budget"
@@ -3110,6 +3109,10 @@ msgstr "Un pacchetto per il risarcimento contiene prezzi e documenti, quindi lo 
 #: src/components/codes/code-settings.tsx
 msgid "A code that doesn't match is refused when it's added or imported. Changing the rule never changes the codes you have."
 msgstr "Un codice che non corrisponde viene rifiutato quando lo aggiungi o lo importi. Cambiare la regola non cambia mai i codici che hai già."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "A common sheet's figures, to adjust to yours."
+msgstr "Le misure di un foglio comune, da adattare al tuo."
 
 #: src/components/places/furniture.tsx
 msgid "A compartment can't have compartments of its own: add them to the furniture or to a place inside it."
@@ -3880,6 +3883,10 @@ msgstr "Uno ZIP per l’assicurazione: il report per l’assicurazione, ogni ric
 #: src/components/labels/label-setup.tsx
 msgid "A4"
 msgstr "A4"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "A4, {count}, {size}"
+msgstr "A4, {count}, {size}"
 
 #: src/assistant/panel.tsx
 msgid "About"
@@ -7364,6 +7371,10 @@ msgstr "Scegli un PIN da 6 a 12 cifre."
 #: src/components/tray/tray.tsx
 msgid "Choose a place"
 msgstr "Scegli un posto"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Choose a preset"
+msgstr "Scegli un formato"
 
 #: src/components/moving/box-write.tsx
 msgid "Choose a room"
@@ -12068,6 +12079,10 @@ msgstr "Per <0>{incidentName}</0>"
 #: src/components/reports/claim-pack.tsx
 msgid "For <0>{what}</0>"
 msgstr "Per <0>{what}</0>"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "for 20 L Euroboxes"
+msgstr "per contenitori Euro da 20 L"
 
 #: src/routes/_app/settings.location.$id.members.tsx
 msgid "For a child or a parent with no email: they sign in with a username. You can reset their password later; they can add an email to take it over."

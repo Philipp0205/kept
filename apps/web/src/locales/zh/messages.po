@@ -1195,10 +1195,12 @@ msgstr "已使用 {0}%"
 msgid "{0}× {1}"
 msgstr "{0} × {1}"
 
+#: src/components/labels/sheet-editor.tsx
 #: src/components/labels/stock-picker.tsx
 msgid "{a} × {b} in"
 msgstr "{a} × {b} 英寸"
 
+#: src/components/labels/sheet-editor.tsx
 #: src/components/labels/stock-picker.tsx
 msgid "{a} × {b} mm"
 msgstr "{a} × {b} mm"
@@ -1915,6 +1917,7 @@ msgid "{n, plural, one {# captured} other {# captured}}"
 msgstr "{n, plural, one {已录入 # 项} other {已录入 # 项}}"
 
 #: src/components/labels/batch-summary.ts
+#: src/components/labels/sheet-editor.tsx
 #: src/components/labels/stock-picker.tsx
 msgid "{n, plural, one {# label} other {# labels}}"
 msgstr "{n, plural, one {# 个标签} other {# 个标签}}"
@@ -3066,10 +3069,6 @@ msgstr "扫描收纳箱即可清点其中物品"
 msgid "a brand"
 msgstr "品牌"
 
-#: src/components/labels/sheet-editor.tsx
-msgid "A built-in sheet's figures, to adjust to yours."
-msgstr "内置标签纸的尺寸，可按你的纸张调整。"
-
 #: src/components/ai/labels.ts
 msgid "a cap or budget was reached"
 msgstr "已达到配额或预算上限"
@@ -3110,6 +3109,10 @@ msgstr "理赔材料包包含价格与文档，因此仅所有者和管理员可
 #: src/components/codes/code-settings.tsx
 msgid "A code that doesn't match is refused when it's added or imported. Changing the rule never changes the codes you have."
 msgstr "添加或导入编码时，不符合规则的编码会被拒绝。修改规则不会影响现有编码。"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "A common sheet's figures, to adjust to yours."
+msgstr "常见标签纸的数值，可按你的标签纸调整。"
 
 #: src/components/places/furniture.tsx
 msgid "A compartment can't have compartments of its own: add them to the furniture or to a place inside it."
@@ -3880,6 +3883,10 @@ msgstr "面向保险公司的 ZIP 压缩包：包含保险理赔报告、你上�
 #: src/components/labels/label-setup.tsx
 msgid "A4"
 msgstr "A4"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "A4, {count}, {size}"
+msgstr "A4，{count}，{size}"
 
 #: src/assistant/panel.tsx
 msgid "About"
@@ -7364,6 +7371,10 @@ msgstr "请设置 6 至 12 位数字的 PIN 码。"
 #: src/components/tray/tray.tsx
 msgid "Choose a place"
 msgstr "选择位置"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Choose a preset"
+msgstr "选择预设"
 
 #: src/components/moving/box-write.tsx
 msgid "Choose a room"
@@ -12068,6 +12079,10 @@ msgstr "针对 <0>{incidentName}</0>"
 #: src/components/reports/claim-pack.tsx
 msgid "For <0>{what}</0>"
 msgstr "用于 <0>{what}</0>"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "for 20 L Euroboxes"
+msgstr "适用于 20 L 欧标箱"
 
 #: src/routes/_app/settings.location.$id.members.tsx
 msgid "For a child or a parent with no email: they sign in with a username. You can reset their password later; they can add an email to take it over."

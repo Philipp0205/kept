@@ -7,7 +7,7 @@ import { screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { renderUI } from '@/test/render';
 import { readFigure, showFigure } from './number-input';
-import { draftOf, SheetEditor, sheetOfDraft } from './sheet-editor';
+import { draftOf, EMPTY_SHEET, SheetEditor, sheetOfDraft } from './sheet-editor';
 
 // A made-up A4 layout of 4 × 12 labels that adds up (not a maker's template).
 const SHEET = {
@@ -108,6 +108,98 @@ describe('SheetEditor', () => {
     expect(sheetOfDraft({ ...draftOf(SHEET), cols: null })).toBeNull();
     expect(sheetOfDraft({ ...draftOf(SHEET), gapX: Number.NaN })).toBeNull();
     expect(sheetOfDraft(draftOf(SHEET))).toEqual(SHEET);
+  });
+});
+
+describe('SheetEditor: starting from a preset', () => {
+  const EUROBOX = 'A4, 8 labels, 105 × 74.2 mm, for 20 L Euroboxes';
+
+  const open = async (isNew: boolean, initial = EMPTY_SHEET) => {
+    const onSave = vi.fn();
+    const view = await renderUI(
+      <SheetEditor
+        initial={initial}
+        isNew={isNew}
+        onSave={onSave}
+        onCancel={() => {}}
+        saving={false}
+        error={null}
+      />,
+    );
+    const choose = async (option: string) => {
+      await view.user.click(screen.getByRole('button', { name: /Start from/ }));
+      await view.user.click(screen.getByRole('option', { name: option }));
+    };
+    return { ...view, onSave, choose };
+  };
+  const field = (name: string) => screen.getByRole('textbox', { name }) as HTMLInputElement;
+  const picker = () => screen.getByRole('button', { name: /Start from/ });
+
+  it('fills every figure, and the name when it is empty', async () => {
+    const { user, onSave, choose } = await open(true);
+    await choose(EUROBOX);
+    expect(field('Columns').value).toBe('2');
+    expect(field('Rows').value).toBe('4');
+    expect(field('Label width').value).toBe('105');
+    expect(field('Label height').value).toBe('74.2');
+    expect(field('Top margin').value).toBe('0.1');
+    expect(field('Bottom margin').value).toBe('0.1');
+    expect(field('Left margin').value).toBe('0');
+    expect(field('Right margin').value).toBe('0');
+    expect(field('Name').value).toBe(EUROBOX);
+    expect(picker().textContent).toContain(EUROBOX);
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    expect(onSave).toHaveBeenCalledWith({
+      name: EUROBOX,
+      page: { w: 210, h: 297 },
+      cols: 2,
+      rows: 4,
+      cell: { w: 105, h: 74.2 },
+      gap: { x: 0, y: 0 },
+      margin: { top: 0.1, bottom: 0.1, left: 0, right: 0 }, // logical-css-ignore: the paper's own sides
+    });
+  });
+
+  it('keeps a typed name', async () => {
+    const { user, choose } = await open(true);
+    await user.type(field('Name'), 'Loft boxes');
+    await choose(EUROBOX);
+    expect(field('Name').value).toBe('Loft boxes');
+  });
+
+  it('a name a preset filled in follows the next preset', async () => {
+    const { choose } = await open(true);
+    await choose(EUROBOX);
+    await choose('A4, 24 labels, 70 × 36 mm');
+    expect(field('Name').value).toBe('A4, 24 labels, 70 × 36 mm');
+    expect(field('Label height').value).toBe('36');
+  });
+
+  it('keeps a figure changed afterwards, and shows no preset as chosen', async () => {
+    const { user, choose } = await open(true);
+    await choose(EUROBOX);
+    await user.clear(field('Top margin'));
+    await user.type(field('Top margin'), '1');
+    await user.tab();
+    expect(field('Top margin').value).toBe('1');
+    expect(field('Bottom margin').value).toBe('0.1');
+    expect(field('Label height').value).toBe('74.2');
+    expect(picker().textContent).toContain('An empty A4 sheet');
+  });
+
+  it('offers the Letter sheet too', async () => {
+    const { choose } = await open(true);
+    await choose('Letter sheet, 30 labels');
+    expect(field('Page width').value).toBe('215.9');
+    expect(field('Rows').value).toBe('10');
+  });
+
+  it('is there when editing, and switches a saved sheet to a preset', async () => {
+    const { choose } = await open(false, draftOf(SHEET));
+    expect(picker().textContent).toContain('Choose a preset');
+    await choose(EUROBOX);
+    expect(field('Columns').value).toBe('2');
+    expect(field('Name').value).toBe('Hall cupboard sheet');
   });
 });
 

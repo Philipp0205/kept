@@ -67,9 +67,10 @@ to print it.
 A sheet that isn't in the list gets a template of its own: Settings → Account → **Labels** →
 **New sheet template** (or **Your own sheets and printers** under the stocks). Enter the page size,
 the columns and rows, the label's width and height, the gap across and down, and the four margins,
-from the packet or the maker's template; **Start from** fills them in from a built-in sheet to
-adjust. Left and right are the paper's own sides in every language. The sizes follow **Units**: mm,
-or inches.
+from the packet or the maker's template; **Start from** fills them in from a common A4 label sheet
+(8 to 65 labels, among them 24 of 70 × 37.1 mm and 8 of 105 × 74.2 mm for 20 L Euroboxes) or the
+Letter sheet, and you can still change every figure. Left and right are the paper's own sides in
+every language. The sizes follow **Units**: mm, or inches.
 
 The figures say more than a layout needs (left margin + labels + gaps + right margin is the page's
 width), so Kept checks that they add up as you type and says by how much they don't, across or

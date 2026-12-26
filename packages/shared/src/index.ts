@@ -24,6 +24,7 @@ export * from './homebox.js';
 export * from './household.js';
 export * from './ids.js';
 export * from './inventory.js';
+export * from './label-sheet-presets.js';
 export * from './label-stocks.js';
 export * from './label-templates.js';
 export * from './label-webhook.js';
