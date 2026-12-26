@@ -67,7 +67,7 @@ function LabelTestPage() {
 
   return (
     <>
-      <header className="sticky top-0 z-20 grid gap-3 border-b border-line bg-paper px-3 py-2 print:hidden md:px-6">
+      <header className="top-bar sticky top-0 z-20 grid gap-3 border-b border-line bg-paper px-3 py-2 print:hidden md:px-6">
         <div className="flex min-w-0 items-center gap-2">
           <Link
             to="/settings/account/labels"

@@ -181,7 +181,7 @@ function PrintLabelsPage() {
 
   return (
     <>
-      <header className="sticky top-0 z-20 grid gap-2 border-b border-line bg-paper px-3 py-2 print:hidden md:px-6">
+      <header className="top-bar sticky top-0 z-20 grid gap-2 border-b border-line bg-paper px-3 py-2 print:hidden md:px-6">
         {/* Phones: the title and its stock full width, the actions on their own row below
             (Print first, the primary), so the title is never squeezed into a column beside two
             buttons. From md: one row, the actions at the end with Print last. */}

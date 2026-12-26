@@ -264,7 +264,8 @@
  * bar read as one band; the bottom one is the tab bar's (--surface), shown only while the phone
  * tab bar is (it pads the home indicator itself, so the strip covers nothing). Exactly the safe
  * area's height: 0 on a desk. Community reverse-engineering, not Apple documentation; the same
- * strips as the maintainer's other installed web apps. Above the bars (20, 30), under the capture and
+ * strips as the maintainer's other installed web apps. The strip covers the top edge, so the sticky
+ * headers (.top-bar) pad themselves down by the same inset. Above the bars (20, 30), under the capture and
  * scan screens (40) and every sheet and dialog (50).
  */
 .status-strip {
@@ -280,6 +281,19 @@
     background: var(--paper);
     z-index: 35;
     pointer-events: none;
+  }
+  /* The sticky top headers start under the strip: their own --paper fills the status area. */
+  .top-bar {
+    /* Its own top padding (py-2) plus the inset: with no inset, as in a browser tab. */
+    padding-block-start: calc(0.5rem + env(safe-area-inset-top));
+  }
+  /* The thing page's section tabs stick just below that taller header (3.5rem + the inset). */
+  .top-bar-tabs {
+    top: calc(3.5rem + env(safe-area-inset-top));
+  }
+  /* A section jumped to from those tabs lands below them (scroll-mt-28 plus the inset). */
+  .top-bar-anchor {
+    scroll-margin-top: calc(7rem + env(safe-area-inset-top));
   }
   .status-strip-bottom {
     display: none;
