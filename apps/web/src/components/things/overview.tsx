@@ -25,6 +25,7 @@ import { ThingTags } from '@/components/tags/thing-tags';
 import { Button } from '@/components/ui/button';
 import { isolate } from '@/lib/bidi';
 import { sep, useFormat } from '@/lib/format';
+import { useBoxFirst } from '@/lib/prefs';
 import { useThingCtx } from './context';
 import { EditForm, type ThingEditor } from './edit-form';
 import { editableFields } from './form-model';
@@ -54,6 +55,7 @@ export function Overview({
   // #366: where labels print, the label as it prints.
   const labels = moduleOn('labels') && can('labels.use') && !!thing.shortCode;
   const { t } = useLingui();
+  const boxFirst = useBoxFirst();
   const editing = editor.session !== null;
   const rows = useDetailRows({ onSplit, onLabel: labels && !wide ? onLabel : undefined });
   const phoneEdit = can('things.edit') && !editing && !wide;
@@ -90,9 +92,11 @@ export function Overview({
               {editing ? <EditForm editor={editor} /> : <Details rows={rows} />}
             </Section>
           ) : null}
-          {/* A box with no photo yet, on a phone: its first photo is added here, so the header has
-              no empty placeholder above the contents. */}
-          {thing.isContainer && thing.photos.length === 0 && !wide ? <PhotoCarousel /> : null}
+          {/* A box with no photo yet, on a phone with the box-first layout: its first photo is added
+              here, so the header has no empty placeholder above the contents. */}
+          {boxFirst && thing.isContainer && thing.photos.length === 0 && !wide ? (
+            <PhotoCarousel />
+          ) : null}
           <ThingTags />
           {!editing && Object.keys(thing.archivedCustom).length ? <Archived /> : null}
         </div>

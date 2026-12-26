@@ -14,7 +14,7 @@ import {
 } from '@tanstack/react-router';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { INV_IDS } from '@/api/inventory/mock/fixtures';
 import { inventoryPaths } from '@/api/inventory/paths';
 import { IDS, type MockState, ownerScenario } from '@/api/mock/fixtures';
@@ -24,7 +24,7 @@ import { AppProviders } from '@/app-providers';
 import { ContentsList, contentsSearch } from '@/components/places/contents-list';
 import { PlaceIcon } from '@/components/places/place-icon';
 import { activateLocale } from '@/i18n/i18n';
-import { setPlaceTreeBeside, setSidebarPref } from '@/lib/prefs';
+import { setBoxFirst, setPlaceTreeBeside, setSidebarPref } from '@/lib/prefs';
 import { pageStore } from '@/pwa/page-store';
 import { findHeading, pathOf, renderApp } from '@/test/app';
 import { openFilters } from '@/test/filters';
@@ -1439,6 +1439,8 @@ function desktop() {
 }
 
 describe('contents first on a phone', () => {
+  afterEach(() => setBoxFirst(true));
+
   /** Each element comes before the next one in the document. */
   const expectInOrder = (blocks: Record<string, Element>) => {
     const names = Object.keys(blocks);
@@ -1570,6 +1572,53 @@ describe('contents first on a phone', () => {
       manage: b.manage,
     });
   });
+
+  it.each(['list', 'grid'])(
+    'turned off, a location in %s on a phone has its old order: the reports and Add here first',
+    async (view) => {
+      setBoxFirst(false);
+      await renderApp(`/loc/${IDS.home}?view=${view}`);
+      await findHeading('Home');
+      const b = await locationBlocks();
+      expectInOrder({
+        print: b.print,
+        labels: b.labels,
+        insurance: b.insurance,
+        incidents: b.incidents,
+        counts: b.counts,
+        conditions: b.conditions,
+        layout: b.layout,
+        addHere: b.addHere,
+        unplaced: b.unplaced,
+        contents: b.contents,
+        outline: b.outline,
+        settings: b.settings,
+      });
+    },
+  );
+
+  it.each(['list', 'grid'])(
+    'turned off, a place in %s on a phone has its old order: Back to and the controls first',
+    async (view) => {
+      setBoxFirst(false);
+      await renderApp(`/p/${P.office}?view=${view}`);
+      await findHeading('Office');
+      const b = await placeBlocks();
+      expectInOrder({
+        back: screen.getByRole('link', { name: /Back to/ }),
+        path: b.path,
+        cover: b.cover,
+        layout: b.layout,
+        outline: b.outline,
+        addHere: b.addHere,
+        photos: b.photos,
+        count: b.count,
+        past: b.past,
+        contents: b.contents,
+        manage: b.manage,
+      });
+    },
+  );
 
   it('Unplaced keeps Sort them above its things, whose Select it points at', async () => {
     await renderApp(`/p/${P.homeUnplaced}`);

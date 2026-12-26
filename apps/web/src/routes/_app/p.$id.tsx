@@ -106,6 +106,7 @@ import { isolate } from '@/lib/bidi';
 import { sep } from '@/lib/format';
 import { useLocationName } from '@/lib/labels';
 import { useMediaQuery, WIDE } from '@/lib/media';
+import { useBoxFirst } from '@/lib/prefs';
 import { LocationMapLazy } from '@/map/lazy';
 import { LayoutSwitch, useRememberedLayout } from '@/map/remembered';
 
@@ -207,9 +208,11 @@ function PlaceBody({ place, location }: { place: PlaceView; location: LocationDe
   // #207: the graph, focused on this place.
   const graph = !place.isUnplaced && remembered === 'graph';
   // On a phone the list or grid comes first, as you open a cupboard and look inside; a map or a
-  // graph is what's here already, so its page keeps its order.
+  // graph is what's here already, so its page keeps its order. Off in Settings → Me → Display, a
+  // phone keeps the desktop's order.
   const wide = useMediaQuery(WIDE);
-  const contentsFirst = !wide && !map && !graph;
+  const boxFirst = useBoxFirst();
+  const contentsFirst = boxFirst && !wide && !map && !graph;
   // #484: a rack opened at a unit by its address (`RACK1-U12`).
   const unit = Route.useSearch({
     select: (s) => (typeof s.u === 'number' ? Math.floor(s.u) : undefined),

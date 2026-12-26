@@ -45,6 +45,7 @@ import { hashHref } from '@/lib/base-path';
 import { isolate } from '@/lib/bidi';
 import { useFormat } from '@/lib/format';
 import { useLocationName } from '@/lib/labels';
+import { useBoxFirst } from '@/lib/prefs';
 import { cn } from '@/lib/utils';
 import { ActionMenu, type SheetName, useCopyLink, useRunAction } from './action-menu';
 import { ContentsSection } from './contents';
@@ -220,7 +221,9 @@ function Loaded({
   const navigate = useNavigate();
   const wide = useWide();
   // A box on a phone puts its contents first: the top bar's arrow and the path are the way back.
-  const boxPhone = thing.isContainer && !wide;
+  // Unless this device turned that off (Settings → Me → Display).
+  const boxFirst = useBoxFirst();
+  const boxPhone = boxFirst && thing.isContainer && !wide;
   const canLabel = can('labels.use') && moduleOn('labels');
   const [addingToBox, setAddingToBox] = useState(false);
   const session = useThingEditor();

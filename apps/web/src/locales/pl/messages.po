@@ -6168,6 +6168,10 @@ msgstr "Pudełko w środku, nieotwarte"
 msgid "Box unpacked"
 msgstr "Rozpakowano pudełko"
 
+#: src/components/display-prefs.tsx
+msgid "Box-first layout on phones"
+msgstr "Najpierw pudełka na telefonie"
+
 #: src/components/moving/move-screen.tsx
 #: src/graph/graph-view.tsx
 #: src/routes/gallery.tsx
@@ -24661,6 +24665,10 @@ msgstr "Pomieszczenia lokalizacji „{fromName}”"
 #: src/graph/floors-3d.tsx
 msgid "Rooms on no floor"
 msgstr "Pomieszczenia bez piętra"
+
+#: src/components/display-prefs.tsx
+msgid "Rooms, shelves and boxes come first; buttons and reports follow further down."
+msgstr "Pomieszczenia, półki i pudełka są na górze; przyciski i raporty niżej."
 
 #: src/map/labels.ts
 msgid "Router"

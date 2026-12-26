@@ -11,6 +11,7 @@ import { inventoryPaths as p } from '@/api/inventory/paths';
 import type { AttachmentView, ResolvedField } from '@/api/inventory/types';
 import { IDS, type MockState, ownerScenario } from '@/api/mock/fixtures';
 import { MockReply } from '@/api/mock/server';
+import { setBoxFirst } from '@/lib/prefs';
 import { findHeading, pathOf, renderApp } from '@/test/app';
 import { expectLogicalOnly } from '@/test/render';
 
@@ -136,6 +137,8 @@ describe('header and layout', () => {
 });
 
 describe('a box’s page, contents first on a phone', () => {
+  afterEach(() => setBoxFirst(true));
+
   const header = () => document.querySelector('[data-slot="thing-header"]') as HTMLElement;
   const details = () => document.getElementById('thing-overview') as HTMLElement;
   const outline = () =>
@@ -246,6 +249,24 @@ describe('a box’s page, contents first on a phone', () => {
     const photos = within(header()).getByRole('region', { name: 'Photos' });
     expect(within(photos).getByRole('img', { name: 'Photo 1 of 1' })).toBeInTheDocument();
     expect(within(details()).queryByRole('region', { name: 'Photos' })).toBeNull();
+  });
+
+  it('turned off, a phone has the old layout: photo, Back to, All places, Add in Contents', async () => {
+    setBoxFirst(false);
+    await renderApp(`/t/${T.cableBox}`);
+    await findHeading('Cable box');
+    expect(
+      within(header()).getByRole('button', { name: 'Add the first photo' }),
+    ).toBeInTheDocument();
+    // Details doesn't repeat the photo.
+    expect(screen.getAllByRole('region', { name: 'Photos' })).toHaveLength(1);
+    expect(screen.getByRole('link', { name: /Back to/ })).toBeInTheDocument();
+    await waitFor(() => expect(outline()).not.toBeNull());
+    // No quick actions: the one Add a thing is the Contents section's, after the sections' links.
+    const add = screen.getByRole('button', { name: 'Add a thing' });
+    const sections = screen.getByRole('navigation', { name: 'Sections' });
+    expect(sections.compareDocumentPosition(add) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Label' })).toBeNull();
   });
 
   it('on desktop keeps its layout: photo in the header, Back to, All places, Add in Contents', async () => {

@@ -6168,6 +6168,10 @@ msgstr "内有箱子，尚未打开"
 msgid "Box unpacked"
 msgstr "箱子已拆箱"
 
+#: src/components/display-prefs.tsx
+msgid "Box-first layout on phones"
+msgstr "手机上箱子优先的布局"
+
 #: src/components/moving/move-screen.tsx
 #: src/graph/graph-view.tsx
 #: src/routes/gallery.tsx
@@ -24661,6 +24665,10 @@ msgstr "{fromName} 的房间"
 #: src/graph/floors-3d.tsx
 msgid "Rooms on no floor"
 msgstr "未归属楼层的房间"
+
+#: src/components/display-prefs.tsx
+msgid "Rooms, shelves and boxes come first; buttons and reports follow further down."
+msgstr "房间、层架和箱子排在最前，按钮和报告排在下方。"
 
 #: src/map/labels.ts
 msgid "Router"
