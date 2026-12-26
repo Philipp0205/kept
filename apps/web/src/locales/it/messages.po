@@ -4893,6 +4893,7 @@ msgstr "Alias degli oggetti importati"
 #: src/components/filters/views.tsx
 #: src/components/home/recent-activity.tsx
 #: src/components/inbox/inbox-list.tsx
+#: src/components/labels/batch-builder.tsx
 #: src/components/reports/print-sheet.tsx
 #: src/components/vehicles/overview.tsx
 #: src/graph/floors-3d.tsx
@@ -6163,6 +6164,10 @@ msgstr "Scatolone disimballato"
 #: src/routes/gallery.tsx
 msgid "Boxes"
 msgstr "Scatole"
+
+#: src/components/labels/batch-builder.tsx
+msgid "Boxes and loose things"
+msgstr "Scatole e oggetti sfusi"
 
 #: src/components/vehicles/starter-schedules.tsx
 msgid "Brake fluid"
@@ -21161,6 +21166,10 @@ msgstr "oppure leggi il libretto in modalità ETICHETTA"
 msgid "Or search"
 msgstr "Oppure cerca"
 
+#: src/components/labels/batch-builder.tsx
+msgid "Or tick them all to print them together."
+msgstr "Oppure selezionale tutte per stamparle insieme."
+
 #: src/components/tags/palette.ts
 msgid "Orange"
 msgstr "Arancione"
@@ -30242,6 +30251,10 @@ msgstr "Da confermare: {list}"
 msgid "To full"
 msgstr "Fino al pieno"
 
+#: src/components/labels/batch-builder.tsx
+msgid "To leave some out, tick at most {maxListed}"
+msgstr "Per escluderne alcune, selezionane al massimo {maxListed}"
+
 #: src/components/sign-in-methods.tsx
 msgid "To link one, go to <0/>: outside sign-ins come back to that address."
 msgstr "Per collegarne uno, vai su <0/>: gli accessi esterni tornano a quell'indirizzo."
@@ -32701,6 +32714,10 @@ msgstr "Quale resta?"
 #: src/components/capture/room-grid.tsx
 msgid "Which room are you in?"
 msgstr "In quale stanza sei?"
+
+#: src/components/labels/batch-builder.tsx
+msgid "Which things"
+msgstr "Quali oggetti"
 
 #: src/components/vehicles/starter-schedules.tsx
 msgid "Whichever comes first. These are common defaults, not your maker's advice: check the handbook and edit them to match."

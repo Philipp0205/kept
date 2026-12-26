@@ -30,6 +30,8 @@ i jej czcionka maleje, a taka, która nadal się nie mieści, trafia na listę p
 linkiem do zmiany nazwy. Strona ma rozmiar papieru arkusza i nie ma marginesów, więc domyślne
 ustawienia okna drukowania (skala 100%) umieszczają każdą etykietę w jej polu.
 
+Przed drukowaniem każdy przedmiot lub miejsce na liście jest zaznaczone: odznacz coś, aby pominąć jego etykietę. Dla przedmiotów pole **Które przedmioty** daje wybór **Wszystkie** albo **Pudełka i przedmioty luzem**, który odznacza to, co jest w pudełku, a zostawia pudełka. Ten wybór jest zapamiętywany w tej przeglądarce i używany przy następnym etykietowaniu wszystkiego, co nie jest wydrukowane; wybrany ręcznie zestaw zaczyna się z zaznaczonymi wszystkimi pozycjami. Zaznaczenia zmienione ręcznie nie są zapamiętywane. Gdy coś pomijasz, zaznaczonych może zostać najwyżej 500.
+
 Nośniki etykiet (gdy w Ustawienia → Ja → Wyświetlanie opcja **Jednostki** ma wartość
 **Imperialne**, lista pokazuje te rozmiary w calach, z dokładnością do dwóch miejsc po przecinku:
 etykiety arkusza Letter mają 2,63 × 1 in; wydruk jest w obu przypadkach taki sam):

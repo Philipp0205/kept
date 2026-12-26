@@ -4893,6 +4893,7 @@ msgstr "导入物品的别名"
 #: src/components/filters/views.tsx
 #: src/components/home/recent-activity.tsx
 #: src/components/inbox/inbox-list.tsx
+#: src/components/labels/batch-builder.tsx
 #: src/components/reports/print-sheet.tsx
 #: src/components/vehicles/overview.tsx
 #: src/graph/floors-3d.tsx
@@ -6163,6 +6164,10 @@ msgstr "箱子已拆箱"
 #: src/routes/gallery.tsx
 msgid "Boxes"
 msgstr "收纳箱"
+
+#: src/components/labels/batch-builder.tsx
+msgid "Boxes and loose things"
+msgstr "收纳箱和散放物品"
 
 #: src/components/vehicles/starter-schedules.tsx
 msgid "Brake fluid"
@@ -21161,6 +21166,10 @@ msgstr "或在「标签」模式下拍摄其注册卡"
 msgid "Or search"
 msgstr "或搜索"
 
+#: src/components/labels/batch-builder.tsx
+msgid "Or tick them all to print them together."
+msgstr "或全部勾选，一起打印。"
+
 #: src/components/tags/palette.ts
 msgid "Orange"
 msgstr "橙色"
@@ -30242,6 +30251,10 @@ msgstr "待确认：{list}"
 msgid "To full"
 msgstr "充满"
 
+#: src/components/labels/batch-builder.tsx
+msgid "To leave some out, tick at most {maxListed}"
+msgstr "如需排除部分标签，最多勾选 {maxListed} 个"
+
 #: src/components/sign-in-methods.tsx
 msgid "To link one, go to <0/>: outside sign-ins come back to that address."
 msgstr "要关联账号，请前往 <0/>：外部登录都会回调到该地址。"
@@ -32701,6 +32714,10 @@ msgstr "保留哪一个？"
 #: src/components/capture/room-grid.tsx
 msgid "Which room are you in?"
 msgstr "你在哪个房间？"
+
+#: src/components/labels/batch-builder.tsx
+msgid "Which things"
+msgstr "哪些物品"
 
 #: src/components/vehicles/starter-schedules.tsx
 msgid "Whichever comes first. These are common defaults, not your maker's advice: check the handbook and edit them to match."

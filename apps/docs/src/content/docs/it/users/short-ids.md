@@ -15,6 +15,8 @@ Liste, risultati della ricerca e la tavolozza ⌘K mostrano un oggetto per nome.
 **Etichetta tutto ciò che non ha un'etichetta stampata** in un luogo o posto, oppure un **Foglio bianco**), scegli il **Tipo di etichetta**, indica da dove iniziare su un foglio già parcialmente usato, e stampa dal browser. L'**Anteprima foglio** è la stampa stessa, ridotta: gli stessi
 codici QR, nomi e posti, interrotti sulle stesse righe. Un nome non viene mai troncato: uno lungo va a capo e il suo tipo diventa più piccolo, e uno che comunque non entra viene elencato prima della stampa, con un link per rinominarlo. La pagina è impostata sul formato del foglio senza margini, quindi le impostazioni predefinite della finestra di stampa (scala 100 %) mettono ogni etichetta nella sua cella.
 
+Prima di stampare, ogni oggetto o posto dell’elenco è selezionato: deselezionane uno per escluderne l’etichetta. Per gli oggetti, **Quali oggetti** offre **Tutti** o **Scatole e oggetti sfusi**, che deseleziona ciò che sta dentro una scatola e tiene le scatole. La scelta viene ricordata in questo browser e usata la prossima volta che etichetti tutto ciò che non è stampato; una selezione fatta da te inizia con tutto selezionato. Le selezioni cambiate a mano non vengono ricordate. Se ne escludi alcune, ne possono restare selezionate al massimo 500.
+
 I tipi di etichetta (con **Unità** su **Imperiale** in Impostazioni → Profilo → Aspetto, il selettore mostra queste misure in pollici, con due decimali: le etichette del foglio Letter sono 2,63 × 1 in; la stampa è la stessa in ogni caso):
 
 | Tipo | Dimensione | Ogni etichetta |

@@ -4893,6 +4893,7 @@ msgstr "Псевдоніми для імпортованих речей"
 #: src/components/filters/views.tsx
 #: src/components/home/recent-activity.tsx
 #: src/components/inbox/inbox-list.tsx
+#: src/components/labels/batch-builder.tsx
 #: src/components/reports/print-sheet.tsx
 #: src/components/vehicles/overview.tsx
 #: src/graph/floors-3d.tsx
@@ -6163,6 +6164,10 @@ msgstr "Коробку розпаковано"
 #: src/routes/gallery.tsx
 msgid "Boxes"
 msgstr "Коробки"
+
+#: src/components/labels/batch-builder.tsx
+msgid "Boxes and loose things"
+msgstr "Коробки та речі поза коробками"
 
 #: src/components/vehicles/starter-schedules.tsx
 msgid "Brake fluid"
@@ -21161,6 +21166,10 @@ msgstr "або зчитайте його реєстраційну картку �
 msgid "Or search"
 msgstr "Або пошукайте"
 
+#: src/components/labels/batch-builder.tsx
+msgid "Or tick them all to print them together."
+msgstr "Або позначте всі, щоб надрукувати їх разом."
+
 #: src/components/tags/palette.ts
 msgid "Orange"
 msgstr "Помаранчевий"
@@ -30242,6 +30251,10 @@ msgstr "Для підтвердження: {list}"
 msgid "To full"
 msgstr "До повного"
 
+#: src/components/labels/batch-builder.tsx
+msgid "To leave some out, tick at most {maxListed}"
+msgstr "Щоб щось пропустити, позначте не більше {maxListed}"
+
 #: src/components/sign-in-methods.tsx
 msgid "To link one, go to <0/>: outside sign-ins come back to that address."
 msgstr "Щоб прив’язати спосіб входу, перейдіть на <0/>: зовнішні входи повертаються на цю адресу."
@@ -32701,6 +32714,10 @@ msgstr "Який залишається?"
 #: src/components/capture/room-grid.tsx
 msgid "Which room are you in?"
 msgstr "У якій кімнаті ви?"
+
+#: src/components/labels/batch-builder.tsx
+msgid "Which things"
+msgstr "Які речі"
 
 #: src/components/vehicles/starter-schedules.tsx
 msgid "Whichever comes first. These are common defaults, not your maker's advice: check the handbook and edit them to match."
