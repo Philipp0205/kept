@@ -56,7 +56,9 @@ Une planche absente de la liste reçoit son propre modèle : Paramètres → Com
 **Nouveau modèle de planche** (ou **Vos planches et imprimantes** sous le support). Saisissez la
 taille de la page, les colonnes et rangées, la largeur et la hauteur de l'étiquette, les espaces
 horizontal et vertical et les quatre marges, d'après l'emballage ou le modèle du fabricant ;
-**Partir de** les remplit avec les mesures d'une planche intégrée à ajuster. Gauche et droite sont
+**Partir de** les remplit avec les mesures d'une planche d'étiquettes A4 courante (de 8 à 65
+étiquettes, dont 24 de 70 × 37,1 mm et 8 de 105 × 74,2 mm pour les bacs Euro de 20 L) ou de la
+planche Letter, et chaque mesure reste modifiable. Gauche et droite sont
 les côtés du papier lui-même, dans toutes les langues. Les mesures suivent les **Unités** : mm ou
 pouces.
 

@@ -36,8 +36,9 @@ Una hoja que no está en la lista recibe su propia plantilla: Configuración →
 **Etiquetas** → **Nueva plantilla de hoja** (o **Tus hojas e impresoras** bajo el tipo de
 etiqueta). Escribe el tamaño de la página, las columnas y filas, el ancho y alto de la etiqueta,
 los espacios horizontal y vertical y los cuatro márgenes, del paquete o de la plantilla del
-fabricante; **Empezar desde** los rellena con las medidas de una hoja incluida para ajustarlas.
-Izquierda y derecha son los lados del propio papel en todos los idiomas. Las medidas siguen las
+fabricante; **Empezar desde** los rellena con las medidas de una hoja de etiquetas A4 común (de 8 a
+65 etiquetas, entre ellas 24 de 70 × 37,1 mm y 8 de 105 × 74,2 mm para Eurobox de 20 L) o de la hoja
+Letter, y puedes seguir cambiando cualquier medida. Izquierda y derecha son los lados del propio papel en todos los idiomas. Las medidas siguen las
 **Unidades**: mm o pulgadas.
 
 Las medidas dicen más de lo que un diseño necesita (margen izquierdo + etiquetas + espacios +

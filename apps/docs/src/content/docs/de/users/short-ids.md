@@ -36,8 +36,9 @@ Ein Bogen, der nicht in der Liste steht, bekommt eine eigene Vorlage: Einstellun
 **Etiketten** → **Neue Bogenvorlage** (oder **Eigene Bögen und Drucker** unter dem
 Etikettenmaterial). Trag Seitengröße, Spalten und Zeilen, Breite und Höhe des Etiketts, die
 Abstände quer und längs und die vier Ränder ein, von der Packung oder der Vorlage des Herstellers;
-**Ausgehen von** übernimmt die Maße eines eingebauten Bogens zum Anpassen. Links und rechts sind in
-jeder Sprache die Seiten des Papiers selbst. Die Maße folgen den **Einheiten**: mm oder Zoll.
+**Ausgehen von** übernimmt die Maße eines gängigen A4-Etikettenbogens (8 bis 65 Etiketten, darunter
+24 mit 70 × 37,1 mm und 8 mit 105 × 74,2 mm für 20-L-Euroboxen) oder des Letter-Bogens, und jedes Maß
+lässt sich weiterhin ändern. Links und rechts sind in jeder Sprache die Seiten des Papiers selbst. Die Maße folgen den **Einheiten**: mm oder Zoll.
 
 Die Maße sagen mehr, als ein Layout braucht (linker Rand + Etiketten + Abstände + rechter Rand ist
 die Breite der Seite). Kept prüft beim Tippen, ob sie aufgehen, und sagt, um wie viel nicht, quer

@@ -5,23 +5,26 @@
  * (@kept/shared `sheetCheck`) and says by how much they don't, axis by axis; it never changes a
  * figure to make them fit. A maker's rounding, half a millimetre per axis, passes. The preview
  * beside it draws the page and its cells from the same figures, so a margin typed wrong shows as
- * cells off the page. A new template can start from a built-in sheet's figures.
+ * cells off the page. A template, new or saved, can start from a common sheet's figures.
  */
 import {
   ADD_UP_TOLERANCE,
   contentForCell,
-  isSheet,
-  LABEL_STOCKS,
+  labelSize,
+  labelStock,
+  SHEET_PRESETS,
   type SheetTemplate,
   sheetCheck,
   sheetFromStock,
 } from '@kept/shared';
+import { plural } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { type FormEvent, useState } from 'react';
 import { Notice } from '@/components/page';
 import { Button } from '@/components/ui/button';
 import { Select, SelectItem } from '@/components/ui/select';
 import { TextField } from '@/components/ui/text-field';
+import { useFormat } from '@/lib/format';
 import { useLengths } from '@/lib/units';
 import { FigureField, showFigure } from './number-input';
 import { useStockText } from './stock-picker';
@@ -113,8 +116,42 @@ export function sheetOfDraft(d: SheetDraft): SheetTemplate | null {
   };
 }
 
-/** The built-in sheets a template can start from. */
-const STARTERS = LABEL_STOCKS.filter(isSheet);
+/** The built-in Letter sheet, offered after the A4 presets. */
+const LETTER = labelStock('letter_30_67x25');
+
+/** What the form can start from: each entry's title and figures. */
+function useStarters(): { id: string; title: string; sheet: SheetTemplate }[] {
+  const { t } = useLingui();
+  const fmt = useFormat();
+  const { system, imperial } = useLengths();
+  const stockText = useStockText();
+  // Not `labelSize` in millimetres: whole ones would show 37.1 as 37.
+  const side = (mm: number) => fmt.num(imperial ? labelSize(mm, system) : mm);
+  const presets = SHEET_PRESETS.map((p) => {
+    const n = p.cols * p.rows;
+    const count = plural(n, { one: '# label', other: '# labels' });
+    const a = side(p.cell.w);
+    const b = side(p.cell.h);
+    const size = imperial ? t`${a} × ${b} in` : t`${a} × ${b} mm`;
+    const title = t`A4, ${count}, ${size}`;
+    return {
+      id: p.key,
+      title: p.eurobox ? [title, t`for 20 L Euroboxes`].join(fmt.sep) : title,
+      sheet: { ...p, name: '' },
+    };
+  });
+  return [
+    ...presets,
+    { id: LETTER.key, title: stockText(LETTER).title, sheet: sheetFromStock(LETTER, '') },
+  ];
+}
+
+/** Whether the draft still has a sheet's figures, whatever it is called. */
+function hasFigures(d: SheetDraft, sheet: SheetTemplate) {
+  return Object.entries(draftOf(sheet)).every(
+    ([key, value]) => key === 'name' || d[key as keyof SheetDraft] === value,
+  );
+}
 
 export function SheetEditor({
   initial,
@@ -134,9 +171,11 @@ export function SheetEditor({
 }) {
   const { t } = useLingui();
   const { tag, imperial } = useLengths();
-  const stockText = useStockText();
+  const starters = useStarters();
   const [d, setD] = useState<SheetDraft>(initial);
   const [tried, setTried] = useState(false);
+  // Read from the figures, not remembered: one changed by hand is no longer that sheet.
+  const chosen = starters.find((s) => hasFigures(d, s.sheet))?.id ?? null;
   const set = (patch: Partial<SheetDraft>) => setD((prev) => ({ ...prev, ...patch }));
   const unit = imperial ? t`in` : t`mm`;
   const sheet = sheetOfDraft(d);
@@ -178,24 +217,27 @@ export function SheetEditor({
           errorMessage={tried && !named ? t`Give it a name.` : undefined}
           isInvalid={tried && !named}
         />
-        {isNew ? (
-          <Select
-            label={t`Start from`}
-            description={t`A built-in sheet's figures, to adjust to yours.`}
-            items={STARTERS.map((s) => ({ id: s.key, title: stockText(s).title }))}
-            placeholder={t`An empty A4 sheet`}
-            onSelectionChange={(key) => {
-              const stock = STARTERS.find((s) => s.key === key);
-              if (stock) setD(draftOf(sheetFromStock(stock, d.name)));
-            }}
-          >
-            {(item) => (
-              <SelectItem id={item.id} textValue={item.title}>
-                {item.title}
-              </SelectItem>
-            )}
-          </Select>
-        ) : null}
+        <Select
+          label={t`Start from`}
+          description={t`A common sheet's figures, to adjust to yours.`}
+          items={starters}
+          placeholder={isNew ? t`An empty A4 sheet` : t`Choose a preset`}
+          selectedKey={chosen}
+          onSelectionChange={(key) => {
+            const starter = starters.find((s) => s.id === key);
+            if (!starter) return;
+            // A name a preset filled in follows the next preset; a typed one stays.
+            const filled = !d.name.trim() || starters.some((s) => s.title === d.name);
+            const name = filled ? starter.title : d.name;
+            setD(draftOf({ ...starter.sheet, name }));
+          }}
+        >
+          {(item) => (
+            <SelectItem id={item.id} textValue={item.title}>
+              {item.title}
+            </SelectItem>
+          )}
+        </Select>
         <fieldset className="m-0 grid gap-3 border-0 p-0">
           <legend className="eyebrow mb-1">
             <Trans>Page</Trans>
