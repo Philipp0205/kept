@@ -6008,6 +6008,10 @@ msgstr "Bike"
 msgid "Bistro set"
 msgstr "Bistro set"
 
+#: src/components/labels/label-look-choice.tsx
+msgid "Blank"
+msgstr "Blank"
+
 #: src/components/capture/recognised.tsx
 #: src/components/scan/claim-sheet.tsx
 #: src/components/things/move-scan.tsx
@@ -10514,6 +10518,10 @@ msgid "Each label: {each}, from your own figures"
 msgstr "Each label: {each}, from your own figures"
 
 #: src/components/labels/start-cell.tsx
+msgid "Each label: blank"
+msgstr "Each label: blank"
+
+#: src/components/labels/start-cell.tsx
 msgid "Each label: QR code and short ID"
 msgstr "Each label: QR code and short ID"
 
@@ -10522,8 +10530,16 @@ msgid "Each label: QR code and short ID. The codes are made when you print."
 msgstr "Each label: QR code and short ID. The codes are made when you print."
 
 #: src/components/labels/start-cell.tsx
+msgid "Each label: QR code only, the rest free for handwriting"
+msgstr "Each label: QR code only, the rest free for handwriting"
+
+#: src/components/labels/start-cell.tsx
 msgid "Each label: QR code, name, where it is and short ID"
 msgstr "Each label: QR code, name, where it is and short ID"
+
+#: src/components/labels/start-cell.tsx
+msgid "Each label: short ID only, the rest free for handwriting"
+msgstr "Each label: short ID only, the rest free for handwriting"
 
 #: src/components/admin/embeddings-source.tsx
 msgid "Each location's AI"
@@ -11316,6 +11332,10 @@ msgstr "Everyone's"
 #: src/components/inbox/inbox-list.tsx
 msgid "Everyone's, {0}"
 msgstr "Everyone's, {0}"
+
+#: src/components/labels/label-look-choice.tsx
+msgid "Everything"
+msgstr "Everything"
 
 #: src/components/app-shell.tsx
 #: src/components/hints/hint-copy.ts
@@ -20012,6 +20032,10 @@ msgstr "Nothing on this phone yet. Open Kept once while online to bring your pla
 msgid "Nothing on this server is backed up. Choose where backups go (another disk, an S3 bucket or an SFTP server) and a password in Backups."
 msgstr "Nothing on this server is backed up. Choose where backups go (another disk, an S3 bucket or an SFTP server) and a password in Backups."
 
+#: src/components/labels/label-look-choice.tsx
+msgid "Nothing printed: empty labels to fill in by hand."
+msgstr "Nothing printed: empty labels to fill in by hand."
+
 #: src/routes/_app/expiring.tsx
 msgid "Nothing runs out soon"
 msgstr "Nothing runs out soon"
@@ -20783,6 +20807,10 @@ msgstr "Only the owner of {who}’s home location, or whoever created the accoun
 #: src/components/registries/secret-policy-sheet.tsx
 msgid "Only the owner of a location sets its secret policies."
 msgstr "Only the owner of a location sets its secret policies."
+
+#: src/components/labels/label-look-choice.tsx
+msgid "Only the QR code; the rest stays free for handwriting."
+msgstr "Only the QR code; the rest stays free for handwriting."
 
 #: src/components/vehicles/change-unit.tsx
 msgid "Only the unit's name changes. The readings stay as they are."
@@ -23067,6 +23095,10 @@ msgstr "Put them back with the rest"
 msgid "QR code and short ID"
 msgstr "QR code and short ID"
 
+#: src/components/labels/label-look-choice.tsx
+msgid "QR code and writing space"
+msgstr "QR code and writing space"
+
 #: src/routes/_app/settings.location.$id.invite.tsx
 msgid "QR code for the invite link"
 msgstr "QR code for the invite link"
@@ -23079,6 +23111,10 @@ msgstr "QR code for your authenticator app"
 #: src/components/labels/stock-picker.tsx
 msgid "QR code, short ID, name and place"
 msgstr "QR code, short ID, name and place"
+
+#: src/components/labels/label-look-choice.tsx
+msgid "QR code, short ID, name and place, as usual."
+msgstr "QR code, short ID, name and place, as usual."
 
 #: src/components/reports/print-sheet.tsx
 msgid "QR codes"
@@ -32522,6 +32558,10 @@ msgstr "What the file can hold"
 #: src/components/import/stepper.tsx
 msgid "What the import will do"
 msgstr "What the import will do"
+
+#: src/components/labels/label-look-choice.tsx
+msgid "What the label shows"
+msgstr "What the label shows"
 
 #: src/components/vehicles/change-unit.tsx
 msgid "What to change"

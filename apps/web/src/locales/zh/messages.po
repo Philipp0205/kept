@@ -6008,6 +6008,10 @@ msgstr "自行车"
 msgid "Bistro set"
 msgstr "休闲小桌椅"
 
+#: src/components/labels/label-look-choice.tsx
+msgid "Blank"
+msgstr "空白"
+
 #: src/components/capture/recognised.tsx
 #: src/components/scan/claim-sheet.tsx
 #: src/components/things/move-scan.tsx
@@ -10514,6 +10518,10 @@ msgid "Each label: {each}, from your own figures"
 msgstr "每张标签：{each}，按你自己的数值"
 
 #: src/components/labels/start-cell.tsx
+msgid "Each label: blank"
+msgstr "每张标签：空白"
+
+#: src/components/labels/start-cell.tsx
 msgid "Each label: QR code and short ID"
 msgstr "每张标签：二维码与短 ID"
 
@@ -10522,8 +10530,16 @@ msgid "Each label: QR code and short ID. The codes are made when you print."
 msgstr "每张标签包含二维码和短 ID。编码在打印时生成。"
 
 #: src/components/labels/start-cell.tsx
+msgid "Each label: QR code only, the rest free for handwriting"
+msgstr "每张标签：仅二维码，其余部分留空供手写"
+
+#: src/components/labels/start-cell.tsx
 msgid "Each label: QR code, name, where it is and short ID"
 msgstr "每张标签包含二维码、名称、所在位置和短 ID"
+
+#: src/components/labels/start-cell.tsx
+msgid "Each label: short ID only, the rest free for handwriting"
+msgstr "每张标签：仅短 ID，其余部分留空供手写"
 
 #: src/components/admin/embeddings-source.tsx
 msgid "Each location's AI"
@@ -11316,6 +11332,10 @@ msgstr "所有人的"
 #: src/components/inbox/inbox-list.tsx
 msgid "Everyone's, {0}"
 msgstr "所有人的，{0}"
+
+#: src/components/labels/label-look-choice.tsx
+msgid "Everything"
+msgstr "全部"
 
 #: src/components/app-shell.tsx
 #: src/components/hints/hint-copy.ts
@@ -20012,6 +20032,10 @@ msgstr "此手机上暂无离线数据。请在联网时打开一次 Kept 以同
 msgid "Nothing on this server is backed up. Choose where backups go (another disk, an S3 bucket or an SFTP server) and a password in Backups."
 msgstr "此服务器尚未配置备份。请在“备份”中选择备份目标位置（另一块磁盘、S3 存储桶或 SFTP 服务器）并设置密码。"
 
+#: src/components/labels/label-look-choice.tsx
+msgid "Nothing printed: empty labels to fill in by hand."
+msgstr "不打印任何内容：空白标签，供手写填写。"
+
 #: src/routes/_app/expiring.tsx
 msgid "Nothing runs out soon"
 msgstr "近期没有即将到期的事项"
@@ -20783,6 +20807,10 @@ msgstr "只有 {who} 所属空间的所有者，或创建该账号且目前仍�
 #: src/components/registries/secret-policy-sheet.tsx
 msgid "Only the owner of a location sets its secret policies."
 msgstr "只有空间的拥有者才能设置其私密策略。"
+
+#: src/components/labels/label-look-choice.tsx
+msgid "Only the QR code; the rest stays free for handwriting."
+msgstr "仅二维码；其余部分留空，供手写。"
 
 #: src/components/vehicles/change-unit.tsx
 msgid "Only the unit's name changes. The readings stay as they are."
@@ -23067,6 +23095,10 @@ msgstr "放回原处与其他物品一起"
 msgid "QR code and short ID"
 msgstr "二维码和短 ID"
 
+#: src/components/labels/label-look-choice.tsx
+msgid "QR code and writing space"
+msgstr "二维码和书写空间"
+
 #: src/routes/_app/settings.location.$id.invite.tsx
 msgid "QR code for the invite link"
 msgstr "邀请链接二维码"
@@ -23079,6 +23111,10 @@ msgstr "供身份验证器应用扫描的二维码"
 #: src/components/labels/stock-picker.tsx
 msgid "QR code, short ID, name and place"
 msgstr "二维码、短 ID、名称和位置"
+
+#: src/components/labels/label-look-choice.tsx
+msgid "QR code, short ID, name and place, as usual."
+msgstr "二维码、短 ID、名称和位置，与平常一样。"
 
 #: src/components/reports/print-sheet.tsx
 msgid "QR codes"
@@ -32522,6 +32558,10 @@ msgstr "文件可包含的内容"
 #: src/components/import/stepper.tsx
 msgid "What the import will do"
 msgstr "导入将执行以下操作"
+
+#: src/components/labels/label-look-choice.tsx
+msgid "What the label shows"
+msgstr "标签显示的内容"
 
 #: src/components/vehicles/change-unit.tsx
 msgid "What to change"

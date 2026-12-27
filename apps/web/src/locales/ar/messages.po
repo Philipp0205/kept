@@ -6008,6 +6008,10 @@ msgstr "دراجة"
 msgid "Bistro set"
 msgstr "طقم طاولة وكراسي"
 
+#: src/components/labels/label-look-choice.tsx
+msgid "Blank"
+msgstr "فارغ"
+
 #: src/components/capture/recognised.tsx
 #: src/components/scan/claim-sheet.tsx
 #: src/components/things/move-scan.tsx
@@ -10514,6 +10518,10 @@ msgid "Each label: {each}, from your own figures"
 msgstr "كل ملصق: {each}، حسب أرقامك"
 
 #: src/components/labels/start-cell.tsx
+msgid "Each label: blank"
+msgstr "كل ملصق: فارغ"
+
+#: src/components/labels/start-cell.tsx
 msgid "Each label: QR code and short ID"
 msgstr "كل ملصق: رمز QR والمعرّف القصير"
 
@@ -10522,8 +10530,16 @@ msgid "Each label: QR code and short ID. The codes are made when you print."
 msgstr "كل ملصق: رمز QR والمعرّف القصير. تُنشأ الرموز عند الطباعة."
 
 #: src/components/labels/start-cell.tsx
+msgid "Each label: QR code only, the rest free for handwriting"
+msgstr "كل ملصق: رمز QR فقط، والباقي فارغ للكتابة بخط اليد"
+
+#: src/components/labels/start-cell.tsx
 msgid "Each label: QR code, name, where it is and short ID"
 msgstr "كل ملصق: رمز QR والاسم والمكان والمعرّف القصير"
+
+#: src/components/labels/start-cell.tsx
+msgid "Each label: short ID only, the rest free for handwriting"
+msgstr "كل ملصق: المعرّف القصير فقط، والباقي فارغ للكتابة بخط اليد"
 
 #: src/components/admin/embeddings-source.tsx
 msgid "Each location's AI"
@@ -11316,6 +11332,10 @@ msgstr "الجميع"
 #: src/components/inbox/inbox-list.tsx
 msgid "Everyone's, {0}"
 msgstr "الجميع، {0}"
+
+#: src/components/labels/label-look-choice.tsx
+msgid "Everything"
+msgstr "كل شيء"
 
 #: src/components/app-shell.tsx
 #: src/components/hints/hint-copy.ts
@@ -20012,6 +20032,10 @@ msgstr "لا شيء على هذا الهاتف بعد. افتح Kept مرة وأ
 msgid "Nothing on this server is backed up. Choose where backups go (another disk, an S3 bucket or an SFTP server) and a password in Backups."
 msgstr "لا شيء على هذا الخادم منسوخ احتياطيًا. اختر وجهة النسخ (قرص آخر أو حاوية S3 أو خادم SFTP) وكلمة مرور في النسخ الاحتياطي."
 
+#: src/components/labels/label-look-choice.tsx
+msgid "Nothing printed: empty labels to fill in by hand."
+msgstr "لا يُطبع شيء: ملصقات فارغة تملؤها بخط اليد."
+
 #: src/routes/_app/expiring.tsx
 msgid "Nothing runs out soon"
 msgstr "لا شيء ينتهي قريبًا"
@@ -20783,6 +20807,10 @@ msgstr "وحده مالك الموقع الأساسي لـ{who}، أو من أن
 #: src/components/registries/secret-policy-sheet.tsx
 msgid "Only the owner of a location sets its secret policies."
 msgstr "مالك الموقع وحده يضبط سياسات الحقول السرية فيه."
+
+#: src/components/labels/label-look-choice.tsx
+msgid "Only the QR code; the rest stays free for handwriting."
+msgstr "رمز QR فقط، ويبقى الباقي فارغًا للكتابة بخط اليد."
 
 #: src/components/vehicles/change-unit.tsx
 msgid "Only the unit's name changes. The readings stay as they are."
@@ -23067,6 +23095,10 @@ msgstr "أعِدها إلى البقية"
 msgid "QR code and short ID"
 msgstr "رمز QR والمعرّف القصير"
 
+#: src/components/labels/label-look-choice.tsx
+msgid "QR code and writing space"
+msgstr "رمز QR ومساحة للكتابة"
+
 #: src/routes/_app/settings.location.$id.invite.tsx
 msgid "QR code for the invite link"
 msgstr "رمز QR لرابط الدعوة"
@@ -23079,6 +23111,10 @@ msgstr "رمز QR لتطبيق المصادقة"
 #: src/components/labels/stock-picker.tsx
 msgid "QR code, short ID, name and place"
 msgstr "رمز QR والمعرّف القصير والاسم والمكان"
+
+#: src/components/labels/label-look-choice.tsx
+msgid "QR code, short ID, name and place, as usual."
+msgstr "رمز QR والمعرّف القصير والاسم والمكان، كالمعتاد."
 
 #: src/components/reports/print-sheet.tsx
 msgid "QR codes"
@@ -32522,6 +32558,10 @@ msgstr "ما يمكن أن يحويه الملف"
 #: src/components/import/stepper.tsx
 msgid "What the import will do"
 msgstr "ما سيفعله الاستيراد"
+
+#: src/components/labels/label-look-choice.tsx
+msgid "What the label shows"
+msgstr "ما يظهر على الملصق"
 
 #: src/components/vehicles/change-unit.tsx
 msgid "What to change"
