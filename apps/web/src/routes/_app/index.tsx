@@ -145,8 +145,10 @@ function Home() {
       }
       className={placesFirst ? 'order-0' : 'order-5'}
     >
+      {/* scroll-mt-2: the tour's "Your locations" step scrolls a grid taller than a phone's screen to
+          its start, which would land a fraction of a pixel above the top without it. */}
       <div
-        className="grid grid-cols-[minmax(0,1fr)] gap-2.5 @min-[600px]/home:grid-cols-2"
+        className="grid scroll-mt-2 grid-cols-[minmax(0,1fr)] gap-2.5 @min-[600px]/home:grid-cols-2"
         data-tour="home-locations"
       >
         {all.map((l) => {
