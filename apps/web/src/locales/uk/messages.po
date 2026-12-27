@@ -152,6 +152,8 @@ msgid "{0, plural, one {# box still to unpack} other {# boxes still to unpack}}"
 msgstr "{0, plural, one {# коробку ще треба розпакувати} few {# коробки ще треба розпакувати} many {# коробок ще треба розпакувати} other {# коробки ще треба розпакувати}}"
 
 #. placeholder {0}: c.total
+#. placeholder {0}: holds.boxes
+#: src/components/home/floor-plan.tsx
 #: src/components/moving/moves-screen.tsx
 msgid "{0, plural, one {# box} other {# boxes}}"
 msgstr "{0, plural, one {# коробка} few {# коробки} many {# коробок} other {# коробки}}"
@@ -452,6 +454,7 @@ msgstr "{0, plural, one {# річ його використовує} few {# ре
 #. placeholder {0}: c.found
 #. placeholder {0}: c.things
 #: src/components/device/keep-offline.tsx
+#: src/components/home/floor-plan.tsx
 #: src/components/import/enrich-offer.tsx
 #: src/components/incidents/incident-sheet.tsx
 #: src/components/incidents/incidents-screen.tsx
@@ -5382,6 +5385,10 @@ msgstr "Крісло"
 #: src/map/map-view.tsx
 msgid "Arrange"
 msgstr "Упорядкувати"
+
+#: src/components/home/floor-plan.tsx
+msgid "Arrange the map"
+msgstr "Упорядкувати карту"
 
 #: src/map/map-view.tsx
 msgid "Arrange tool"
@@ -12026,6 +12033,7 @@ msgstr "Виправлення і дрібні покращення"
 msgid "Flood"
 msgstr "Затоплення"
 
+#: src/components/home/floor-plan.tsx
 #: src/components/places/labels.ts
 #: src/graph/floors-3d.tsx
 #: src/lib/labels.ts
@@ -19603,6 +19611,7 @@ msgstr "Ще не виміряно"
 msgid "Not now"
 msgstr "Не зараз"
 
+#: src/components/home/floor-plan.tsx
 #: src/map/map-view.tsx
 msgid "Not on a floor"
 msgstr "Не на поверсі"
@@ -19610,6 +19619,10 @@ msgstr "Не на поверсі"
 #: src/map/put-on.tsx
 msgid "Not on the map yet"
 msgstr "Ще не на карті"
+
+#: src/components/home/floor-plan.tsx
+msgid "Not on the plan yet:"
+msgstr "Ще не на плані:"
 
 #: src/components/boxcheck/box-check-screen.tsx
 #: src/components/places/offline-pages.tsx
@@ -20957,6 +20970,7 @@ msgstr "Відкрийте посилання на цьому пристрої. 
 msgid "Open the location"
 msgstr "Відкрити локацію"
 
+#: src/components/home/floor-plan.tsx
 #: src/components/import/archive-run.tsx
 msgid "Open the map"
 msgstr "Відкрити мапу"

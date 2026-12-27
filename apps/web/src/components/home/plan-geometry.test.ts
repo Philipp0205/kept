@@ -1,0 +1,74 @@
+/** The floor plan's geometry: its floors, what is arranged on them, and how a floor fits. */
+import { describe, expect, it } from 'vitest';
+import type { MapRoomView } from '@/api/map/types';
+import { boundsOf, floorsOf, frameOf, isArranged, placeIn } from './plan-geometry';
+
+const room = (
+  id: string,
+  levelId: string | null,
+  at?: [x: number, z: number, w: number, d: number],
+): MapRoomView => ({
+  id,
+  name: id,
+  shortCode: null,
+  levelId,
+  kindKey: 'room',
+  layout: at ? { x: at[0], z: at[1], w: at[2], d: at[3], kind: 'room', surface: 'wood' } : null,
+});
+
+describe('isArranged', () => {
+  it('is a room with a layout, at the origin too', () => {
+    expect(isArranged(room('office', null, [0, 0, 300, 400]))).toBe(true);
+    expect(isArranged(room('office', null))).toBe(false);
+  });
+});
+
+describe('floorsOf', () => {
+  it('keeps the map’s order, splits arranged from not, and leaves out a floor with no rooms', () => {
+    const floors = floorsOf({
+      levels: [
+        { id: null, name: null },
+        { id: 'ground', name: 'Ground floor' },
+        { id: 'attic', name: 'Attic' },
+      ],
+      rooms: [
+        room('kitchen', 'ground', [0, 0, 300, 300]),
+        room('shed', null),
+        room('hall', 'ground'),
+      ],
+    });
+    expect(
+      floors.map((f) => [f.id, f.name, f.arranged.map((r) => r.id), f.unarranged.map((r) => r.id)]),
+    ).toEqual([
+      [null, null, [], ['shed']],
+      ['ground', 'Ground floor', ['kitchen'], ['hall']],
+    ]);
+  });
+});
+
+describe('boundsOf', () => {
+  it('is the rectangle around every room, negative positions included', () => {
+    expect(
+      boundsOf([
+        { x: -200, z: 100, w: 300, d: 200 },
+        { x: 100, z: -50, w: 400, d: 250 },
+      ]),
+    ).toEqual({ x: -200, z: -50, w: 700, d: 350 });
+  });
+
+  it('is nothing around no rooms', () => {
+    expect(boundsOf([])).toBeNull();
+  });
+});
+
+describe('fitting a floor', () => {
+  it('pads every side by the same length', () => {
+    expect(frameOf({ x: 0, z: 100, w: 1000, d: 500 })).toEqual({ x: -20, z: 80, w: 1040, d: 540 });
+  });
+
+  it('places a room in percent of the frame', () => {
+    expect(
+      placeIn({ x: -100, z: -100, w: 1000, d: 500 }, { x: 0, z: 150, w: 500, d: 100 }),
+    ).toEqual({ x: 10, z: 50, w: 50, d: 20 });
+  });
+});

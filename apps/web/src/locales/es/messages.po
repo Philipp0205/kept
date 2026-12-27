@@ -152,6 +152,8 @@ msgid "{0, plural, one {# box still to unpack} other {# boxes still to unpack}}"
 msgstr "{0, plural, one {# caja aún por desempacar} other {# cajas aún por desempacar}}"
 
 #. placeholder {0}: c.total
+#. placeholder {0}: holds.boxes
+#: src/components/home/floor-plan.tsx
 #: src/components/moving/moves-screen.tsx
 msgid "{0, plural, one {# box} other {# boxes}}"
 msgstr "{0, plural, one {# caja} other {# cajas}}"
@@ -452,6 +454,7 @@ msgstr "{0, plural, one {# objeto lo usa} other {# objetos lo usan}}"
 #. placeholder {0}: c.found
 #. placeholder {0}: c.things
 #: src/components/device/keep-offline.tsx
+#: src/components/home/floor-plan.tsx
 #: src/components/import/enrich-offer.tsx
 #: src/components/incidents/incident-sheet.tsx
 #: src/components/incidents/incidents-screen.tsx
@@ -5382,6 +5385,10 @@ msgstr "Sillón"
 #: src/map/map-view.tsx
 msgid "Arrange"
 msgstr "Organizar"
+
+#: src/components/home/floor-plan.tsx
+msgid "Arrange the map"
+msgstr "Organizar el mapa"
 
 #: src/map/map-view.tsx
 msgid "Arrange tool"
@@ -12026,6 +12033,7 @@ msgstr "Correcciones y pequeñas mejoras"
 msgid "Flood"
 msgstr "Inundación"
 
+#: src/components/home/floor-plan.tsx
 #: src/components/places/labels.ts
 #: src/graph/floors-3d.tsx
 #: src/lib/labels.ts
@@ -19603,6 +19611,7 @@ msgstr "No medido aún"
 msgid "Not now"
 msgstr "Ahora no"
 
+#: src/components/home/floor-plan.tsx
 #: src/map/map-view.tsx
 msgid "Not on a floor"
 msgstr "No está en un piso"
@@ -19610,6 +19619,10 @@ msgstr "No está en un piso"
 #: src/map/put-on.tsx
 msgid "Not on the map yet"
 msgstr "Aún no está en el mapa"
+
+#: src/components/home/floor-plan.tsx
+msgid "Not on the plan yet:"
+msgstr "Aún no están en el plano:"
 
 #: src/components/boxcheck/box-check-screen.tsx
 #: src/components/places/offline-pages.tsx
@@ -20957,6 +20970,7 @@ msgstr "Abre el enlace en este dispositivo. ¿No llegó? Revisa el spam o pregun
 msgid "Open the location"
 msgstr "Abrir la ubicación"
 
+#: src/components/home/floor-plan.tsx
 #: src/components/import/archive-run.tsx
 msgid "Open the map"
 msgstr "Abrir el mapa"
