@@ -11776,6 +11776,7 @@ msgstr "Фільтри"
 msgid "Filters in use"
 msgstr "Застосовані фільтри"
 
+#: src/components/app-shell.tsx
 #: src/components/scan/manual-code.tsx
 msgid "Find"
 msgstr "Знайти"
@@ -25153,6 +25154,7 @@ msgstr "Масштаб за шкалою масштабу плану"
 msgid "Scaled {x} % across, {y} % down"
 msgstr "Масштаб {x} % по горизонталі, {y} % по вертикалі"
 
+#: src/components/app-shell.tsx
 #: src/components/hints/hint-copy.ts
 #: src/components/scan-button.tsx
 #: src/components/scan/scan-screen.tsx

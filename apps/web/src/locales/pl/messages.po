@@ -11776,6 +11776,7 @@ msgstr "Filtry"
 msgid "Filters in use"
 msgstr "Aktywne filtry"
 
+#: src/components/app-shell.tsx
 #: src/components/scan/manual-code.tsx
 msgid "Find"
 msgstr "Znajdź"
@@ -25153,6 +25154,7 @@ msgstr "Skala według podziałki na rzucie"
 msgid "Scaled {x} % across, {y} % down"
 msgstr "Skala: {x}% w poziomie, {y}% w pionie"
 
+#: src/components/app-shell.tsx
 #: src/components/hints/hint-copy.ts
 #: src/components/scan-button.tsx
 #: src/components/scan/scan-screen.tsx

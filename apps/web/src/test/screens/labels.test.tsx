@@ -171,7 +171,8 @@ describe('the batch builder', () => {
     const { user } = await renderApp(`/labels?loc=${IDS.home}&blank=24`);
     expect(await findHeading('Print labels')).toBeInTheDocument();
     expect(await screen.findByRole('button', { name: 'Print 24 labels' })).toBeEnabled();
-    await user.click(screen.getByRole('button', { name: 'More' }));
+    // The count's own More; the phone's bottom bar has one too.
+    await user.click(within(screen.getByRole('main')).getByRole('button', { name: 'More' }));
     expect(screen.getByRole('button', { name: 'Print 25 labels' })).toBeInTheDocument();
     await pickStock(user, /40 × 30 mm roll/);
     expect(screen.queryByRole('radio', { name: /^Label 1,/ })).toBeNull();
@@ -200,7 +201,8 @@ describe('the batch builder', () => {
   it('on start cell 1, "1 sheet" resets the count to the labels on a sheet', async () => {
     const { user } = await renderApp(`/labels?loc=${IDS.home}&blank=24`);
     expect(await screen.findByRole('button', { name: 'Print 24 labels' })).toBeEnabled();
-    await user.click(screen.getByRole('button', { name: 'More' }));
+    // The count's own More; the phone's bottom bar has one too.
+    await user.click(within(screen.getByRole('main')).getByRole('button', { name: 'More' }));
     expect(screen.getByRole('button', { name: 'Print 25 labels' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: '1 sheet (24)' }));
     expect(screen.getByRole('button', { name: 'Print 24 labels' })).toBeInTheDocument();

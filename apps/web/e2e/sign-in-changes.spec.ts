@@ -386,11 +386,15 @@ test('a location that asks for two-factor: the owner turns it on, a member witho
   await codesOn(member.page);
   await member.page.getByRole('button', { name: "I've saved them" }).click();
   await expect(member.page.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible();
-  await member.page
-    .getByRole('navigation', { name: 'Main' })
-    .getByRole('link', { name: 'Home', exact: true })
-    .first()
-    .click();
+  // Home: the sidebar's first entry; on a phone, behind the bottom bar's More.
+  const main = member.page.getByRole('navigation', { name: 'Main' });
+  if (test.info().project.name === 'phone') {
+    await main.getByRole('button', { name: 'More', exact: true }).click();
+    await member.page
+      .getByRole('dialog', { name: 'More' })
+      .getByRole('link', { name: 'Home', exact: true })
+      .click();
+  } else await main.getByRole('link', { name: 'Home', exact: true }).first().click();
   await member.page
     .getByRole('main')
     .getByRole('link', { name: /^Workshop/ })

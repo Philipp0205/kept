@@ -409,8 +409,8 @@ test('lets a tap outside the highlight through to the page', async ({ browser })
   const { context, page } = await person(browser);
   await fromHelp(page, 'basics');
   await expect(popover(page).locator('.driver-popover-title')).toHaveText('Needs you');
-  // Outside the highlight: the tab bar's Search on a phone, the sidebar's Activity on a desktop.
-  const [name, url] = project() === 'phone' ? ['Search', /\/search$/] : ['Activity', /\/activity$/];
+  // Outside the highlight: the bottom bar's Find on a phone, the sidebar's Activity on a desktop.
+  const [name, url] = project() === 'phone' ? ['Find', /\/search$/] : ['Activity', /\/activity$/];
   await page
     .getByRole('navigation', { name: 'Main' })
     .getByRole('link', { name, exact: true })

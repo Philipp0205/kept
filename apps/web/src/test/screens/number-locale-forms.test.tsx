@@ -245,7 +245,10 @@ describe('a reading in the Inbox', () => {
       state: withReading('52340'),
       locale: 'de',
     });
-    await r.user.click(await screen.findByRole('button', { name: 'Mehr' }));
+    // The reading's own Mehr; the phone's bottom bar has one too.
+    await r.user.click(
+      await within(await screen.findByRole('main')).findByRole('button', { name: 'Mehr' }),
+    );
     await r.user.click(await screen.findByRole('menuitem', { name: 'Zähler ersetzt' }));
     const offset = await screen.findByRole('textbox', {
       name: 'Letzte Ablesung des alten Zählers (km)',

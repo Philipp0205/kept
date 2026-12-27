@@ -93,8 +93,9 @@ export type PlaceTreeBesidePref = 'wide' | 'always';
 export const PLACE_TREE_BESIDE_KEY = 'kept.placeTreeBeside';
 
 /**
- * On a phone, a location's, place's or box's page with what's in it first (the default), or `off`:
- * its buttons and reports first. Remembered per device; React decides, so no pre-paint step.
+ * On a phone, a location's, place's or box's page with what's in it first and a bottom bar of Find,
+ * Scan and ⋯ (the default), or `off`: its buttons and reports first, and the five tabs. Remembered
+ * per device; React decides, so no pre-paint step.
  */
 export const BOX_FIRST_KEY = 'kept.boxFirst';
 

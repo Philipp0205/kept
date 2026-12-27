@@ -11776,6 +11776,7 @@ msgstr "Filter"
 msgid "Filters in use"
 msgstr "Aktive Filter"
 
+#: src/components/app-shell.tsx
 #: src/components/scan/manual-code.tsx
 msgid "Find"
 msgstr "Suchen"
@@ -25153,6 +25154,7 @@ msgstr "Maßstab aus der Maßstabsleiste des Grundrisses"
 msgid "Scaled {x} % across, {y} % down"
 msgstr "Skaliert {x} % quer, {y} % längs"
 
+#: src/components/app-shell.tsx
 #: src/components/hints/hint-copy.ts
 #: src/components/scan-button.tsx
 #: src/components/scan/scan-screen.tsx

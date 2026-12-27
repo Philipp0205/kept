@@ -11776,6 +11776,7 @@ msgstr "Filtri"
 msgid "Filters in use"
 msgstr "Filtri attivi"
 
+#: src/components/app-shell.tsx
 #: src/components/scan/manual-code.tsx
 msgid "Find"
 msgstr "Cerca"
@@ -25153,6 +25154,7 @@ msgstr "Scala dalla barra di scala della pianta"
 msgid "Scaled {x} % across, {y} % down"
 msgstr "Scalata al {x} % in orizzontale, {y} % in verticale"
 
+#: src/components/app-shell.tsx
 #: src/components/hints/hint-copy.ts
 #: src/components/scan-button.tsx
 #: src/components/scan/scan-screen.tsx
