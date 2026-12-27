@@ -39,6 +39,7 @@ import { MergeSheet, type MergeSubject } from '@/components/registries/merge-she
 import { RegistryEditSheet } from '@/components/registries/registry-edit-sheet';
 import { useInUseText } from '@/components/registries/registry-list';
 import { useTypeName } from '@/components/things/names';
+import { SelectableRow } from '@/components/things/selectable-row';
 import { Button } from '@/components/ui/button';
 import { useConfirm } from '@/components/ui/confirm';
 import { toast } from '@/components/ui/toast';
@@ -306,30 +307,40 @@ function Things({
             ? { key: x.type?.id ?? '__none', label: typeName(x.type) ?? <Trans>No type</Trans> }
             : null
         }
-        renderRow={(x) =>
-          grid ? (
-            // Across locations, so a Large tile says where each one is.
-            <PhotoTile thing={x} size={size} showPath />
-          ) : (
-            <ThingRowView
-              thing={x}
-              showPath
-              leading={
-                selecting ? (
-                  <label className="grid size-11 shrink-0 cursor-pointer place-items-center ps-2">
-                    <input
-                      type="checkbox"
-                      checked={selected.has(x.id)}
-                      onChange={() => toggle(x.id)}
-                      aria-label={t`Select ${x.name ?? ''}`}
-                      className="size-5 accent-ink"
-                    />
-                  </label>
-                ) : undefined
-              }
-            />
-          )
-        }
+        renderRow={(x) => (
+          <SelectableRow
+            canSelect={canEdit}
+            selecting={selecting}
+            onStart={() => {
+              setSelecting(true);
+              setSelected(new Set([x.id]));
+            }}
+            onToggle={() => toggle(x.id)}
+          >
+            {grid ? (
+              // Across locations, so a Large tile says where each one is.
+              <PhotoTile thing={x} size={size} showPath />
+            ) : (
+              <ThingRowView
+                thing={x}
+                showPath
+                leading={
+                  selecting ? (
+                    <label className="grid size-11 shrink-0 cursor-pointer place-items-center ps-2">
+                      <input
+                        type="checkbox"
+                        checked={selected.has(x.id)}
+                        onChange={() => toggle(x.id)}
+                        aria-label={t`Select ${x.name ?? ''}`}
+                        className="size-5 accent-ink"
+                      />
+                    </label>
+                  ) : undefined
+                }
+              />
+            )}
+          </SelectableRow>
+        )}
         empty={<EmptyState title={<Trans>Nothing here yet</Trans>} />}
       />
     </Section>
