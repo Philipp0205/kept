@@ -9719,6 +9719,7 @@ msgid "Destroyed"
 msgstr "Đã hủy"
 
 #: src/map/map-view.tsx
+#: src/map/phone.tsx
 msgid "Detailed models"
 msgstr "Mô hình chi tiết"
 
@@ -9957,6 +9958,7 @@ msgstr "Ổ đĩa"
 #: src/components/inbox/claim-item.tsx
 #: src/components/inbox/sync-drop-item.tsx
 #: src/components/sync-status.tsx
+#: src/map/phone.tsx
 #: src/pwa/insecure-banner.tsx
 msgid "Dismiss"
 msgstr "Đóng"
@@ -10258,6 +10260,10 @@ msgid "Drag a place, or move it up or down. Back to A to Z keeps this order for 
 msgstr "Kéo một vị trí, hoặc di chuyển nó lên hoặc xuống. Quay lại A đến Z sẽ giữ thứ tự này cho lần sau."
 
 #: src/map/map-view.tsx
+msgid "Drag a thing to move it. Tap a room, then drag it, or drag its amber corner to resize it."
+msgstr "Kéo một món đồ để di chuyển nó. Chạm vào một phòng rồi kéo, hoặc kéo góc màu hổ phách của phòng để đổi kích thước."
+
+#: src/map/map-view.tsx
 msgid "Drag anything to move it. Drop small things on a counter, desk, shelf or box; wall things go on the nearest wall. To move a room, hold its floor, then drag. Drag its amber corner to resize it."
 msgstr "Kéo bất cứ thứ gì để di chuyển nó. Thả đồ vật nhỏ lên mặt bếp, bàn, kệ hoặc hộp; đồ treo tường sẽ vào tường gần nhất. Để di chuyển một phòng, giữ sàn của nó rồi kéo. Kéo góc màu hổ phách để đổi kích thước."
 
@@ -10321,7 +10327,6 @@ msgstr "Giá đỡ đôi màn hình"
 #: src/components/schedules/labels.tsx
 #: src/components/vehicles/list.tsx
 #: src/map/card.tsx
-#: src/map/map-view.tsx
 #: src/routes/_app/lending.tsx
 #: src/routes/_app/schedules.tsx
 msgid "Due"
@@ -12531,6 +12536,10 @@ msgstr "Đổ đầy"
 #: src/components/whats-new-card.tsx
 msgid "Full release notes"
 msgstr "Ghi chú phát hành đầy đủ"
+
+#: src/map/map-view.tsx
+msgid "Full screen"
+msgstr "Toàn màn hình"
 
 #: src/assistant/confirm-card.tsx
 #: src/components/fuel/log-fuel-sheet.tsx
@@ -15818,6 +15827,10 @@ msgstr "Rời khỏi {name}?"
 msgid "Leave empty to keep it until you revoke it."
 msgstr "Để trống để giữ nó cho đến khi bạn thu hồi."
 
+#: src/map/map-view.tsx
+msgid "Leave full screen"
+msgstr "Thoát toàn màn hình"
+
 #: src/components/sheet/bulk.tsx
 msgid "Leave it empty to clear it."
 msgstr "Để trống để xóa nó."
@@ -15931,7 +15944,6 @@ msgid "Length"
 msgstr "Chiều dài"
 
 #: src/components/history/labels.ts
-#: src/map/map-view.tsx
 #: src/routes/gallery.tsx
 msgid "Lent"
 msgstr "Đã cho mượn"
@@ -16743,7 +16755,6 @@ msgstr "Mất nhật ký? Cấp mã mới bằng <0>kept admin setup-code</0>."
 
 #: src/components/consumables/stock-list.tsx
 #: src/components/consumables/stock.household.tsx
-#: src/map/map-view.tsx
 msgid "Low"
 msgstr "Sắp hết"
 
@@ -17708,6 +17719,8 @@ msgstr "Số tháng dạng số nguyên, ví dụ 24."
 #: src/components/inbox/overflow-actions.tsx
 #: src/components/label-webhook/print-dialog.tsx
 #: src/components/labels/batch-builder.tsx
+#: src/map/map-view.tsx
+#: src/map/phone.tsx
 #: src/routes/_app/more.tsx
 msgid "More"
 msgstr "Thêm"
@@ -22197,6 +22210,7 @@ msgstr "Chế độ xem đã ghim"
 #: src/components/hints/hint-copy.ts
 #: src/graph/graph-view.tsx
 #: src/map/map-view.tsx
+#: src/map/phone.tsx
 msgid "Pins"
 msgstr "Ghim"
 

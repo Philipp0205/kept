@@ -9719,6 +9719,7 @@ msgid "Destroyed"
 msgstr "Zniszczone"
 
 #: src/map/map-view.tsx
+#: src/map/phone.tsx
 msgid "Detailed models"
 msgstr "Szczegółowe modele"
 
@@ -9957,6 +9958,7 @@ msgstr "Dysk"
 #: src/components/inbox/claim-item.tsx
 #: src/components/inbox/sync-drop-item.tsx
 #: src/components/sync-status.tsx
+#: src/map/phone.tsx
 #: src/pwa/insecure-banner.tsx
 msgid "Dismiss"
 msgstr "Ukryj"
@@ -10258,6 +10260,10 @@ msgid "Drag a place, or move it up or down. Back to A to Z keeps this order for 
 msgstr "Przeciągnij miejsce albo przesuń je w górę lub w dół. Po powrocie do „Od A do Z” ta kolejność zostanie zapamiętana na następny raz."
 
 #: src/map/map-view.tsx
+msgid "Drag a thing to move it. Tap a room, then drag it, or drag its amber corner to resize it."
+msgstr "Przeciągnij przedmiot, aby go przesunąć. Dotknij pomieszczenia i przeciągnij je albo przeciągnij jego bursztynowy narożnik, aby zmienić rozmiar."
+
+#: src/map/map-view.tsx
 msgid "Drag anything to move it. Drop small things on a counter, desk, shelf or box; wall things go on the nearest wall. To move a room, hold its floor, then drag. Drag its amber corner to resize it."
 msgstr "Przeciągnij dowolny element, aby go przesunąć. Małe przedmioty upuszczaj na blat, biurko, półkę lub pudełko; przedmioty naścienne trafią na najbliższą ścianę. Aby przesunąć pomieszczenie, przytrzymaj jego podłogę i przeciągnij. Przeciągnij jego bursztynowy narożnik, aby zmienić rozmiar."
 
@@ -10321,7 +10327,6 @@ msgstr "Podwójne ramię do monitorów"
 #: src/components/schedules/labels.tsx
 #: src/components/vehicles/list.tsx
 #: src/map/card.tsx
-#: src/map/map-view.tsx
 #: src/routes/_app/lending.tsx
 #: src/routes/_app/schedules.tsx
 msgid "Due"
@@ -12531,6 +12536,10 @@ msgstr "Pełne tankowanie"
 #: src/components/whats-new-card.tsx
 msgid "Full release notes"
 msgstr "Pełne informacje o wydaniu"
+
+#: src/map/map-view.tsx
+msgid "Full screen"
+msgstr "Pełny ekran"
 
 #: src/assistant/confirm-card.tsx
 #: src/components/fuel/log-fuel-sheet.tsx
@@ -15818,6 +15827,10 @@ msgstr "Opuścić lokalizację „{name}”?"
 msgid "Leave empty to keep it until you revoke it."
 msgstr "Zostaw puste, żeby token działał do czasu unieważnienia."
 
+#: src/map/map-view.tsx
+msgid "Leave full screen"
+msgstr "Zamknij pełny ekran"
+
 #: src/components/sheet/bulk.tsx
 msgid "Leave it empty to clear it."
 msgstr "Zostaw puste, aby wyczyścić pole."
@@ -15931,7 +15944,6 @@ msgid "Length"
 msgstr "Długość"
 
 #: src/components/history/labels.ts
-#: src/map/map-view.tsx
 #: src/routes/gallery.tsx
 msgid "Lent"
 msgstr "Pożyczone"
@@ -16743,7 +16755,6 @@ msgstr "Nie masz logów? Wygeneruj nowy kod poleceniem <0>kept admin setup-code<
 
 #: src/components/consumables/stock-list.tsx
 #: src/components/consumables/stock.household.tsx
-#: src/map/map-view.tsx
 msgid "Low"
 msgstr "Niski zapas"
 
@@ -17708,6 +17719,8 @@ msgstr "Całkowita liczba miesięcy, np. 24."
 #: src/components/inbox/overflow-actions.tsx
 #: src/components/label-webhook/print-dialog.tsx
 #: src/components/labels/batch-builder.tsx
+#: src/map/map-view.tsx
+#: src/map/phone.tsx
 #: src/routes/_app/more.tsx
 msgid "More"
 msgstr "Więcej"
@@ -22197,6 +22210,7 @@ msgstr "Przypięte widoki"
 #: src/components/hints/hint-copy.ts
 #: src/graph/graph-view.tsx
 #: src/map/map-view.tsx
+#: src/map/phone.tsx
 msgid "Pins"
 msgstr "Pinezki"
 

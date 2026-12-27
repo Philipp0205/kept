@@ -9719,6 +9719,7 @@ msgid "Destroyed"
 msgstr "Destruido"
 
 #: src/map/map-view.tsx
+#: src/map/phone.tsx
 msgid "Detailed models"
 msgstr "Modelos detallados"
 
@@ -9957,6 +9958,7 @@ msgstr "Disco"
 #: src/components/inbox/claim-item.tsx
 #: src/components/inbox/sync-drop-item.tsx
 #: src/components/sync-status.tsx
+#: src/map/phone.tsx
 #: src/pwa/insecure-banner.tsx
 msgid "Dismiss"
 msgstr "Cerrar"
@@ -10258,6 +10260,10 @@ msgid "Drag a place, or move it up or down. Back to A to Z keeps this order for 
 msgstr "Arrastra un lugar, o muévelo hacia arriba o hacia abajo. Volver a A a Z mantiene este orden para la próxima vez."
 
 #: src/map/map-view.tsx
+msgid "Drag a thing to move it. Tap a room, then drag it, or drag its amber corner to resize it."
+msgstr "Arrastra un objeto para moverlo. Toca una habitación y arrástrala, o arrastra su esquina ámbar para cambiar su tamaño."
+
+#: src/map/map-view.tsx
 msgid "Drag anything to move it. Drop small things on a counter, desk, shelf or box; wall things go on the nearest wall. To move a room, hold its floor, then drag. Drag its amber corner to resize it."
 msgstr "Arrastra cualquier cosa para moverlo. Suelta los objetos pequeños sobre un mostrador, escritorio, estante o caja; los objetos de pared van en la pared más cercana. Para mover una habitación, sostiene su piso, luego arrastra. Arrastra su esquina ámbar para cambiar su tamaño."
 
@@ -10321,7 +10327,6 @@ msgstr "Brazo para dos monitores"
 #: src/components/schedules/labels.tsx
 #: src/components/vehicles/list.tsx
 #: src/map/card.tsx
-#: src/map/map-view.tsx
 #: src/routes/_app/lending.tsx
 #: src/routes/_app/schedules.tsx
 msgid "Due"
@@ -12531,6 +12536,10 @@ msgstr "Llenado completo"
 #: src/components/whats-new-card.tsx
 msgid "Full release notes"
 msgstr "Notas completas de la versión"
+
+#: src/map/map-view.tsx
+msgid "Full screen"
+msgstr "Pantalla completa"
 
 #: src/assistant/confirm-card.tsx
 #: src/components/fuel/log-fuel-sheet.tsx
@@ -15818,6 +15827,10 @@ msgstr "¿Salir de {name}?"
 msgid "Leave empty to keep it until you revoke it."
 msgstr "Déjalo vacío para mantenerlo hasta que lo revoques."
 
+#: src/map/map-view.tsx
+msgid "Leave full screen"
+msgstr "Salir de pantalla completa"
+
 #: src/components/sheet/bulk.tsx
 msgid "Leave it empty to clear it."
 msgstr "Déjalo vacío para borrarlo."
@@ -15931,7 +15944,6 @@ msgid "Length"
 msgstr "Longitud"
 
 #: src/components/history/labels.ts
-#: src/map/map-view.tsx
 #: src/routes/gallery.tsx
 msgid "Lent"
 msgstr "Prestado"
@@ -16743,7 +16755,6 @@ msgstr "¿Perdiste los registros? Genera uno nuevo con <0>kept admin setup-code<
 
 #: src/components/consumables/stock-list.tsx
 #: src/components/consumables/stock.household.tsx
-#: src/map/map-view.tsx
 msgid "Low"
 msgstr "Bajo"
 
@@ -17708,6 +17719,8 @@ msgstr "Meses como número entero, como 24."
 #: src/components/inbox/overflow-actions.tsx
 #: src/components/label-webhook/print-dialog.tsx
 #: src/components/labels/batch-builder.tsx
+#: src/map/map-view.tsx
+#: src/map/phone.tsx
 #: src/routes/_app/more.tsx
 msgid "More"
 msgstr "Más"
@@ -22197,6 +22210,7 @@ msgstr "Vistas ancladas"
 #: src/components/hints/hint-copy.ts
 #: src/graph/graph-view.tsx
 #: src/map/map-view.tsx
+#: src/map/phone.tsx
 msgid "Pins"
 msgstr "Marcadores"
 

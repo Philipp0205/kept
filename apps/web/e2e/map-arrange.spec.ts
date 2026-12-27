@@ -199,7 +199,12 @@ test('moves a room in Arrange: by its floor and the arrow keys, saved, undone, c
     });
     await stage.getByRole('button', { name: 'Arrange', exact: true }).click();
     await stage.getByRole('button', { name: 'Plan', exact: true }).click();
-    await expect(stage.getByText(/To move a room, hold its floor, then drag/)).toBeVisible();
+    // A phone's map is full screen with a shorter tip (the rest of it is in More).
+    await expect(
+      stage.getByText(
+        phone ? /Tap a room, then drag it/ : /To move a room, hold its floor, then drag/,
+      ),
+    ).toBeVisible();
     const places = page.getByRole('region', { name: 'Places on this level' });
     const pick = async (room: string) => {
       await places.getByRole('button', { name: room, exact: true }).focus();

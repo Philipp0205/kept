@@ -137,6 +137,15 @@ async function arranging() {
 
 describe('moving a room in Arrange (#301)', () => {
   it('says how in the hint, and that rooms can’t overlap when one stops against another', async () => {
+    // A wide window's hint; a phone's is shorter (map-phone.test.tsx). jsdom has no matchMedia.
+    vi.stubGlobal('matchMedia', (q: string) => ({
+      matches: q === '(min-width: 768px)',
+      media: q,
+      onchange: null,
+      addEventListener() {},
+      removeEventListener() {},
+      dispatchEvent: () => false,
+    }));
     const { e } = await arranging();
     expect(
       await screen.findByText(/To move a room, hold its floor, then drag\. Drag its amber corner/),

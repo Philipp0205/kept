@@ -111,7 +111,15 @@ export const TOURS: readonly Tour[] = [
   {
     id: 'things',
     steps: [
-      { id: 'add', to: '/loc/$id', needs: 'location', anchors: ['location-add'], writes: true },
+      // The list, as in the next step: a map covers a phone's whole page.
+      {
+        id: 'add',
+        to: '/loc/$id',
+        needs: 'location',
+        search: { view: 'list' },
+        anchors: ['location-add'],
+        writes: true,
+      },
       {
         id: 'contents',
         to: '/loc/$id',
@@ -141,6 +149,8 @@ export const TOURS: readonly Tour[] = [
         id: 'layout',
         to: '/loc/$id',
         needs: 'location',
+        // Not the map a location may open as: on a phone it covers the switch.
+        search: { view: 'list' },
         anchors: ['location-layout'],
         // Table is in the switch only from 1024 px: a tablet's sidebar layout gets the phone's words.
         sheet: { to: '/loc/$id', anchors: ['location-layout'], copyId: 'map.layout-table' },
