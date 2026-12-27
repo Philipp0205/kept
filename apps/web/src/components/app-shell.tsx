@@ -1,5 +1,6 @@
 /**
- * The signed-in frame. Phone: bottom tabs Home, Search, Capture, Inbox, More.
+ * The signed-in frame. Phone: a bottom bar with Find, Scan and ⋯ (the rest, in a sheet), or, with
+ * the box-first layout off, bottom tabs Home, Search, Capture, Inbox, More.
  * 768 px and up: a sidebar with the entries, the locations list and the footer (version and
  * the Source code link, D147). The sidebar folds to an icon rail (D198): a button at its foot or
  * ⌘\ / Ctrl+\, remembered per device; tablets start on the rail. Entries whose step isn't built
@@ -13,7 +14,7 @@
  */
 import { MODULE_IDS, MODULES, type ModuleNav } from '@kept/shared';
 import { Trans, useLingui } from '@lingui/react/macro';
-import { Link } from '@tanstack/react-router';
+import { Link, useRouterState } from '@tanstack/react-router';
 import {
   type ComponentProps,
   Fragment,
@@ -23,6 +24,7 @@ import {
   useId,
   useLayoutEffect,
   useRef,
+  useState,
 } from 'react';
 import { Button as AriaButton, Focusable } from 'react-aria-components';
 import { useLocations, useVersion } from '@/api/queries';
@@ -43,6 +45,7 @@ import {
   ChevronDownIcon,
   CodeIcon,
   DocumentIcon,
+  DotsIcon,
   GearIcon,
   HandoffIcon,
   HelpIcon,
@@ -61,7 +64,8 @@ import {
   TruckIcon,
 } from '@/components/icons';
 import { KindIcon } from '@/components/kind-icon';
-import { shortcutLabel, TipWithKeys } from '@/components/page';
+import { IconTile, List, Row, shortcutLabel, TipWithKeys } from '@/components/page';
+import { Sheet } from '@/components/places/sheet';
 import { PullToRefresh } from '@/components/pull-to-refresh';
 import { PaletteHost } from '@/components/search/palette-host';
 import { SyncStatus } from '@/components/sync-status';
@@ -75,7 +79,7 @@ import { useLocationName } from '@/lib/labels';
 import { DOCKED, useMediaQuery, WIDE } from '@/lib/media';
 import { type FoldableGroup, toggleNavFold, useNavFolds } from '@/lib/nav-folds';
 import { usePageLocation } from '@/lib/page-location';
-import { toggleSidebar, usePrefs, watchSidebarWidth } from '@/lib/prefs';
+import { toggleSidebar, useBoxFirst, usePrefs, watchSidebarWidth } from '@/lib/prefs';
 import { cn } from '@/lib/utils';
 import { OfflineProvider } from '@/offline/provider';
 
@@ -786,6 +790,74 @@ function TabBar() {
   );
 }
 
+/**
+ * The phone's bar with the box-first layout: Find, Scan, and ⋯ for the rest of what TabBar offers,
+ * in a sheet. As tall as TabBar (toasts and sticky footers stand on it), but nothing is raised
+ * above it: `flat` tells the map, which leaves room for TabBar's Capture button (map/map-view.tsx).
+ */
+function ActionBar() {
+  const { t } = useLingui();
+  const inboxOn = useHasInbox();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const [open, setOpen] = useState(false);
+  const rest = [
+    { to: '/' as const, label: t`Home`, icon: <HomeIcon /> },
+    { to: '/capture' as const, label: t`Capture`, icon: <CameraIcon /> },
+    ...(inboxOn ? [{ to: '/inbox' as const, label: t`Inbox`, icon: <InboxIcon /> }] : []),
+    { to: '/more' as const, label: t`More`, icon: <MenuIcon /> },
+  ];
+  const inRest = rest.some((r) => r.to === pathname);
+  return (
+    <>
+      <nav
+        aria-label={t`Main`}
+        data-tab-bar="flat"
+        className="fixed inset-x-0 bottom-0 z-30 flex border-t border-line bg-surface px-1 pb-[env(safe-area-inset-bottom)] md:hidden"
+      >
+        <Link to="/search" className={tab}>
+          <SearchIcon />
+          <Trans>Find</Trans>
+        </Link>
+        <Link to="/scan" className={tab}>
+          <QrIcon />
+          <Trans>Scan</Trans>
+        </Link>
+        <AriaButton
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          {...(inRest ? { 'aria-current': 'true' as const, 'data-status': 'active' } : {})}
+          onPress={() => setOpen(true)}
+          className={cn(tab, 'cursor-pointer')}
+        >
+          <DotsIcon />
+          <Trans>More</Trans>
+        </AriaButton>
+      </nav>
+      <Sheet isOpen={open} onOpenChange={setOpen} title={t`More`}>
+        {({ close }) => (
+          <List>
+            {rest.map((r) => (
+              <li key={r.to}>
+                {/* Replaces the history entry the sheet holds (ui/close-on-back.tsx), so Back from
+                    there takes one press. */}
+                <Link
+                  to={r.to}
+                  replace
+                  activeOptions={{ exact: r.to === '/' }}
+                  onClick={close}
+                  className="block outline-none hover:bg-sunken focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-info data-[status=active]:bg-sunken"
+                >
+                  <Row leading={<IconTile>{r.icon}</IconTile>} title={r.label} />
+                </Link>
+              </li>
+            ))}
+          </List>
+        )}
+      </Sheet>
+    </>
+  );
+}
+
 export function MainShell({
   locations,
   counts = {},
@@ -801,6 +873,7 @@ export function MainShell({
   // failed landmark-unique on desktop now and then. `md:hidden` stays for the moment a resize
   // crosses the line, before this state follows it.
   const wide = useMediaQuery(WIDE);
+  const boxFirst = useBoxFirst();
   return (
     <OfflineProvider>
       <HintsProvider>
@@ -813,7 +886,7 @@ export function MainShell({
           {/* The assistant: docked here from 768 px, a sheet below (D24; assistant/host.tsx). */}
           <AssistantHost />
           <PullToRefresh target={main} />
-          {wide ? null : <TabBar />}
+          {wide ? null : boxFirst ? <ActionBar /> : <TabBar />}
           <PaletteHost />
           <TourHostMount />
           {/* After an update: that release's highlights, once per person (whats-new.tsx). */}

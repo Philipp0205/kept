@@ -133,6 +133,13 @@ export const MenuIcon = (p: IconProps) => (
   </Svg>
 );
 
+/** ⋯: the phone's box-first bar, for everything it doesn't show itself. */
+export const DotsIcon = (p: IconProps) => (
+  <Svg strokeWidth="2.8" {...p}>
+    <path d="M5.5 12v.01M12 12v.01M18.5 12v.01" />
+  </Svg>
+);
+
 export const BellIcon = (p: IconProps) => (
   <Svg {...p}>
     <path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15Z" />

@@ -971,7 +971,12 @@ describe('Home: recent activity', () => {
 });
 
 describe('the frame', () => {
+  afterEach(() => setBoxFirst(true));
+
   it('has the phone tabs and the sidebar entries', async () => {
+    // The five tabs are the phone's without the box-first layout; its own bar is in
+    // phone-chrome.test.tsx.
+    setBoxFirst(false);
     await renderApp('/');
     await findHeading('Home');
     const navs = screen.getAllByRole('navigation', { name: 'Main' });

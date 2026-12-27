@@ -309,6 +309,17 @@
   }
 }
 
+/*
+ * The phone's bottom bar (components/app-shell.tsx) covers the page's last lines: a control that
+ * takes focus or is scrolled to stops clear of it, the tab bar's raised Capture button and the home
+ * indicator, by the page's own bottom padding (components/page.tsx).
+ */
+@media (max-width: 767.98px) {
+  html:has([data-tab-bar]) {
+    scroll-padding-block-end: calc(6rem + env(safe-area-inset-bottom));
+  }
+}
+
 /* Pull to refresh (D212, components/pull-to-refresh.tsx): while a screen can pull, the page's
    own overscroll (iOS's bounce, a browser's pull-to-refresh) is off, so it doesn't race the
    gesture. */

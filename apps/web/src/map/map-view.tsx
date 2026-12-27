@@ -368,8 +368,9 @@ function MapBody({
   );
 
   // The map fills the screen below where it starts, down to the tab bar (and its raised Capture
-  // button) on a phone: the whole map and its controls without scrolling. Before the engine is made,
-  // so its first fit already frames the floor in that box. Full screen on a phone, map.css sizes it.
+  // button, which the box-first bar, `flat`, doesn't have) on a phone: the whole map and its controls
+  // without scrolling. Before the engine is made, so its first fit already frames the floor in that
+  // box. Full screen on a phone, map.css sizes it.
   useLayoutEffect(() => {
     const stage = stageRef.current;
     if (!stage || full) return;
@@ -377,7 +378,8 @@ function MapBody({
       const view = window.visualViewport?.height ?? window.innerHeight;
       const top = stage.getBoundingClientRect().top + window.scrollY;
       const bar = document.querySelector<HTMLElement>('[data-tab-bar]');
-      const below = bar && bar.getClientRects().length > 0 ? bar.offsetHeight + 24 : 0;
+      const raised = bar?.dataset.tabBar === 'flat' ? 0 : 24;
+      const below = bar && bar.getClientRects().length > 0 ? bar.offsetHeight + raised : 0;
       stage.style.height = `${Math.max(320, Math.round(view - top - below - 12))}px`;
     };
     size();

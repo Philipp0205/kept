@@ -11776,6 +11776,7 @@ msgstr "筛选条件"
 msgid "Filters in use"
 msgstr "已启用的筛选条件"
 
+#: src/components/app-shell.tsx
 #: src/components/scan/manual-code.tsx
 msgid "Find"
 msgstr "查找"
@@ -25153,6 +25154,7 @@ msgstr "根据平面图的比例尺换算"
 msgid "Scaled {x} % across, {y} % down"
 msgstr "横向缩放 {x} %，纵向缩放 {y} %"
 
+#: src/components/app-shell.tsx
 #: src/components/hints/hint-copy.ts
 #: src/components/scan-button.tsx
 #: src/components/scan/scan-screen.tsx

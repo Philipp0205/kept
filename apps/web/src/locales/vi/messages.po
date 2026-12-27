@@ -11776,6 +11776,7 @@ msgstr "Bộ lọc"
 msgid "Filters in use"
 msgstr "Các bộ lọc đang dùng"
 
+#: src/components/app-shell.tsx
 #: src/components/scan/manual-code.tsx
 msgid "Find"
 msgstr "Tìm"
@@ -25153,6 +25154,7 @@ msgstr "Lấy tỷ lệ từ thanh tỷ lệ của sơ đồ"
 msgid "Scaled {x} % across, {y} % down"
 msgstr "Tỉ lệ {x} % theo ngang, {y} % theo dọc"
 
+#: src/components/app-shell.tsx
 #: src/components/hints/hint-copy.ts
 #: src/components/scan-button.tsx
 #: src/components/scan/scan-screen.tsx
