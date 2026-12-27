@@ -10,9 +10,10 @@
  *
  * Layout: one column up to a wide Home, in that order, nothing cut off. On a phone (below 768 px)
  * the locations and their Invite cards come first, right after the date; the rest follows in the
- * same order. On a wide Home (the `home` container, 860 px and up) Get started and Needs you span
- * the page; the locations, invites and recent activity fill the main column; Shortcuts and
- * Insights the side column.
+ * same order, and a location whose map has arranged rooms shows its floor plan instead of its card
+ * (components/home/floor-plan.tsx). On a wide Home (the `home` container, 860 px and up) Get
+ * started and Needs you span the page; the locations, invites and recent activity fill the main
+ * column; Shortcuts and Insights the side column.
  *
  * First run (only the Personal location): the welcome with "Create your first home" and the steps
  * after it, the Personal card (above the welcome on a phone), the shortcuts that already work and
@@ -20,7 +21,8 @@
  * the main button, and no Needs you or Insights until there is something to count.
  *
  * Reads: `/home` (the shell's, shared), `/home/overview` (Home's own), the activity feed, and the
- * inbox's first four items only while some wait.
+ * inbox's first four items only while some wait. On a phone also each location's map, and the place
+ * tree of those with a floor plan.
  */
 import { Trans, useLingui } from '@lingui/react/macro';
 import { createFileRoute, Link } from '@tanstack/react-router';
@@ -39,6 +41,7 @@ import {
   useChecklistSync,
   useHomeNetwork,
 } from '@/components/home/checklist';
+import { LocationPlan } from '@/components/home/floor-plan';
 import { InsightsTeaser } from '@/components/home/insights-teaser';
 import {
   LocationCard,
@@ -146,14 +149,12 @@ function Home() {
         className="grid grid-cols-[minmax(0,1fr)] gap-2.5 @min-[600px]/home:grid-cols-2"
         data-tour="home-locations"
       >
-        {all.map((l) => (
-          <LocationCard
-            key={l.id}
-            location={l}
-            counts={counts.get(l.id)}
-            overview={cards.get(l.id)}
-          />
-        ))}
+        {all.map((l) => {
+          const Card = placesFirst && l.kind !== 'personal' ? LocationPlan : LocationCard;
+          return (
+            <Card key={l.id} location={l} counts={counts.get(l.id)} overview={cards.get(l.id)} />
+          );
+        })}
         {hidden.map((h) => (
           <TwoFactorHiddenCard key={h.locationId} location={h} />
         ))}
