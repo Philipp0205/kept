@@ -783,6 +783,31 @@ describe('the print view', () => {
     expect(localStorage.getItem('kept.labels.place')).toBe('off');
   });
 
+  it('offers "Print cut lines" on a sheet, off until ticked, and remembers it for that sheet', async () => {
+    const state = ownerScenario();
+    state.capture.labelBatches.unshift(batch({ stock: 'a4_65_38x21' }));
+    const { user } = await renderApp('/labels/01926f00-0000-7000-8000-000000100099', { state });
+    const sheet = await screen.findByRole('region', { name: 'Sheet 1 of 1' });
+    const box = screen.getByRole('checkbox', { name: /Print cut lines/ });
+    expect(box).not.toBeChecked();
+    expect(sheet.querySelectorAll('[data-slot="cut-line"]')).toHaveLength(0);
+    await user.click(box);
+    expect(box).toBeChecked();
+    expect(sheet.querySelectorAll('[data-slot="cut-line"]')).toHaveLength(65);
+    expect(localStorage.getItem('kept.labels.cutLines.a4_65_38x21')).toBe('on');
+    await user.click(box);
+    expect(sheet.querySelectorAll('[data-slot="cut-line"]')).toHaveLength(0);
+    expect(localStorage.getItem('kept.labels.cutLines.a4_65_38x21')).toBe('off');
+  });
+
+  it('has no "Print cut lines" on a roll', async () => {
+    const state = ownerScenario();
+    state.capture.labelBatches.unshift(batch());
+    await renderApp('/labels/01926f00-0000-7000-8000-000000100099', { state });
+    await screen.findByRole('region', { name: 'Sheet 1 of 1' });
+    expect(screen.queryByRole('checkbox', { name: /Print cut lines/ })).toBeNull();
+  });
+
   it('a blank batch has no "Print the place" in the print view (#695)', async () => {
     const state = ownerScenario();
     state.capture.labelBatches.unshift(

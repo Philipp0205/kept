@@ -3307,6 +3307,10 @@ msgstr "Ein Set weiß, was hineingehört: Nimm ein Teil heraus oder verleih es, 
 msgid "A kit remembers what should be in it. Its parts say where each one is: in the kit, elsewhere, or with someone."
 msgstr "Ein Set weiß, was hineingehört. Seine Teile zeigen, wo jedes ist: im Set, woanders oder bei jemandem."
 
+#: src/components/labels/sheet-editor.tsx
+msgid "A label is at least {least} wide and high."
+msgstr "Ein Etikett ist mindestens {least} breit und hoch."
+
 #: src/components/home/checklist.tsx
 msgid "A link or a QR code; nobody needs email."
 msgstr "Ein Link oder ein QR-Code; niemand braucht eine E-Mail-Adresse."
@@ -3892,6 +3896,7 @@ msgid "A ZIP for your insurer: the insurance report, every receipt and invoice a
 msgstr "Ein ZIP für Ihre Versicherung: der Versicherungsbericht, jeder Beleg und jede Rechnung wie hochgeladen, die Fotos und eine Liste der Seriennummern. Sie teilen es über einen Link, der abläuft."
 
 #: src/components/labels/label-setup.tsx
+#: src/components/labels/sheet-editor.tsx
 msgid "A4"
 msgstr "A4"
 
@@ -4685,6 +4690,7 @@ msgid "Admins manage members, viewers and settings. Only the owner changes admin
 msgstr "Admins verwalten Mitglieder, Betrachter und Einstellungen. Nur der Eigentümer ändert Admins."
 
 #: src/components/ai/advanced.tsx
+#: src/components/labels/sheet-editor.tsx
 msgid "Advanced"
 msgstr "Erweitert"
 
@@ -7443,6 +7449,10 @@ msgstr "Anderen Anbieter wählen"
 #: src/components/places/compartments.tsx
 msgid "Choose compartments side by side to merge them, or one merged compartment to split it again."
 msgstr "Wähle nebeneinanderliegende Fächer, um sie zusammenzuführen, oder ein zusammengeführtes Fach, um es wieder aufzuteilen."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Choose fewer columns or rows."
+msgstr "Wähle weniger Spalten oder Zeilen."
 
 #: src/components/hints/hint-copy.ts
 msgid "Choose how reminders reach you: in Kept, by email, push or a channel."
@@ -10495,6 +10505,14 @@ msgstr "Jedes behält seinen eigenen Verlauf. Was schon verliehen oder in Repara
 msgid "Each label or nameplate photo"
 msgstr "Jedes Foto eines Etiketts oder Typenschilds"
 
+#: src/components/labels/sheet-editor.tsx
+msgid "Each label: {each}, {margin} margin"
+msgstr "Jedes Etikett: {each}, Rand {margin}"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Each label: {each}, from your own figures"
+msgstr "Jedes Etikett: {each}, nach deinen eigenen Maßen"
+
 #: src/components/labels/start-cell.tsx
 msgid "Each label: QR code and short ID"
 msgstr "Jedes Etikett: QR-Code und Kurz-ID"
@@ -10866,6 +10884,10 @@ msgstr "Endet am"
 msgid "Enough"
 msgstr "Genug"
 
+#: src/components/labels/sheet-editor.tsx
+msgid "Enter 1 or more."
+msgstr "Gib 1 oder mehr ein."
+
 #: src/routes/signin/two-factor.tsx
 msgid "Enter a backup code."
 msgstr "Gib einen Backup-Code ein."
@@ -11005,6 +11027,10 @@ msgstr "Gib die 6 Ziffern ein."
 #: src/routes/signin/two-factor.tsx
 msgid "Enter the 6-digit code from your authenticator app."
 msgstr "Gib den 6-stelligen Code aus deiner Authenticator-App ein."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Enter the columns and rows to lay out the labels."
+msgstr "Gib Spalten und Zeilen ein, um die Etiketten anzuordnen."
 
 #: src/components/notifications/settings/channels.tsx
 #: src/components/webhooks/edit.tsx
@@ -15799,6 +15825,10 @@ msgstr "Zuletzt:"
 msgid "Latitude"
 msgstr "Breitengrad"
 
+#: src/components/labels/sheet-editor.tsx
+msgid "Lay out automatically"
+msgstr "Automatisch anordnen"
+
 #: src/components/filters/display.tsx
 #: src/map/remembered.tsx
 msgid "Layout"
@@ -16036,6 +16066,7 @@ msgid "Let anyone with the address create an account"
 msgstr "Jedem mit der Adresse erlauben, ein Konto zu erstellen"
 
 #: src/components/labels/label-setup.tsx
+#: src/components/labels/sheet-editor.tsx
 msgid "Letter"
 msgstr "Letter"
 
@@ -16071,6 +16102,10 @@ msgstr "Lebenslang"
 #: src/components/display-prefs.tsx
 msgid "Light"
 msgstr "Hell"
+
+#: src/components/labels/stock-picker.tsx
+msgid "Light grey dotted lines around each label, to cut plain paper by hand. Remembered on this browser."
+msgstr "Hellgraue gepunktete Linien um jedes Etikett, um normales Papier von Hand zu schneiden. Wird in diesem Browser gemerkt."
 
 #: src/components/registries/field-sheet.tsx
 msgid "Like a MAC address for Wi-Fi and one for Ethernet."
@@ -21287,6 +21322,7 @@ msgid "Other providers work as well: OpenAI, Anthropic, Google, OpenRouter, or y
 msgstr "Andere Anbieter funktionieren ebenso: OpenAI, Anthropic, Google, OpenRouter oder Ihr eigener OpenAI-kompatibler Server. Fügen Sie deren Schlüssel ein oder wählen Sie einen unter „Erweitert“."
 
 #: src/components/labels/label-setup.tsx
+#: src/components/labels/sheet-editor.tsx
 msgid "Other size"
 msgstr "Anderes Format"
 
@@ -22588,6 +22624,10 @@ msgstr "Testseite drucken"
 #: src/routes/gallery.tsx
 msgid "Print again"
 msgstr "Erneut drucken"
+
+#: src/components/labels/stock-picker.tsx
+msgid "Print cut lines"
+msgstr "Schnittlinien drucken"
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Print goes back to the browser's print dialog for everyone here. The saved secret is deleted."
@@ -26445,6 +26485,10 @@ msgstr "Bogen {n} von {total}"
 msgid "Sheet preview"
 msgstr "Bogenvorschau"
 
+#: src/components/labels/sheet-editor.tsx
+msgid "Sheet size"
+msgstr "Bogengröße"
+
 #: src/components/history/labels.ts
 msgid "Sheet template added"
 msgstr "Bogenvorlage hinzugefügt"
@@ -28715,6 +28759,14 @@ msgstr "Das Etikett, wie es gedruckt wird: {0}"
 #: src/components/label-webhook/print-dialog.tsx
 msgid "The label wasn't sent"
 msgstr "Das Etikett wurde nicht gesendet"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "The labels don't fit the sheet"
+msgstr "Die Etiketten passen nicht auf den Bogen"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "The labels don't fit the sheet. Choose fewer columns or rows."
+msgstr "Die Etiketten passen nicht auf den Bogen. Wähle weniger Spalten oder Zeilen."
 
 #: src/components/mailin/mailbox-settings.tsx
 msgid "The last check failed"

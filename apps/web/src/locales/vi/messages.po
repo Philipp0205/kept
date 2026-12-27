@@ -3307,6 +3307,10 @@ msgstr "Một bộ nhớ những gì nên có trong nó: lấy một bộ phận
 msgid "A kit remembers what should be in it. Its parts say where each one is: in the kit, elsewhere, or with someone."
 msgstr "Một bộ nhớ những gì nên có trong nó. Các bộ phận của nó cho biết mỗi bộ phận đang ở đâu: trong bộ, ở nơi khác, hoặc ở chỗ ai đó."
 
+#: src/components/labels/sheet-editor.tsx
+msgid "A label is at least {least} wide and high."
+msgstr "Mỗi nhãn rộng và cao ít nhất {least}."
+
 #: src/components/home/checklist.tsx
 msgid "A link or a QR code; nobody needs email."
 msgstr "Một liên kết hoặc mã QR; không ai cần email."
@@ -3892,6 +3896,7 @@ msgid "A ZIP for your insurer: the insurance report, every receipt and invoice a
 msgstr "Một tệp ZIP cho công ty bảo hiểm của bạn: báo cáo bảo hiểm, mọi biên lai và hóa đơn như bạn đã tải lên, các ảnh, và danh sách số sê-ri. Bạn chia sẻ nó bằng một liên kết có thời hạn."
 
 #: src/components/labels/label-setup.tsx
+#: src/components/labels/sheet-editor.tsx
 msgid "A4"
 msgstr "A4"
 
@@ -4685,6 +4690,7 @@ msgid "Admins manage members, viewers and settings. Only the owner changes admin
 msgstr "Quản trị viên quản lý thành viên, người xem và cài đặt. Chỉ chủ sở hữu mới thay đổi quản trị viên."
 
 #: src/components/ai/advanced.tsx
+#: src/components/labels/sheet-editor.tsx
 msgid "Advanced"
 msgstr "Nâng cao"
 
@@ -7443,6 +7449,10 @@ msgstr "Chọn nhà cung cấp khác"
 #: src/components/places/compartments.tsx
 msgid "Choose compartments side by side to merge them, or one merged compartment to split it again."
 msgstr "Chọn các ngăn nằm cạnh nhau để gộp, hoặc một ngăn đã gộp để tách lại."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Choose fewer columns or rows."
+msgstr "Chọn ít cột hoặc hàng hơn."
 
 #: src/components/hints/hint-copy.ts
 msgid "Choose how reminders reach you: in Kept, by email, push or a channel."
@@ -10495,6 +10505,14 @@ msgstr "Mỗi thứ giữ hồ sơ riêng. Thứ đã cho mượn hoặc đang s
 msgid "Each label or nameplate photo"
 msgstr "Mỗi ảnh nhãn hoặc tem thông số"
 
+#: src/components/labels/sheet-editor.tsx
+msgid "Each label: {each}, {margin} margin"
+msgstr "Mỗi nhãn: {each}, lề {margin}"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Each label: {each}, from your own figures"
+msgstr "Mỗi nhãn: {each}, theo số đo của bạn"
+
 #: src/components/labels/start-cell.tsx
 msgid "Each label: QR code and short ID"
 msgstr "Mỗi nhãn: mã QR và ID ngắn"
@@ -10866,6 +10884,10 @@ msgstr "Kết thúc vào"
 msgid "Enough"
 msgstr "Đủ"
 
+#: src/components/labels/sheet-editor.tsx
+msgid "Enter 1 or more."
+msgstr "Nhập 1 trở lên."
+
 #: src/routes/signin/two-factor.tsx
 msgid "Enter a backup code."
 msgstr "Nhập mã dự phòng."
@@ -11005,6 +11027,10 @@ msgstr "Nhập 6 chữ số."
 #: src/routes/signin/two-factor.tsx
 msgid "Enter the 6-digit code from your authenticator app."
 msgstr "Nhập mã 6 chữ số từ ứng dụng xác thực của bạn."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Enter the columns and rows to lay out the labels."
+msgstr "Nhập số cột và số hàng để bố trí nhãn."
 
 #: src/components/notifications/settings/channels.tsx
 #: src/components/webhooks/edit.tsx
@@ -15799,6 +15825,10 @@ msgstr "Mới nhất:"
 msgid "Latitude"
 msgstr "Vĩ độ"
 
+#: src/components/labels/sheet-editor.tsx
+msgid "Lay out automatically"
+msgstr "Bố trí tự động"
+
 #: src/components/filters/display.tsx
 #: src/map/remembered.tsx
 msgid "Layout"
@@ -16036,6 +16066,7 @@ msgid "Let anyone with the address create an account"
 msgstr "Cho phép bất kỳ ai có địa chỉ tạo tài khoản"
 
 #: src/components/labels/label-setup.tsx
+#: src/components/labels/sheet-editor.tsx
 msgid "Letter"
 msgstr "Letter"
 
@@ -16071,6 +16102,10 @@ msgstr "Trọn đời"
 #: src/components/display-prefs.tsx
 msgid "Light"
 msgstr "Sáng"
+
+#: src/components/labels/stock-picker.tsx
+msgid "Light grey dotted lines around each label, to cut plain paper by hand. Remembered on this browser."
+msgstr "Đường chấm màu xám nhạt quanh mỗi nhãn, để cắt giấy thường bằng tay. Được ghi nhớ trên trình duyệt này."
 
 #: src/components/registries/field-sheet.tsx
 msgid "Like a MAC address for Wi-Fi and one for Ethernet."
@@ -21287,6 +21322,7 @@ msgid "Other providers work as well: OpenAI, Anthropic, Google, OpenRouter, or y
 msgstr "Các nhà cung cấp khác cũng hoạt động: OpenAI, Anthropic, Google, OpenRouter, hoặc máy chủ tương thích OpenAI của riêng bạn. Dán khóa của họ, hoặc chọn một nhà cung cấp trong Nâng cao."
 
 #: src/components/labels/label-setup.tsx
+#: src/components/labels/sheet-editor.tsx
 msgid "Other size"
 msgstr "Khổ khác"
 
@@ -22588,6 +22624,10 @@ msgstr "In trang thử"
 #: src/routes/gallery.tsx
 msgid "Print again"
 msgstr "In lại"
+
+#: src/components/labels/stock-picker.tsx
+msgid "Print cut lines"
+msgstr "In đường cắt"
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Print goes back to the browser's print dialog for everyone here. The saved secret is deleted."
@@ -26445,6 +26485,10 @@ msgstr "Tờ {n} trên {total}"
 msgid "Sheet preview"
 msgstr "Xem trước tờ"
 
+#: src/components/labels/sheet-editor.tsx
+msgid "Sheet size"
+msgstr "Khổ tờ nhãn"
+
 #: src/components/history/labels.ts
 msgid "Sheet template added"
 msgstr "Đã thêm mẫu tờ nhãn"
@@ -28715,6 +28759,14 @@ msgstr "Nhãn như khi in: {0}"
 #: src/components/label-webhook/print-dialog.tsx
 msgid "The label wasn't sent"
 msgstr "Nhãn chưa được gửi"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "The labels don't fit the sheet"
+msgstr "Các nhãn không vừa với tờ"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "The labels don't fit the sheet. Choose fewer columns or rows."
+msgstr "Các nhãn không vừa với tờ. Chọn ít cột hoặc hàng hơn."
 
 #: src/components/mailin/mailbox-settings.tsx
 msgid "The last check failed"
