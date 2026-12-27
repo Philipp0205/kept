@@ -9726,6 +9726,7 @@ msgid "Destroyed"
 msgstr "Destroyed"
 
 #: src/map/map-view.tsx
+#: src/map/phone.tsx
 msgid "Detailed models"
 msgstr "Detailed models"
 
@@ -9964,6 +9965,7 @@ msgstr "Disk"
 #: src/components/inbox/claim-item.tsx
 #: src/components/inbox/sync-drop-item.tsx
 #: src/components/sync-status.tsx
+#: src/map/phone.tsx
 #: src/pwa/insecure-banner.tsx
 msgid "Dismiss"
 msgstr "Dismiss"
@@ -10265,6 +10267,10 @@ msgid "Drag a place, or move it up or down. Back to A to Z keeps this order for 
 msgstr "Drag a place, or move it up or down. Back to A to Z keeps this order for next time."
 
 #: src/map/map-view.tsx
+msgid "Drag a thing to move it. Tap a room, then drag it, or drag its amber corner to resize it."
+msgstr "Drag a thing to move it. Tap a room, then drag it, or drag its amber corner to resize it."
+
+#: src/map/map-view.tsx
 msgid "Drag anything to move it. Drop small things on a counter, desk, shelf or box; wall things go on the nearest wall. To move a room, hold its floor, then drag. Drag its amber corner to resize it."
 msgstr "Drag anything to move it. Drop small things on a counter, desk, shelf or box; wall things go on the nearest wall. To move a room, hold its floor, then drag. Drag its amber corner to resize it."
 
@@ -10328,7 +10334,6 @@ msgstr "Dual monitor arm"
 #: src/components/schedules/labels.tsx
 #: src/components/vehicles/list.tsx
 #: src/map/card.tsx
-#: src/map/map-view.tsx
 #: src/routes/_app/lending.tsx
 #: src/routes/_app/schedules.tsx
 msgid "Due"
@@ -12539,6 +12544,10 @@ msgstr "Full fill"
 #: src/components/whats-new-card.tsx
 msgid "Full release notes"
 msgstr "Full release notes"
+
+#: src/map/map-view.tsx
+msgid "Full screen"
+msgstr "Full screen"
 
 #: src/assistant/confirm-card.tsx
 #: src/components/fuel/log-fuel-sheet.tsx
@@ -15826,6 +15835,10 @@ msgstr "Leave {name}?"
 msgid "Leave empty to keep it until you revoke it."
 msgstr "Leave empty to keep it until you revoke it."
 
+#: src/map/map-view.tsx
+msgid "Leave full screen"
+msgstr "Leave full screen"
+
 #: src/components/sheet/bulk.tsx
 msgid "Leave it empty to clear it."
 msgstr "Leave it empty to clear it."
@@ -15939,7 +15952,6 @@ msgid "Length"
 msgstr "Length"
 
 #: src/components/history/labels.ts
-#: src/map/map-view.tsx
 #: src/routes/gallery.tsx
 msgid "Lent"
 msgstr "Lent"
@@ -16751,7 +16763,6 @@ msgstr "Lost the logs? Issue a new one with <0>kept admin setup-code</0>."
 
 #: src/components/consumables/stock-list.tsx
 #: src/components/consumables/stock.household.tsx
-#: src/map/map-view.tsx
 msgid "Low"
 msgstr "Low"
 
@@ -17716,6 +17727,8 @@ msgstr "Months as a whole number, like 24."
 #: src/components/inbox/overflow-actions.tsx
 #: src/components/label-webhook/print-dialog.tsx
 #: src/components/labels/batch-builder.tsx
+#: src/map/map-view.tsx
+#: src/map/phone.tsx
 #: src/routes/_app/more.tsx
 msgid "More"
 msgstr "More"
@@ -22211,6 +22224,7 @@ msgstr "Pinned views"
 #: src/components/hints/hint-copy.ts
 #: src/graph/graph-view.tsx
 #: src/map/map-view.tsx
+#: src/map/phone.tsx
 msgid "Pins"
 msgstr "Pins"
 

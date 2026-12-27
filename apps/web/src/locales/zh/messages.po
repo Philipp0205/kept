@@ -9726,6 +9726,7 @@ msgid "Destroyed"
 msgstr "已损毁"
 
 #: src/map/map-view.tsx
+#: src/map/phone.tsx
 msgid "Detailed models"
 msgstr "精细模型"
 
@@ -9964,6 +9965,7 @@ msgstr "磁盘"
 #: src/components/inbox/claim-item.tsx
 #: src/components/inbox/sync-drop-item.tsx
 #: src/components/sync-status.tsx
+#: src/map/phone.tsx
 #: src/pwa/insecure-banner.tsx
 msgid "Dismiss"
 msgstr "忽略"
@@ -10265,6 +10267,10 @@ msgid "Drag a place, or move it up or down. Back to A to Z keeps this order for 
 msgstr "拖动位置，或将其上移或下移。恢复按名称排序后，下次仍会保留此顺序。"
 
 #: src/map/map-view.tsx
+msgid "Drag a thing to move it. Tap a room, then drag it, or drag its amber corner to resize it."
+msgstr "拖动物品即可移动。点按房间后拖动可移动房间，拖动其琥珀色角点可调整大小。"
+
+#: src/map/map-view.tsx
 msgid "Drag anything to move it. Drop small things on a counter, desk, shelf or box; wall things go on the nearest wall. To move a room, hold its floor, then drag. Drag its amber corner to resize it."
 msgstr "拖动任意元素即可移动。将小件物品放到台面、书桌、货架或箱子上；壁挂物品会自动吸附到最近的墙面。要移动房间，请按住地面拖动；拖动琥珀色角点可调整房间大小。"
 
@@ -10328,7 +10334,6 @@ msgstr "双屏显示器支架"
 #: src/components/schedules/labels.tsx
 #: src/components/vehicles/list.tsx
 #: src/map/card.tsx
-#: src/map/map-view.tsx
 #: src/routes/_app/lending.tsx
 #: src/routes/_app/schedules.tsx
 msgid "Due"
@@ -12539,6 +12544,10 @@ msgstr "加满"
 #: src/components/whats-new-card.tsx
 msgid "Full release notes"
 msgstr "完整发布说明"
+
+#: src/map/map-view.tsx
+msgid "Full screen"
+msgstr "全屏"
 
 #: src/assistant/confirm-card.tsx
 #: src/components/fuel/log-fuel-sheet.tsx
@@ -15826,6 +15835,10 @@ msgstr "退出 {name}？"
 msgid "Leave empty to keep it until you revoke it."
 msgstr "留空则保持有效，直至你手动撤销。"
 
+#: src/map/map-view.tsx
+msgid "Leave full screen"
+msgstr "退出全屏"
+
 #: src/components/sheet/bulk.tsx
 msgid "Leave it empty to clear it."
 msgstr "留空即可清除。"
@@ -15939,7 +15952,6 @@ msgid "Length"
 msgstr "长度"
 
 #: src/components/history/labels.ts
-#: src/map/map-view.tsx
 #: src/routes/gallery.tsx
 msgid "Lent"
 msgstr "已借出"
@@ -16751,7 +16763,6 @@ msgstr "找不到日志了？可使用 <0>kept admin setup-code</0> 重新生成
 
 #: src/components/consumables/stock-list.tsx
 #: src/components/consumables/stock.household.tsx
-#: src/map/map-view.tsx
 msgid "Low"
 msgstr "偏低"
 
@@ -17716,6 +17727,8 @@ msgstr "以整数表示的月数，例如 24。"
 #: src/components/inbox/overflow-actions.tsx
 #: src/components/label-webhook/print-dialog.tsx
 #: src/components/labels/batch-builder.tsx
+#: src/map/map-view.tsx
+#: src/map/phone.tsx
 #: src/routes/_app/more.tsx
 msgid "More"
 msgstr "更多"
@@ -22211,6 +22224,7 @@ msgstr "置顶视图"
 #: src/components/hints/hint-copy.ts
 #: src/graph/graph-view.tsx
 #: src/map/map-view.tsx
+#: src/map/phone.tsx
 msgid "Pins"
 msgstr "图钉"
 

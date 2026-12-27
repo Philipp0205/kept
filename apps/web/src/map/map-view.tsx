@@ -16,6 +16,12 @@
  * On a place's page (`scope`, #190) the map opens on that place (./scope.ts): its floor, its room
  * focused, or its room with it (or what holds it) selected, with a note when it isn't drawn or
  * its room is on no floor; a place the map doesn't have gets a note and a link instead of a map.
+ *
+ * On a phone (below the app's own phone line, `WIDE`: the width that has the tab bar) the map
+ * covers the screen, as Capture and Scan do, under one bar: the way out (Cancel in Arrange), where
+ * you are, Arrange or Done, and More (./phone.tsx) for the rest. Leaving full screen shows the page
+ * around the map, with List and Grid above it and What's in below; the address doesn't change, so
+ * the browser's Back goes where it always did.
  */
 import {
   formatRoomSide,
@@ -41,6 +47,7 @@ import type {
   MapThingView,
 } from '@/api/map/types';
 import { useOfferUndo } from '@/components/history/undo';
+import { XIcon } from '@/components/icons';
 import { ErrorState, LoadingRows, Notice, useErrorText } from '@/components/page';
 import { useLocationAccess } from '@/components/schedules/access';
 import { buttonClass } from '@/components/ui/button';
@@ -49,8 +56,10 @@ import { Switch } from '@/components/ui/switch';
 import { toast } from '@/components/ui/toast';
 import { isolate } from '@/lib/bidi';
 import { useFormat } from '@/lib/format';
+import { useMediaQuery, WIDE } from '@/lib/media';
 import { numberLocale, usePrefs } from '@/lib/prefs';
 import { useLengths } from '@/lib/units';
+import { useOverlayOnVisibleBox } from '@/lib/visual-viewport';
 import { type CardSel, MapCard } from './card';
 import {
   type EngineState,
@@ -97,6 +106,7 @@ import {
   thingItem,
 } from './layout';
 import { addOn, type ListQuery, type ListShow, whereOf } from './list';
+import { FullScreenIcon, type PhoneAction, PhoneMore, PhoneNote } from './phone';
 import { type PlaceScope, type ScopeAt, scopeOn } from './scope';
 import { WhatsIn } from './whats-in';
 import './map.css';
@@ -173,7 +183,16 @@ function OffMap({ scope, name }: { scope: PlaceScope; name: string }) {
 }
 
 /** The notes above a place's map: it isn't drawn (and what it is in), or its room is on no floor. */
-function ScopeNotes({ scope, data }: { scope: PlaceScope & { at: ScopeAt }; data: MapData }) {
+function ScopeNotes({
+  scope,
+  data,
+  onDismiss,
+}: {
+  scope: PlaceScope & { at: ScopeAt };
+  data: MapData;
+  /** On a phone they are over the map, and can be put away. */
+  onDismiss?: () => void;
+}) {
   const { at } = scope;
   if (at.at === 'off' || at.at === 'floor') return null;
   const place = scope.name;
@@ -182,22 +201,28 @@ function ScopeNotes({ scope, data }: { scope: PlaceScope & { at: ScopeAt }; data
     at.at === 'inside' && at.holderId
       ? (data.nodes.find((n) => n.id === at.holderId)?.name ?? room)
       : room;
+  const drawnIn =
+    at.at === 'inside' ? (
+      <Trans>
+        <bdi>{place}</bdi> isn’t drawn on the map. It’s in <bdi>{holder}</bdi>.
+      </Trans>
+    ) : null;
+  const noFloor = at.noFloor ? (
+    <Trans>
+      <bdi>{room}</bdi> isn’t on a floor yet. Move it into a floor to put it on one.
+    </Trans>
+  ) : null;
+  if (onDismiss)
+    return drawnIn || noFloor ? (
+      <PhoneNote onDismiss={onDismiss}>
+        {drawnIn ? <p className="m-0">{drawnIn}</p> : null}
+        {noFloor ? <p className="m-0">{noFloor}</p> : null}
+      </PhoneNote>
+    ) : null;
   return (
     <>
-      {at.at === 'inside' ? (
-        <Notice>
-          <Trans>
-            <bdi>{place}</bdi> isn’t drawn on the map. It’s in <bdi>{holder}</bdi>.
-          </Trans>
-        </Notice>
-      ) : null}
-      {at.noFloor ? (
-        <Notice>
-          <Trans>
-            <bdi>{room}</bdi> isn’t on a floor yet. Move it into a floor to put it on one.
-          </Trans>
-        </Notice>
-      ) : null}
+      {drawnIn ? <Notice>{drawnIn}</Notice> : null}
+      {noFloor ? <Notice>{noFloor}</Notice> : null}
     </>
   );
 }
@@ -275,6 +300,18 @@ function MapBody({
   const [glError, setGlError] = useState(false);
   const [version, setVersion] = useState(data.version);
 
+  // ---- On a phone -----------------------------------------------------------------------------
+  const phone = !useMediaQuery(WIDE);
+  /** Left full screen, to the page around the map. Arrange is always full screen. */
+  const [left, setLeft] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [tipOff, setTipOff] = useState(false);
+  const [notesOff, setNotesOff] = useState(false);
+  // Without WebGL the list below is the map: never covered.
+  const full = phone && !glError && (es.arranging || !left);
+  // The card's fields stay above the on-screen keyboard, as in every sheet (#487).
+  const overVisibleBox = useOverlayOnVisibleBox(full);
+
   // ---- Floor plan to map (1.14.3, D266) -------------------------------------------------------
   const planAi = usePlanAi(locationId, name);
   const [startOpen, setStartOpen] = useState(false);
@@ -332,10 +369,10 @@ function MapBody({
 
   // The map fills the screen below where it starts, down to the tab bar (and its raised Capture
   // button) on a phone: the whole map and its controls without scrolling. Before the engine is made,
-  // so its first fit already frames the floor in that box.
+  // so its first fit already frames the floor in that box. Full screen on a phone, map.css sizes it.
   useLayoutEffect(() => {
     const stage = stageRef.current;
-    if (!stage) return;
+    if (!stage || full) return;
     const size = () => {
       const view = window.visualViewport?.height ?? window.innerHeight;
       const top = stage.getBoundingClientRect().top + window.scrollY;
@@ -349,8 +386,26 @@ function MapBody({
     return () => {
       window.removeEventListener('resize', size);
       window.visualViewport?.removeEventListener('resize', size);
+      stage.style.height = '';
     };
-  }, []);
+  }, [full]);
+
+  // In or out of full screen: the floor framed again in the new box.
+  const wasFull = useRef(full);
+  useEffect(() => {
+    if (wasFull.current === full) return;
+    wasFull.current = full;
+    const frame = requestAnimationFrame(() => engineRef.current?.refit());
+    return () => cancelAnimationFrame(frame);
+  }, [full]);
+
+  // Arranging on a phone, the card opens over the map's lower part: what it is about stays in view.
+  const selectedId = es.selected?.id;
+  useEffect(() => {
+    if (!phone || !es.arranging || !selectedId) return;
+    const card = stageRef.current?.querySelector('.kmap-panel');
+    if (card) engineRef.current?.reveal(card.getBoundingClientRect().top);
+  }, [phone, es.arranging, selectedId]);
 
   // What the engine starts from when it is made, a frame after this mount: the latest of each.
   const startWith = useRef({ plan: serverPlan, quality, pins, shadows });
@@ -767,6 +822,8 @@ function MapBody({
       }))
     )
       return;
+    // A phone's bar has Cancel while a plan is checked too: the plan stays, to check later.
+    if (reviewRef.current) return endReview();
     const e = engineRef.current;
     if (!e) return;
     e.setArranging(false);
@@ -1021,7 +1078,8 @@ function MapBody({
     e.select(target);
     setInner(innerId);
     if (innerId) setDetail(true);
-    stageRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (phone) setLeft(false);
+    else stageRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
 
   /** A list row: a node shows itself; a thing shows the node or room it is in, with its card. */
@@ -1077,10 +1135,10 @@ function MapBody({
 
   const levels = plan.levels;
   const placesHere = plan.rooms.filter((r) => r.levelKey === es.levelKey);
-  const pinWords: Record<MapAttentionKind, { long: string; short: string }> = {
-    low: { long: t`Low stock`, short: t`Low` },
-    lent: { long: t`Lent out`, short: t`Lent` },
-    due: { long: t`Due soon`, short: t`Due` },
+  const pinWords: Record<MapAttentionKind, string> = {
+    low: t`Low stock`,
+    lent: t`Lent out`,
+    due: t`Due soon`,
   };
   const hints: Record<Hint, string> = {
     move: t`Drag anything to move it. Drop small things on a counter, desk, shelf or box; wall things go on the nearest wall. To move a room, hold its floor, then drag. Drag its amber corner to resize it.`,
@@ -1102,13 +1160,241 @@ function MapBody({
       )
     : [];
 
+  // The controls a wide map and a phone's both have, each in its own place.
+  const crumb = (
+    <nav data-map-obstacle className="kmap-crumb" aria-label={t`Where you are on the map`}>
+      <button type="button" onClick={() => engine?.showAll()}>
+        {name}
+      </button>
+      {!es.allFloors && levels.length > 1 ? (
+        <>
+          <span aria-hidden="true">›</span>
+          <button type="button" onClick={() => engine?.up()}>
+            {levelName}
+          </button>
+        </>
+      ) : null}
+      {focusedRoom ? (
+        <>
+          <span aria-hidden="true">›</span>
+          <span>{focusedRoom.name}</span>
+        </>
+      ) : null}
+    </nav>
+  );
+  const viewSwitch = (
+    <fieldset data-map-obstacle data-tour="map-view" className="kmap-seg" aria-label={t`View`}>
+      <button type="button" aria-pressed={!es.planView} onClick={() => engine?.setPlanView(false)}>
+        <Trans>3D</Trans>
+      </button>
+      <button type="button" aria-pressed={es.planView} onClick={() => engine?.setPlanView(true)}>
+        <Trans>Plan</Trans>
+      </button>
+    </fieldset>
+  );
+  const mainAction = !data.canArrange ? null : review ? (
+    <button
+      type="button"
+      className="kmap-btn primary"
+      disabled={adding || addCount(review) === 0}
+      onClick={() => void addRooms()}
+    >
+      {adding ? (
+        <Trans>Saving…</Trans>
+      ) : (
+        plural(addCount(review), { one: 'Add # room', other: 'Add # rooms' })
+      )}
+    </button>
+  ) : es.arranging ? (
+    <button
+      type="button"
+      className="kmap-btn primary"
+      disabled={saving}
+      onClick={() => void done()}
+    >
+      {saving ? <Trans>Saving…</Trans> : <Trans>Done</Trans>}
+    </button>
+  ) : (
+    <button
+      type="button"
+      data-map-obstacle
+      data-tour="map-arrange"
+      className="kmap-btn"
+      onClick={() => void startArranging()}
+    >
+      <Trans>Arrange</Trans>
+    </button>
+  );
+  const toolSwitch = (
+    <fieldset data-map-obstacle className="kmap-seg" aria-label={t`Arrange tool`}>
+      <button
+        type="button"
+        aria-pressed={es.tool === 'move'}
+        onClick={() => engine?.setTool('move')}
+      >
+        <Trans>Move</Trans>
+      </button>
+      <button
+        type="button"
+        aria-pressed={es.tool === 'room'}
+        onClick={() => engine?.setTool('room')}
+      >
+        <Trans>Draw a room</Trans>
+      </button>
+    </fieldset>
+  );
+  const planSwitch =
+    review && underlayUrl ? (
+      <Switch
+        className="kmap-switch min-h-11 gap-2 text-[13px]"
+        isSelected={showPlan}
+        onChange={setShowPlan}
+      >
+        <Trans>Show the plan</Trans>
+      </Switch>
+    ) : null;
+  const cancelButton = (
+    <button type="button" className="kmap-btn" onClick={() => void cancelArranging()}>
+      <Trans>Cancel</Trans>
+    </button>
+  );
+  const planState =
+    planOpen && !review ? (
+      <PlanState
+        plan={planOpen}
+        onCheck={() => void beginReview(planOpen)}
+        onRetry={() => void retryPlan()}
+        onDiscard={() => void discardPlan()}
+        onChoose={() => setStartOpen(true)}
+        onDraw={() => {
+          if (!es.arranging) void startArranging();
+          engine?.setTool('room');
+        }}
+      />
+    ) : null;
+  // #194: things Kept put on the floor from room photos, to move where they stand.
+  const placedNote =
+    placedByKept.length > 0 ? (
+      <>
+        <Trans>Placed by Kept from room photos: move them where they stand.</Trans>{' '}
+        {placedByKept.map((i) => (
+          <button
+            key={i.id}
+            type="button"
+            className="kmap-btn"
+            onClick={() => {
+              setMoreOpen(false);
+              showOnMap({ type: 'item', id: i.id });
+            }}
+          >
+            <bdi>{i.name}</bdi>
+          </button>
+        ))}
+      </>
+    ) : null;
+
+  // On a phone the tip is two lines; how small and wall things drop is in More.
+  const phoneTip =
+    es.tool === 'move' && hint === 'move'
+      ? t`Drag a thing to move it. Tap a room, then drag it, or drag its amber corner to resize it.`
+      : hints[hint];
+  const stopped = hint === 'overlap' || hint === 'blocked';
+  const moreActions: PhoneAction[] = review
+    ? [
+        {
+          id: 'turn',
+          label: <Trans>Turn the rooms</Trans>,
+          onPress: () => editReview((r) => turnRooms(r, serverPlan)),
+        },
+        { id: 'discard', label: <Trans>Discard</Trans>, onPress: () => void discardPlan() },
+      ]
+    : es.arranging
+      ? [
+          { id: 'floor', label: <Trans>Add a floor</Trans>, onPress: () => void addFloor() },
+          ...(planOpen
+            ? []
+            : [
+                {
+                  id: 'plan',
+                  label: <Trans>From a plan</Trans>,
+                  onPress: () => setStartOpen(true),
+                  isDisabled: planAi.ai.kind !== 'on',
+                  ...(planAi.ai.kind === 'on'
+                    ? {}
+                    : { note: <BlockedLine ai={planAi.ai} announce={false} /> }),
+                },
+              ]),
+        ]
+      : [];
+  const phoneBar = (
+    <>
+      <div className="kmap-bar" data-map-obstacle data-map-reserve="top">
+        {es.arranging ? (
+          cancelButton
+        ) : full ? (
+          <button
+            type="button"
+            className="kmap-btn kmap-icon"
+            aria-label={t`Leave full screen`}
+            onClick={() => setLeft(true)}
+          >
+            <XIcon />
+          </button>
+        ) : glError ? null : (
+          <button
+            type="button"
+            className="kmap-btn kmap-icon"
+            aria-label={t`Full screen`}
+            onClick={() => setLeft(false)}
+          >
+            <FullScreenIcon />
+          </button>
+        )}
+        {crumb}
+        {mainAction}
+        <button
+          type="button"
+          data-tour="map-pins"
+          className="kmap-btn kmap-icon"
+          aria-label={t`More`}
+          aria-haspopup="dialog"
+          onClick={() => setMoreOpen(true)}
+        >
+          <span aria-hidden="true">⋯</span>
+        </button>
+      </div>
+      <div className="kmap-tools" data-map-reserve="top">
+        {es.arranging && !review ? toolSwitch : planSwitch}
+        {viewSwitch}
+        {es.arranging && (stopped || !tipOff) ? (
+          stopped ? (
+            <div className="kmap-hint kmap-stop" data-map-obstacle>
+              {phoneTip}
+            </div>
+          ) : (
+            <PhoneNote className="kmap-hint" onDismiss={() => setTipOff(true)}>
+              {review ? reviewHint : phoneTip}
+            </PhoneNote>
+          )
+        ) : null}
+        {planState}
+      </div>
+      {scope && !notesOff ? (
+        <ScopeNotes scope={scope} data={data} onDismiss={() => setNotesOff(true)} />
+      ) : null}
+    </>
+  );
+
   return (
-    <div className="kmap grid gap-6">
-      {scope ? <ScopeNotes scope={scope} data={data} /> : null}
+    <div className={`kmap grid gap-6${phone ? ' kmap-phone' : ''}${full ? ' kmap-full' : ''}`}>
+      {scope && !phone ? <ScopeNotes scope={scope} data={data} /> : null}
       <section
         className="kmap-stage"
         ref={stageRef}
         data-card={sel || review ? 'true' : 'false'}
+        data-arranging={es.arranging}
+        data-no-pull={full || undefined}
+        style={full ? overVisibleBox : undefined}
         aria-label={t`Map of ${name}`}
       >
         <canvas ref={canvasRef} />
@@ -1123,214 +1409,88 @@ function MapBody({
             bottom (map.css), they stack in one column, so the card stops below Arrange's tools
             and Done and Cancel stay reachable; on a wide map the column isn't a box at all. */}
         <div className="kmap-stack">
-          <div className="kmap-bar" data-map-reserve="top">
-            <nav data-map-obstacle className="kmap-crumb" aria-label={t`Where you are on the map`}>
-              <button type="button" onClick={() => engine?.showAll()}>
-                {name}
-              </button>
-              {!es.allFloors && levels.length > 1 ? (
-                <>
-                  <span aria-hidden="true">›</span>
-                  <button type="button" onClick={() => engine?.up()}>
-                    {levelName}
-                  </button>
-                </>
-              ) : null}
-              {focusedRoom ? (
-                <>
-                  <span aria-hidden="true">›</span>
-                  <span>{focusedRoom.name}</span>
-                </>
-              ) : null}
-            </nav>
-            <fieldset
-              data-map-obstacle
-              data-tour="map-view"
-              className="kmap-seg"
-              aria-label={t`View`}
-            >
-              <button
-                type="button"
-                aria-pressed={!es.planView}
-                onClick={() => engine?.setPlanView(false)}
-              >
-                <Trans>3D</Trans>
-              </button>
-              <button
-                type="button"
-                aria-pressed={es.planView}
-                onClick={() => engine?.setPlanView(true)}
-              >
-                <Trans>Plan</Trans>
-              </button>
-            </fieldset>
-            {data.canArrange ? (
-              review ? (
-                <button
-                  type="button"
-                  className="kmap-btn primary"
-                  disabled={adding || addCount(review) === 0}
-                  onClick={() => void addRooms()}
-                >
-                  {adding ? (
-                    <Trans>Saving…</Trans>
-                  ) : (
-                    plural(addCount(review), { one: 'Add # room', other: 'Add # rooms' })
-                  )}
-                </button>
-              ) : es.arranging ? (
-                <button
-                  type="button"
-                  className="kmap-btn primary"
-                  disabled={saving}
-                  onClick={() => void done()}
-                >
-                  {saving ? <Trans>Saving…</Trans> : <Trans>Done</Trans>}
-                </button>
-              ) : (
-                <button
-                  type="button"
+          {phone ? (
+            phoneBar
+          ) : (
+            <>
+              <div className="kmap-bar" data-map-reserve="top">
+                {crumb}
+                {viewSwitch}
+                {mainAction}
+                <fieldset
                   data-map-obstacle
-                  data-tour="map-arrange"
-                  className="kmap-btn"
-                  onClick={() => void startArranging()}
+                  data-tour="map-pins"
+                  className="kmap-chips"
+                  aria-label={t`Pins`}
                 >
-                  <Trans>Arrange</Trans>
-                </button>
-              )
-            ) : null}
-            <fieldset
-              data-map-obstacle
-              data-tour="map-pins"
-              className="kmap-chips"
-              aria-label={t`Pins`}
-            >
-              {(['low', 'lent', 'due'] as const).map((k) => (
-                <button
-                  key={k}
-                  type="button"
-                  className="kmap-chip"
-                  aria-pressed={pins[k]}
-                  onClick={() => setPins((p) => ({ ...p, [k]: !p[k] }))}
-                >
-                  <span className={`kmap-dot ${k}`} aria-hidden="true" />
-                  <span className="kmap-long">{pinWords[k].long}</span>
-                  <span className="kmap-short">{pinWords[k].short}</span>
-                </button>
-              ))}
-            </fieldset>
-          </div>
-          {review ? (
-            <div className="kmap-tools" data-map-obstacle data-map-reserve="top">
-              <fieldset className="kmap-seg" aria-label={t`Arrange tool`}>
-                <button type="button" aria-pressed="true">
-                  <Trans>Move</Trans>
-                </button>
-              </fieldset>
-              {underlayUrl ? (
-                <Switch
-                  className="kmap-switch min-h-11 gap-2 text-[13px]"
-                  isSelected={showPlan}
-                  onChange={setShowPlan}
-                >
-                  <Trans>Show the plan</Trans>
-                </Switch>
-              ) : null}
-              <button
-                type="button"
-                className="kmap-btn"
-                onClick={() => editReview((r) => turnRooms(r, serverPlan))}
-              >
-                <Trans>Turn the rooms</Trans>
-              </button>
-              <button type="button" className="kmap-btn" onClick={() => void discardPlan()}>
-                <Trans>Discard</Trans>
-              </button>
-              <div className="kmap-hint">{reviewHint}</div>
-            </div>
-          ) : es.arranging ? (
-            <div className="kmap-tools" data-map-obstacle data-map-reserve="top">
-              <fieldset className="kmap-seg" aria-label={t`Arrange tool`}>
-                <button
-                  type="button"
-                  aria-pressed={es.tool === 'move'}
-                  onClick={() => engine?.setTool('move')}
-                >
-                  <Trans>Move</Trans>
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={es.tool === 'room'}
-                  onClick={() => engine?.setTool('room')}
-                >
-                  <Trans>Draw a room</Trans>
-                </button>
-              </fieldset>
-              <button type="button" className="kmap-btn" onClick={() => void addFloor()}>
-                <Trans>Add a floor</Trans>
-              </button>
-              {!planOpen ? (
-                <button
-                  type="button"
-                  className="kmap-btn"
-                  disabled={planAi.ai.kind !== 'on'}
-                  aria-describedby={planAi.ai.kind !== 'on' ? 'kplan-blocked' : undefined}
-                  onClick={() => setStartOpen(true)}
-                >
-                  <Trans>From a plan</Trans>
-                </button>
-              ) : null}
-              <button type="button" className="kmap-btn" onClick={() => void cancelArranging()}>
-                <Trans>Cancel</Trans>
-              </button>
-              <div className="kmap-hint">{hints[hint]}</div>
-              {planAi.ai.kind !== 'on' && !planOpen ? (
-                <div id="kplan-blocked" className="kmap-hint">
-                  <BlockedLine ai={planAi.ai} announce={false} />
-                </div>
-              ) : null}
-              {planOpen ? (
-                <PlanState
-                  plan={planOpen}
-                  onCheck={() => void beginReview(planOpen)}
-                  onRetry={() => void retryPlan()}
-                  onDiscard={() => void discardPlan()}
-                  onChoose={() => setStartOpen(true)}
-                  onDraw={() => engine?.setTool('room')}
-                />
-              ) : null}
-              {placedByKept.length > 0 ? (
-                // #194: things Kept put on the floor from room photos, to move where they stand.
-                <div className="kmap-hint">
-                  <Trans>Placed by Kept from room photos: move them where they stand.</Trans>{' '}
-                  {placedByKept.map((i) => (
+                  {(['low', 'lent', 'due'] as const).map((k) => (
                     <button
-                      key={i.id}
+                      key={k}
                       type="button"
-                      className="kmap-btn"
-                      onClick={() => showOnMap({ type: 'item', id: i.id })}
+                      className="kmap-chip"
+                      aria-pressed={pins[k]}
+                      onClick={() => setPins((p) => ({ ...p, [k]: !p[k] }))}
                     >
-                      <bdi>{i.name}</bdi>
+                      <span className={`kmap-dot ${k}`} aria-hidden="true" />
+                      {pinWords[k]}
                     </button>
                   ))}
+                </fieldset>
+              </div>
+              {review ? (
+                <div className="kmap-tools" data-map-obstacle data-map-reserve="top">
+                  <fieldset className="kmap-seg" aria-label={t`Arrange tool`}>
+                    <button type="button" aria-pressed="true">
+                      <Trans>Move</Trans>
+                    </button>
+                  </fieldset>
+                  {planSwitch}
+                  <button
+                    type="button"
+                    className="kmap-btn"
+                    onClick={() => editReview((r) => turnRooms(r, serverPlan))}
+                  >
+                    <Trans>Turn the rooms</Trans>
+                  </button>
+                  <button type="button" className="kmap-btn" onClick={() => void discardPlan()}>
+                    <Trans>Discard</Trans>
+                  </button>
+                  <div className="kmap-hint">{reviewHint}</div>
+                </div>
+              ) : es.arranging ? (
+                <div className="kmap-tools" data-map-obstacle data-map-reserve="top">
+                  {toolSwitch}
+                  <button type="button" className="kmap-btn" onClick={() => void addFloor()}>
+                    <Trans>Add a floor</Trans>
+                  </button>
+                  {!planOpen ? (
+                    <button
+                      type="button"
+                      className="kmap-btn"
+                      disabled={planAi.ai.kind !== 'on'}
+                      aria-describedby={planAi.ai.kind !== 'on' ? 'kplan-blocked' : undefined}
+                      onClick={() => setStartOpen(true)}
+                    >
+                      <Trans>From a plan</Trans>
+                    </button>
+                  ) : null}
+                  {cancelButton}
+                  <div className="kmap-hint">{hints[hint]}</div>
+                  {planAi.ai.kind !== 'on' && !planOpen ? (
+                    <div id="kplan-blocked" className="kmap-hint">
+                      <BlockedLine ai={planAi.ai} announce={false} />
+                    </div>
+                  ) : null}
+                  {planState}
+                  {placedNote ? <div className="kmap-hint">{placedNote}</div> : null}
+                </div>
+              ) : planState ? (
+                <div className="kmap-tools" data-map-obstacle data-map-reserve="top">
+                  {planState}
                 </div>
               ) : null}
-            </div>
-          ) : planOpen ? (
-            <div className="kmap-tools" data-map-obstacle data-map-reserve="top">
-              <PlanState
-                plan={planOpen}
-                onCheck={() => void beginReview(planOpen)}
-                onRetry={() => void retryPlan()}
-                onDiscard={() => void discardPlan()}
-                onChoose={() => setStartOpen(true)}
-                onDraw={() => {
-                  void startArranging();
-                  engine?.setTool('room');
-                }}
-              />
-            </div>
-          ) : null}
+            </>
+          )}
           {review ? (
             <PlanPanel
               review={review}
@@ -1485,41 +1645,44 @@ function MapBody({
             </svg>
           </button>
         </div>
-        <div className="kmap-readout" data-map-obstacle data-map-reserve="bottom">
-          {debug && stats ? (
-            <div>
-              <b>{stats.fps ?? '–'}</b> fps, worst{' '}
-              <b>{stats.worst ? stats.worst.toFixed(0) : '–'}</b> ms, <b>{stats.calls}</b> draw
-              calls, {(stats.triangles / 1000).toFixed(0)}k tris
-              <br />
-              {quality === 'detailed'
-                ? `${stats.models} models, ${(stats.bytes / 1024).toFixed(0)} KB${stats.loading ? `, loading ${stats.loading}` : ''}${stats.failed ? `, ${stats.failed} failed` : ''}`
-                : 'simple: nothing downloaded'}
-              , first draw <b>{stats.firstDraw ? stats.firstDraw.toFixed(0) : '–'}</b> ms
-            </div>
-          ) : null}
-          <div className="kmap-toggles">
-            <Switch
-              className="min-h-8 gap-2 text-[12.5px]"
-              isSelected={quality === 'detailed'}
-              onChange={(on) => setQuality(on ? 'detailed' : 'simple')}
-            >
-              <Trans>Detailed models</Trans>
-            </Switch>
-            {debug ? (
+        {/* On a phone the models' switch is in More. */}
+        {phone && !debug ? null : (
+          <div className="kmap-readout" data-map-obstacle data-map-reserve="bottom">
+            {debug && stats ? (
+              <div>
+                <b>{stats.fps ?? '–'}</b> fps, worst{' '}
+                <b>{stats.worst ? stats.worst.toFixed(0) : '–'}</b> ms, <b>{stats.calls}</b> draw
+                calls, {(stats.triangles / 1000).toFixed(0)}k tris
+                <br />
+                {quality === 'detailed'
+                  ? `${stats.models} models, ${(stats.bytes / 1024).toFixed(0)} KB${stats.loading ? `, loading ${stats.loading}` : ''}${stats.failed ? `, ${stats.failed} failed` : ''}`
+                  : 'simple: nothing downloaded'}
+                , first draw <b>{stats.firstDraw ? stats.firstDraw.toFixed(0) : '–'}</b> ms
+              </div>
+            ) : null}
+            <div className="kmap-toggles">
               <Switch
                 className="min-h-8 gap-2 text-[12.5px]"
-                isSelected={shadows}
-                onChange={(on) => {
-                  setShadows(on);
-                  engine?.setShadows(on);
-                }}
+                isSelected={quality === 'detailed'}
+                onChange={(on) => setQuality(on ? 'detailed' : 'simple')}
               >
-                shadows
+                <Trans>Detailed models</Trans>
               </Switch>
-            ) : null}
+              {debug ? (
+                <Switch
+                  className="min-h-8 gap-2 text-[12.5px]"
+                  isSelected={shadows}
+                  onChange={(on) => {
+                    setShadows(on);
+                    engine?.setShadows(on);
+                  }}
+                >
+                  shadows
+                </Switch>
+              ) : null}
+            </div>
           </div>
-        </div>
+        )}
         <p className="sr-only" role="status" aria-live="polite">
           {said}
         </p>
@@ -1589,6 +1752,23 @@ function MapBody({
           })}
         </ul>
       </section>
+      <PhoneMore
+        isOpen={phone && moreOpen}
+        onOpenChange={setMoreOpen}
+        actions={moreActions}
+        pins={pins}
+        pinWords={pinWords}
+        onPin={(k, on) => setPins((p) => ({ ...p, [k]: on }))}
+        detailed={quality === 'detailed'}
+        onDetailed={(on) => setQuality(on ? 'detailed' : 'simple')}
+      >
+        {es.arranging && !review ? (
+          <>
+            {placedNote ? <div className="kmap-row text-small text-ink-2">{placedNote}</div> : null}
+            <p className="m-0 text-small text-ink-2">{hints.move}</p>
+          </>
+        ) : null}
+      </PhoneMore>
       <StartPlanSheet
         isOpen={startOpen}
         onOpenChange={setStartOpen}

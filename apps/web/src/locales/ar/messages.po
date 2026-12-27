@@ -9726,6 +9726,7 @@ msgid "Destroyed"
 msgstr "أُتلف"
 
 #: src/map/map-view.tsx
+#: src/map/phone.tsx
 msgid "Detailed models"
 msgstr "نماذج مفصّلة"
 
@@ -9964,6 +9965,7 @@ msgstr "القرص"
 #: src/components/inbox/claim-item.tsx
 #: src/components/inbox/sync-drop-item.tsx
 #: src/components/sync-status.tsx
+#: src/map/phone.tsx
 #: src/pwa/insecure-banner.tsx
 msgid "Dismiss"
 msgstr "صرف"
@@ -10265,6 +10267,10 @@ msgid "Drag a place, or move it up or down. Back to A to Z keeps this order for 
 msgstr "اسحب مكانًا، أو حرّكه إلى الأعلى أو الأسفل. العودة إلى من أ إلى ي تحفظ هذا الترتيب للمرة القادمة."
 
 #: src/map/map-view.tsx
+msgid "Drag a thing to move it. Tap a room, then drag it, or drag its amber corner to resize it."
+msgstr "اسحب أي شيء لنقله. المس غرفة ثم اسحبها، أو اسحب زاويتها الكهرمانية لتغيير حجمها."
+
+#: src/map/map-view.tsx
 msgid "Drag anything to move it. Drop small things on a counter, desk, shelf or box; wall things go on the nearest wall. To move a room, hold its floor, then drag. Drag its amber corner to resize it."
 msgstr "اسحب أي شيء لنقله. ضع الأشياء الصغيرة على سطح أو مكتب أو رف أو صندوق، وأشياء الحائط تُعلَّق على أقرب حائط. لنقل غرفة، اضغط مطولًا على أرضيتها ثم اسحب. اسحب زاويتها الكهرمانية لتغيير حجمها."
 
@@ -10328,7 +10334,6 @@ msgstr "ذراع لشاشتين"
 #: src/components/schedules/labels.tsx
 #: src/components/vehicles/list.tsx
 #: src/map/card.tsx
-#: src/map/map-view.tsx
 #: src/routes/_app/lending.tsx
 #: src/routes/_app/schedules.tsx
 msgid "Due"
@@ -12539,6 +12544,10 @@ msgstr "تعبئة كاملة"
 #: src/components/whats-new-card.tsx
 msgid "Full release notes"
 msgstr "ملاحظات الإصدار كاملة"
+
+#: src/map/map-view.tsx
+msgid "Full screen"
+msgstr "ملء الشاشة"
 
 #: src/assistant/confirm-card.tsx
 #: src/components/fuel/log-fuel-sheet.tsx
@@ -15826,6 +15835,10 @@ msgstr "مغادرة «{name}»؟"
 msgid "Leave empty to keep it until you revoke it."
 msgstr "اتركه فارغًا لإبقائه حتى تلغيه."
 
+#: src/map/map-view.tsx
+msgid "Leave full screen"
+msgstr "الخروج من ملء الشاشة"
+
 #: src/components/sheet/bulk.tsx
 msgid "Leave it empty to clear it."
 msgstr "اتركه فارغًا لمسحه."
@@ -15939,7 +15952,6 @@ msgid "Length"
 msgstr "الطول"
 
 #: src/components/history/labels.ts
-#: src/map/map-view.tsx
 #: src/routes/gallery.tsx
 msgid "Lent"
 msgstr "مُعار"
@@ -16751,7 +16763,6 @@ msgstr "فقدت السجلات؟ أصدر رمزًا جديدًا بالأمر 
 
 #: src/components/consumables/stock-list.tsx
 #: src/components/consumables/stock.household.tsx
-#: src/map/map-view.tsx
 msgid "Low"
 msgstr "منخفض"
 
@@ -17716,6 +17727,8 @@ msgstr "عدد الأشهر كعدد صحيح، مثل ٢٤."
 #: src/components/inbox/overflow-actions.tsx
 #: src/components/label-webhook/print-dialog.tsx
 #: src/components/labels/batch-builder.tsx
+#: src/map/map-view.tsx
+#: src/map/phone.tsx
 #: src/routes/_app/more.tsx
 msgid "More"
 msgstr "المزيد"
@@ -22211,6 +22224,7 @@ msgstr "العروض المثبّتة"
 #: src/components/hints/hint-copy.ts
 #: src/graph/graph-view.tsx
 #: src/map/map-view.tsx
+#: src/map/phone.tsx
 msgid "Pins"
 msgstr "الدبابيس"
 

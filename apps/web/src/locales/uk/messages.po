@@ -9726,6 +9726,7 @@ msgid "Destroyed"
 msgstr "Знищено"
 
 #: src/map/map-view.tsx
+#: src/map/phone.tsx
 msgid "Detailed models"
 msgstr "Детальні моделі"
 
@@ -9964,6 +9965,7 @@ msgstr "Диск"
 #: src/components/inbox/claim-item.tsx
 #: src/components/inbox/sync-drop-item.tsx
 #: src/components/sync-status.tsx
+#: src/map/phone.tsx
 #: src/pwa/insecure-banner.tsx
 msgid "Dismiss"
 msgstr "Закрити"
@@ -10265,6 +10267,10 @@ msgid "Drag a place, or move it up or down. Back to A to Z keeps this order for 
 msgstr "Перетягніть місце або перемістіть його вгору чи вниз. Повернення до «Від А до Я» зберігає цей порядок для наступного разу."
 
 #: src/map/map-view.tsx
+msgid "Drag a thing to move it. Tap a room, then drag it, or drag its amber corner to resize it."
+msgstr "Перетягніть річ, щоб перемістити її. Торкніться кімнати, а потім перетягніть її, або потягніть її бурштиновий кут, щоб змінити розмір."
+
+#: src/map/map-view.tsx
 msgid "Drag anything to move it. Drop small things on a counter, desk, shelf or box; wall things go on the nearest wall. To move a room, hold its floor, then drag. Drag its amber corner to resize it."
 msgstr "Перетягуйте будь-що, щоб перемістити. Кладіть дрібні речі на стільницю, стіл, полицю чи коробку; настінні речі — на найближчу стіну. Щоб перемістити кімнату, утримуйте її поверх, а потім тягніть. Тягніть її бурштиновий кут, щоб змінити розмір."
 
@@ -10328,7 +10334,6 @@ msgstr "Подвійне кріплення монітора"
 #: src/components/schedules/labels.tsx
 #: src/components/vehicles/list.tsx
 #: src/map/card.tsx
-#: src/map/map-view.tsx
 #: src/routes/_app/lending.tsx
 #: src/routes/_app/schedules.tsx
 msgid "Due"
@@ -12539,6 +12544,10 @@ msgstr "Повне заповнення"
 #: src/components/whats-new-card.tsx
 msgid "Full release notes"
 msgstr "Повні примітки до релізу"
+
+#: src/map/map-view.tsx
+msgid "Full screen"
+msgstr "На весь екран"
 
 #: src/assistant/confirm-card.tsx
 #: src/components/fuel/log-fuel-sheet.tsx
@@ -15826,6 +15835,10 @@ msgstr "Покинути {name}?"
 msgid "Leave empty to keep it until you revoke it."
 msgstr "Залиште порожнім, щоб зберігати його, доки не відкличете."
 
+#: src/map/map-view.tsx
+msgid "Leave full screen"
+msgstr "Вийти з повноекранного режиму"
+
 #: src/components/sheet/bulk.tsx
 msgid "Leave it empty to clear it."
 msgstr "Залиште порожнім, щоб очистити."
@@ -15939,7 +15952,6 @@ msgid "Length"
 msgstr "Довжина"
 
 #: src/components/history/labels.ts
-#: src/map/map-view.tsx
 #: src/routes/gallery.tsx
 msgid "Lent"
 msgstr "Позичено"
@@ -16751,7 +16763,6 @@ msgstr "Загубили логи? Створіть новий код коман
 
 #: src/components/consumables/stock-list.tsx
 #: src/components/consumables/stock.household.tsx
-#: src/map/map-view.tsx
 msgid "Low"
 msgstr "Мало"
 
@@ -17716,6 +17727,8 @@ msgstr "Місяці — ціле число, як-от 24."
 #: src/components/inbox/overflow-actions.tsx
 #: src/components/label-webhook/print-dialog.tsx
 #: src/components/labels/batch-builder.tsx
+#: src/map/map-view.tsx
+#: src/map/phone.tsx
 #: src/routes/_app/more.tsx
 msgid "More"
 msgstr "Ще"
@@ -22211,6 +22224,7 @@ msgstr "Закріплені вигляди"
 #: src/components/hints/hint-copy.ts
 #: src/graph/graph-view.tsx
 #: src/map/map-view.tsx
+#: src/map/phone.tsx
 msgid "Pins"
 msgstr "Позначки"
 
