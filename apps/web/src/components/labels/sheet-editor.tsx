@@ -6,12 +6,20 @@
  * figure to make them fit. A maker's rounding, half a millimetre per axis, passes. The preview
  * beside it draws the page and its cells from the same figures, so a margin typed wrong shows as
  * cells off the page. A template, new or saved, can start from a common sheet's figures.
+ *
+ * A new template asks for the sheet size, the columns and the rows, and lays the labels out from
+ * them (@kept/shared `autoLayoutSheet`); every other figure is under Advanced. A figure changed
+ * there makes the sheet the person's own, and from then on figures are kept as typed while
+ * Advanced is open. A saved template or a preset with figures of its own opens Advanced, so none
+ * is hidden or worked out again unasked.
  */
 import {
   ADD_UP_TOLERANCE,
+  autoLayoutSheet,
   contentForCell,
   labelSize,
   labelStock,
+  SHEET_LIMITS,
   SHEET_PRESETS,
   type SheetTemplate,
   sheetCheck,
@@ -20,14 +28,16 @@ import {
 import { plural } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { type FormEvent, useState } from 'react';
+import { AiDisclosure } from '@/components/ai/disclosure';
 import { Notice } from '@/components/page';
 import { Button } from '@/components/ui/button';
 import { Select, SelectItem } from '@/components/ui/select';
 import { TextField } from '@/components/ui/text-field';
 import { useFormat } from '@/lib/format';
 import { useLengths } from '@/lib/units';
+import { CUT_LINE_INK, cutLinePath } from './cut-lines';
 import { FigureField, showFigure } from './number-input';
-import { useStockText } from './stock-picker';
+import { CutLinesChoice, useStockText } from './stock-picker';
 
 /** The form's figures: a number, null where nothing is typed, NaN where it didn't read. */
 export type SheetDraft = {
@@ -116,8 +126,46 @@ export function sheetOfDraft(d: SheetDraft): SheetTemplate | null {
   };
 }
 
+/** The draft laid out from its page, columns and rows; no label figures until those are there. */
+export function autoDraft(d: SheetDraft): SheetDraft {
+  const { pageW, pageH, cols, rows } = d;
+  const layout =
+    num(pageW) && num(pageH) && num(cols) && num(rows)
+      ? autoLayoutSheet({ page: { w: pageW, h: pageH }, cols, rows })
+      : null;
+  if (layout) return draftOf({ ...layout, name: d.name });
+  return {
+    ...d,
+    cellW: null,
+    cellH: null,
+    gapX: 0,
+    gapY: 0,
+    top: null,
+    bottom: null,
+    left: null, // logical-css-ignore: the paper's own sides
+    right: null, // logical-css-ignore: the paper's own sides
+  };
+}
+
+/** Whether the draft's figures are the automatic layout's: read from them, not remembered. */
+export function isAutoDraft(d: SheetDraft): boolean {
+  const auto = autoDraft(d);
+  return (Object.keys(auto) as (keyof SheetDraft)[]).every((key) => Object.is(auto[key], d[key]));
+}
+
+/** "Print cut lines" as chosen; before that, on where the sheet is laid out to be cut by hand. */
+export const cutLinesOf = (chosen: boolean | null, d: SheetDraft): boolean =>
+  chosen ?? isAutoDraft(d);
+
 /** The built-in Letter sheet, offered after the A4 presets. */
 const LETTER = labelStock('letter_30_67x25');
+
+/** The papers the sheet size offers: the built-in sheets'. */
+const PAGES = {
+  a4: { w: EMPTY_SHEET.pageW, h: EMPTY_SHEET.pageH },
+  letter: LETTER.page,
+};
+type PageId = keyof typeof PAGES;
 
 /** What the form can start from: each entry's title and figures. */
 function useStarters(): { id: string; title: string; name: string; sheet: SheetTemplate }[] {
@@ -166,9 +214,14 @@ export function SheetEditor({
   onCancel,
   saving,
   error,
+  cutLines = null,
+  onCutLines = () => {},
 }: {
   initial: SheetDraft;
   isNew: boolean;
+  /** "Print cut lines" as chosen; null until it is (`cutLinesOf`). */
+  cutLines?: boolean | null;
+  onCutLines?: (on: boolean) => void;
   onSave: (sheet: SheetTemplate) => void;
   onCancel: () => void;
   saving: boolean;
@@ -176,10 +229,14 @@ export function SheetEditor({
   error: string | null;
 }) {
   const { t } = useLingui();
+  const fmt = useFormat();
   const { tag, imperial } = useLengths();
   const starters = useStarters();
   const [d, setD] = useState<SheetDraft>(initial);
   const [tried, setTried] = useState(false);
+  const auto = isAutoDraft(d);
+  const [advanced, setAdvanced] = useState(!auto);
+  const lines = cutLinesOf(cutLines, d);
   // Read from the figures, not remembered: one changed by hand is no longer that sheet.
   const chosen = starters.find((s) => hasFigures(d, s.sheet))?.id ?? null;
   const set = (patch: Partial<SheetDraft>) => setD((prev) => ({ ...prev, ...patch }));
@@ -188,9 +245,38 @@ export function SheetEditor({
   const check = sheet ? sheetCheck(sheet) : null;
   const named = d.name.trim().length > 0;
   const length = (mm: number) => `${showFigure(mm, tag, 'mm', imperial)} ${unit}`;
+  const area = (w: number, h: number) => `${showFigure(w, tag, 'mm', imperial)} × ${length(h)}`;
+
+  // The page, columns and rows lay the sheet out again, unless figures of the person's own are
+  // on show under Advanced. The same value again changes nothing: a field left as it was.
+  const setGrid = (patch: Partial<SheetDraft>) =>
+    setD((prev) => {
+      const next = { ...prev, ...patch };
+      const same = (Object.keys(patch) as (keyof SheetDraft)[]).every((k) => prev[k] === next[k]);
+      if (same) return prev;
+      return !advanced || isAutoDraft(prev) ? autoDraft(next) : next;
+    });
+  const pageId =
+    (Object.keys(PAGES) as PageId[]).find(
+      (id) => PAGES[id].w === d.pageW && PAGES[id].h === d.pageH,
+    ) ?? 'other';
+  const paper = (name: string, w: number | null, h: number | null) =>
+    num(w) && num(h) ? [name, area(w, h)].join(fmt.sep) : name;
+  const pages: { id: PageId | 'other'; title: string }[] = [
+    { id: 'a4', title: paper(t`A4`, PAGES.a4.w, PAGES.a4.h) },
+    { id: 'letter', title: paper(t`Letter`, PAGES.letter.w, PAGES.letter.h) },
+    // Only for a sheet that has one, typed under Advanced.
+    ...(pageId === 'other'
+      ? [{ id: pageId, title: paper(t`Other size`, d.pageW, d.pageH) } as const]
+      : []),
+  ];
+  const each = sheet && !check?.problems.includes('size') ? area(sheet.cell.w, sheet.cell.h) : null;
+  const margin = sheet ? length(sheet.margin.top) : '';
 
   const missing = (v: number | null) =>
     tried && !num(v) ? (v === null ? t`Enter a figure.` : t`Enter a number.`) : undefined;
+  const missingCount = (v: number | null) =>
+    tried && v !== null && v < 1 ? t`Enter 1 or more.` : missing(v);
   const mm = (label: string, key: keyof SheetDraft, description?: string) => (
     <FigureField
       label={label}
@@ -206,6 +292,8 @@ export function SheetEditor({
     e.preventDefault();
     setTried(true);
     if (sheet && check?.ok && named) onSave(sheet);
+    // The figure to put right may be under Advanced.
+    else if (!auto && !check?.ok) setAdvanced(true);
   };
 
   return (
@@ -224,18 +312,12 @@ export function SheetEditor({
           isInvalid={tried && !named}
         />
         <Select
-          label={t`Start from`}
-          description={t`A common sheet's figures, to adjust to yours.`}
-          items={starters}
-          placeholder={isNew ? t`An empty A4 sheet` : t`Choose a preset`}
-          selectedKey={chosen}
+          label={t`Sheet size`}
+          items={pages}
+          selectedKey={pageId}
           onSelectionChange={(key) => {
-            const starter = starters.find((s) => s.id === key);
-            if (!starter) return;
-            // A name a preset filled in follows the next preset; a typed one stays.
-            const filled = !d.name.trim() || starters.some((s) => s.name === d.name);
-            const name = filled ? starter.name : d.name;
-            setD(draftOf({ ...starter.sheet, name }));
+            if (key !== 'a4' && key !== 'letter') return;
+            setGrid({ pageW: PAGES[key].w, pageH: PAGES[key].h });
           }}
         >
           {(item) => (
@@ -244,62 +326,120 @@ export function SheetEditor({
             </SelectItem>
           )}
         </Select>
-        <fieldset className="m-0 grid gap-3 border-0 p-0">
-          <legend className="eyebrow mb-1">
-            <Trans>Page</Trans>
-          </legend>
-          <div className="grid grid-cols-2 gap-3">
-            {mm(t`Page width`, 'pageW')}
-            {mm(t`Page height`, 'pageH')}
-          </div>
-        </fieldset>
-        <fieldset className="m-0 grid gap-3 border-0 p-0">
-          <legend className="eyebrow mb-1">
-            <Trans>Labels</Trans>
-          </legend>
-          <div className="grid grid-cols-2 gap-3">
-            <FigureField
-              label={t`Columns`}
-              kind="count"
-              value={d.cols}
-              onChange={(cols) => set({ cols })}
-              error={missing(d.cols)}
-            />
-            <FigureField
-              label={t`Rows`}
-              kind="count"
-              value={d.rows}
-              onChange={(rows) => set({ rows })}
-              error={missing(d.rows)}
-            />
-            {mm(t`Label width`, 'cellW')}
-            {mm(t`Label height`, 'cellH')}
-            {mm(t`Gap across`, 'gapX', t`Between two labels side by side.`)}
-            {mm(t`Gap down`, 'gapY', t`Between a label and the one below.`)}
-          </div>
-        </fieldset>
-        <fieldset className="m-0 grid gap-3 border-0 p-0">
-          <legend className="eyebrow mb-1">
-            <Trans>Margins</Trans>
-          </legend>
-          <div className="grid grid-cols-2 gap-3">
-            {mm(t`Top margin`, 'top')}
-            {mm(t`Bottom margin`, 'bottom')}
-            {mm(t`Left margin`, 'left')}
-            {mm(t`Right margin`, 'right')}
-          </div>
-          <p className="m-0 text-small text-ink-2">
-            <Trans>
-              Left and right are the paper's own sides, whatever the language: hold the sheet as it
-              goes into the printer.
-            </Trans>
+        <div className="grid grid-cols-2 gap-3">
+          <FigureField
+            label={t`Columns`}
+            kind="count"
+            value={d.cols}
+            onChange={(cols) => setGrid({ cols })}
+            error={missingCount(d.cols)}
+          />
+          <FigureField
+            label={t`Rows`}
+            kind="count"
+            value={d.rows}
+            onChange={(rows) => setGrid({ rows })}
+            error={missingCount(d.rows)}
+          />
+        </div>
+        {each ? (
+          <p className="m-0 text-small text-ink-2" data-slot="each-label">
+            {auto ? (
+              <Trans>
+                Each label: {each}, {margin} margin
+              </Trans>
+            ) : (
+              <Trans>Each label: {each}, from your own figures</Trans>
+            )}
           </p>
-        </fieldset>
+        ) : null}
+        {!auto ? (
+          <Button
+            size="small"
+            variant="secondary"
+            className="justify-self-start"
+            onPress={() => setD(autoDraft)}
+          >
+            <Trans>Lay out automatically</Trans>
+          </Button>
+        ) : null}
+        <CutLinesChoice isSelected={lines} onChange={onCutLines} />
+        <Select
+          label={t`Start from`}
+          description={t`A common sheet's figures, to adjust to yours.`}
+          items={starters}
+          placeholder={isNew && pageId === 'a4' ? t`An empty A4 sheet` : t`Choose a preset`}
+          selectedKey={chosen}
+          onSelectionChange={(key) => {
+            const starter = starters.find((s) => s.id === key);
+            if (!starter) return;
+            // A name a preset filled in follows the next preset; a typed one stays.
+            const filled = !d.name.trim() || starters.some((s) => s.name === d.name);
+            const name = filled ? starter.name : d.name;
+            setD(draftOf({ ...starter.sheet, name }));
+            setAdvanced(true);
+          }}
+        >
+          {(item) => (
+            <SelectItem id={item.id} textValue={item.title}>
+              {item.title}
+            </SelectItem>
+          )}
+        </Select>
+        <AiDisclosure
+          title={<Trans>Advanced</Trans>}
+          isExpanded={advanced}
+          onExpandedChange={setAdvanced}
+        >
+          <div className="grid gap-4 pt-2">
+            <fieldset className="m-0 grid gap-3 border-0 p-0">
+              <legend className="eyebrow mb-1">
+                <Trans>Page</Trans>
+              </legend>
+              <div className="grid grid-cols-2 gap-3">
+                {mm(t`Page width`, 'pageW')}
+                {mm(t`Page height`, 'pageH')}
+              </div>
+            </fieldset>
+            <fieldset className="m-0 grid gap-3 border-0 p-0">
+              <legend className="eyebrow mb-1">
+                <Trans>Labels</Trans>
+              </legend>
+              <div className="grid grid-cols-2 gap-3">
+                {mm(t`Label width`, 'cellW')}
+                {mm(t`Label height`, 'cellH')}
+                {mm(t`Gap across`, 'gapX', t`Between two labels side by side.`)}
+                {mm(t`Gap down`, 'gapY', t`Between a label and the one below.`)}
+              </div>
+            </fieldset>
+            <fieldset className="m-0 grid gap-3 border-0 p-0">
+              <legend className="eyebrow mb-1">
+                <Trans>Margins</Trans>
+              </legend>
+              <div className="grid grid-cols-2 gap-3">
+                {mm(t`Top margin`, 'top')}
+                {mm(t`Bottom margin`, 'bottom')}
+                {mm(t`Left margin`, 'left')}
+                {mm(t`Right margin`, 'right')}
+              </div>
+              <p className="m-0 text-small text-ink-2">
+                <Trans>
+                  Left and right are the paper's own sides, whatever the language: hold the sheet as
+                  it goes into the printer.
+                </Trans>
+              </p>
+            </fieldset>
+          </div>
+        </AiDisclosure>
         {error ? <Notice tone="danger">{error}</Notice> : null}
         {tried && sheet && !check?.ok ? (
           // Beside Save too: on a phone the check sits below the form.
           <Notice tone="warn">
-            <Trans>The figures don't add up to the page. Check the one that is off.</Trans>
+            {auto ? (
+              <Trans>The labels don't fit the sheet. Choose fewer columns or rows.</Trans>
+            ) : (
+              <Trans>The figures don't add up to the page. Check the one that is off.</Trans>
+            )}
           </Notice>
         ) : null}
         <div className="flex flex-wrap gap-2">
@@ -315,24 +455,61 @@ export function SheetEditor({
         <span className="eyebrow">
           <Trans>Preview</Trans>
         </span>
-        {sheet ? <SheetPreview sheet={sheet} /> : null}
-        <AddUp sheet={sheet} length={length} />
+        {sheet ? <SheetPreview sheet={sheet} cutLines={lines} /> : null}
+        <AddUp sheet={sheet} auto={auto} length={length} />
       </div>
     </form>
   );
 }
 
-/** Whether the figures add up, axis by axis, in the person's units. */
-function AddUp({ sheet, length }: { sheet: SheetTemplate | null; length: (mm: number) => string }) {
+/**
+ * Whether the figures add up, axis by axis, in the person's units. An automatic layout always adds
+ * up, so there it says instead why the labels can't be that many.
+ */
+function AddUp({
+  sheet,
+  auto,
+  length,
+}: {
+  sheet: SheetTemplate | null;
+  auto: boolean;
+  length: (mm: number) => string;
+}) {
   const { t } = useLingui();
   if (!sheet) {
     return (
       <p className="m-0 text-small text-ink-2" data-slot="add-up">
-        <Trans>Fill in every figure to check that they add up to the page.</Trans>
+        {auto ? (
+          <Trans>Enter the columns and rows to lay out the labels.</Trans>
+        ) : (
+          <Trans>Fill in every figure to check that they add up to the page.</Trans>
+        )}
       </p>
     );
   }
   const check = sheetCheck(sheet);
+  if (auto && !check.ok) {
+    const least = length(SHEET_LIMITS.cell.min);
+    return (
+      <div data-slot="add-up">
+        <Notice tone="warn" title={t`The labels don't fit the sheet`}>
+          {check.problems.includes('size') ? (
+            <span className="block">
+              <Trans>A label is at least {least} wide and high.</Trans>
+            </span>
+          ) : null}
+          {check.problems.includes('cells') ? (
+            <span className="block">
+              <Trans>A sheet holds at most 200 labels.</Trans>
+            </span>
+          ) : null}
+          <span className="block">
+            <Trans>Choose fewer columns or rows.</Trans>
+          </span>
+        </Notice>
+      </div>
+    );
+  }
   const lines: string[] = [];
   if (check.problems.includes('size')) lines.push(t`A figure is out of range.`);
   if (check.problems.includes('cells')) lines.push(t`A sheet holds at most 200 labels.`);
@@ -387,7 +564,14 @@ function AddUp({ sheet, length }: { sheet: SheetTemplate | null; length: (mm: nu
 }
 
 /** The page and its cells, drawn from the figures: what the print would lay out. */
-export function SheetPreview({ sheet }: { sheet: SheetTemplate }) {
+export function SheetPreview({
+  sheet,
+  cutLines = false,
+}: {
+  sheet: SheetTemplate;
+  /** The dotted lines the print would have, in place of the cells' own outline. */
+  cutLines?: boolean;
+}) {
   const { t } = useLingui();
   const { page, cols, rows, cell, gap, margin } = sheet;
   const right = margin.left + cols * cell.w + (cols - 1) * gap.x;
@@ -416,15 +600,32 @@ export function SheetPreview({ sheet }: { sheet: SheetTemplate }) {
       {cells.map((i) => {
         const col = i % cols;
         const row = Math.floor(i / cols);
-        return (
+        const box = {
+          x: margin.left + col * (cell.w + gap.x),
+          y: margin.top + row * (cell.h + gap.y),
+          width: cell.w,
+          height: cell.h,
+        };
+        const fill = over ? '#FDECEA' : '#EEF3FB';
+        // Cells off the page keep their red outline: the figures come first.
+        return cutLines && !over ? (
+          <g key={i}>
+            <rect {...box} fill={fill} />
+            <path
+              data-slot="cut-line"
+              d={cutLinePath(box.x, box.y, box.width, box.height)}
+              stroke={CUT_LINE_INK}
+              strokeWidth={0.7}
+              strokeDasharray="0 1.6"
+              strokeLinecap="round"
+            />
+          </g>
+        ) : (
           <rect
             key={i}
-            x={margin.left + col * (cell.w + gap.x)}
-            y={margin.top + row * (cell.h + gap.y)}
-            width={cell.w}
-            height={cell.h}
+            {...box}
             rx={Math.min(1.5, cell.w / 10, cell.h / 10)}
-            fill={over ? '#FDECEA' : '#EEF3FB'}
+            fill={fill}
             stroke={over ? '#B42318' : '#3B6BB5'}
             strokeWidth={0.35}
           />

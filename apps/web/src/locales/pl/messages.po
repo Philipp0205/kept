@@ -3307,6 +3307,10 @@ msgstr "Zestaw pamięta, co powinno się w nim znajdować: gdy wyjmiesz albo po�
 msgid "A kit remembers what should be in it. Its parts say where each one is: in the kit, elsewhere, or with someone."
 msgstr "Zestaw pamięta, co powinno się w nim znajdować. Przy każdej części widać, gdzie jest: w zestawie, gdzie indziej czy u kogoś."
 
+#: src/components/labels/sheet-editor.tsx
+msgid "A label is at least {least} wide and high."
+msgstr "Etykieta ma co najmniej {least} szerokości i wysokości."
+
 #: src/components/home/checklist.tsx
 msgid "A link or a QR code; nobody needs email."
 msgstr "Link albo kod QR – nikt nie potrzebuje adresu e-mail."
@@ -3892,6 +3896,7 @@ msgid "A ZIP for your insurer: the insurance report, every receipt and invoice a
 msgstr "Plik ZIP dla ubezpieczyciela: raport dla ubezpieczyciela, wszystkie paragony i faktury w przesłanej postaci, zdjęcia i lista numerów seryjnych. Udostępniasz go linkiem, który wygasa."
 
 #: src/components/labels/label-setup.tsx
+#: src/components/labels/sheet-editor.tsx
 msgid "A4"
 msgstr "A4"
 
@@ -4685,6 +4690,7 @@ msgid "Admins manage members, viewers and settings. Only the owner changes admin
 msgstr "Administratorzy zarządzają członkami, przeglądającymi i ustawieniami. Tylko właściciel zmienia administratorów."
 
 #: src/components/ai/advanced.tsx
+#: src/components/labels/sheet-editor.tsx
 msgid "Advanced"
 msgstr "Zaawansowane"
 
@@ -7447,6 +7453,10 @@ msgstr "Wybierz innego dostawcę"
 #: src/components/places/compartments.tsx
 msgid "Choose compartments side by side to merge them, or one merged compartment to split it again."
 msgstr "Wybierz sąsiadujące przegródki, aby je scalić, albo jedną scaloną przegródkę, aby ją z powrotem podzielić."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Choose fewer columns or rows."
+msgstr "Wybierz mniej kolumn lub wierszy."
 
 #: src/components/hints/hint-copy.ts
 msgid "Choose how reminders reach you: in Kept, by email, push or a channel."
@@ -10499,6 +10509,14 @@ msgstr "Każdy przedmiot ma własny zapis pożyczenia. To, co jest już pożyczo
 msgid "Each label or nameplate photo"
 msgstr "Każde zdjęcie etykiety lub tabliczki znamionowej"
 
+#: src/components/labels/sheet-editor.tsx
+msgid "Each label: {each}, {margin} margin"
+msgstr "Każda etykieta: {each}, margines {margin}"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Each label: {each}, from your own figures"
+msgstr "Każda etykieta: {each}, według własnych wymiarów"
+
 #: src/components/labels/start-cell.tsx
 msgid "Each label: blank"
 msgstr "Każda etykieta: pusta"
@@ -10882,6 +10900,10 @@ msgstr "Data zakończenia"
 msgid "Enough"
 msgstr "Wystarczający zapas"
 
+#: src/components/labels/sheet-editor.tsx
+msgid "Enter 1 or more."
+msgstr "Wpisz 1 lub więcej."
+
 #: src/routes/signin/two-factor.tsx
 msgid "Enter a backup code."
 msgstr "Wpisz kod zapasowy."
@@ -11021,6 +11043,10 @@ msgstr "Wpisz 6 cyfr."
 #: src/routes/signin/two-factor.tsx
 msgid "Enter the 6-digit code from your authenticator app."
 msgstr "Wpisz 6-cyfrowy kod z aplikacji uwierzytelniającej."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Enter the columns and rows to lay out the labels."
+msgstr "Wpisz kolumny i wiersze, aby rozmieścić etykiety."
 
 #: src/components/notifications/settings/channels.tsx
 #: src/components/webhooks/edit.tsx
@@ -15819,6 +15845,10 @@ msgstr "Ostatnio:"
 msgid "Latitude"
 msgstr "Szerokość geograficzna"
 
+#: src/components/labels/sheet-editor.tsx
+msgid "Lay out automatically"
+msgstr "Rozmieść automatycznie"
+
 #: src/components/filters/display.tsx
 #: src/map/remembered.tsx
 msgid "Layout"
@@ -16056,6 +16086,7 @@ msgid "Let anyone with the address create an account"
 msgstr "Pozwól każdemu, kto zna adres, utworzyć konto"
 
 #: src/components/labels/label-setup.tsx
+#: src/components/labels/sheet-editor.tsx
 msgid "Letter"
 msgstr "Letter"
 
@@ -16091,6 +16122,10 @@ msgstr "Dożywotnia"
 #: src/components/display-prefs.tsx
 msgid "Light"
 msgstr "Jasny"
+
+#: src/components/labels/stock-picker.tsx
+msgid "Light grey dotted lines around each label, to cut plain paper by hand. Remembered on this browser."
+msgstr "Jasnoszare kropkowane linie wokół każdej etykiety, do ręcznego cięcia zwykłego papieru. Zapamiętane w tej przeglądarce."
 
 #: src/components/registries/field-sheet.tsx
 msgid "Like a MAC address for Wi-Fi and one for Ethernet."
@@ -21315,6 +21350,7 @@ msgid "Other providers work as well: OpenAI, Anthropic, Google, OpenRouter, or y
 msgstr "Działają też inni dostawcy: OpenAI, Anthropic, Google, OpenRouter albo Twój własny serwer zgodny z OpenAI. Wklej ich klucz albo wybierz dostawcę w sekcji Zaawansowane."
 
 #: src/components/labels/label-setup.tsx
+#: src/components/labels/sheet-editor.tsx
 msgid "Other size"
 msgstr "Inny rozmiar"
 
@@ -22616,6 +22652,10 @@ msgstr "Drukuj stronę testową"
 #: src/routes/gallery.tsx
 msgid "Print again"
 msgstr "Drukuj ponownie"
+
+#: src/components/labels/stock-picker.tsx
+msgid "Print cut lines"
+msgstr "Drukuj linie cięcia"
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Print goes back to the browser's print dialog for everyone here. The saved secret is deleted."
@@ -26481,6 +26521,10 @@ msgstr "Arkusz {n} z {total}"
 msgid "Sheet preview"
 msgstr "Podgląd arkusza"
 
+#: src/components/labels/sheet-editor.tsx
+msgid "Sheet size"
+msgstr "Rozmiar arkusza"
+
 #: src/components/history/labels.ts
 msgid "Sheet template added"
 msgstr "Dodano szablon arkusza"
@@ -28751,6 +28795,14 @@ msgstr "Podgląd wydruku etykiety: {0}"
 #: src/components/label-webhook/print-dialog.tsx
 msgid "The label wasn't sent"
 msgstr "Nie wysłano etykiety"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "The labels don't fit the sheet"
+msgstr "Etykiety nie mieszczą się na arkuszu"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "The labels don't fit the sheet. Choose fewer columns or rows."
+msgstr "Etykiety nie mieszczą się na arkuszu. Wybierz mniej kolumn lub wierszy."
 
 #: src/components/mailin/mailbox-settings.tsx
 msgid "The last check failed"

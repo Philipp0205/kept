@@ -21,7 +21,8 @@
  *
  * #695: "Print the place" sits beside the printer, where the stock prints a place, so a batch
  * reprinted or opened on another browser can leave the place out here too. Like the printer it is
- * remembered on this browser (print-place.ts), never stored on the batch.
+ * remembered on this browser (print-place.ts), never stored on the batch. "Print cut lines" is
+ * beside it on a sheet, remembered for that sheet (cut-lines.ts).
  */
 import { isCustomStockKey, isSheet, LABEL_STOCKS, labelStock } from '@kept/shared';
 import { plural } from '@lingui/core/macro';
@@ -31,6 +32,7 @@ import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import { useEffect, useRef, useState } from 'react';
 import { useLabelBatch } from '@/api/capture/queries';
 import { ChevronStartIcon, PrinterIcon, ShareIcon } from '@/components/icons';
+import { setCutLines, takesCutLines, useCutLines } from '@/components/labels/cut-lines';
 import { useLabelMeasure } from '@/components/labels/fit';
 import { useLabelLook } from '@/components/labels/label-look';
 import { LabelLookChoice } from '@/components/labels/label-look-choice';
@@ -40,7 +42,12 @@ import { usePrintPlace } from '@/components/labels/print-place';
 import { NotConfirmedBar, PrintedOkDialog } from '@/components/labels/printed-ok';
 import { useQrContent, useQrEncoder } from '@/components/labels/qr';
 import { LabelSheets } from '@/components/labels/sheet';
-import { DEFAULT_STOCK, PrintPlaceChoice, useStockText } from '@/components/labels/stock-picker';
+import {
+  CutLinesChoice,
+  DEFAULT_STOCK,
+  PrintPlaceChoice,
+  useStockText,
+} from '@/components/labels/stock-picker';
 import {
   calibrationOf,
   rememberedPrinter,
@@ -107,6 +114,7 @@ function PrintLabelsPage() {
   const resolved = own.resolve(wanted);
   // A sheet template deleted since (or one this build doesn't know): the default, said so below.
   const stock = resolved ?? labelStock(DEFAULT_STOCK);
+  const cutLines = useCutLines(stock.key);
   // Until the account's templates are known, a custom stock can't be told from a deleted one.
   const stocksPending = account.isPending || own.isPending;
   const lost = !!data && !stocksPending && !resolved;
@@ -181,6 +189,7 @@ function PrintLabelsPage() {
   const printedOn = data.printedConfirmedAt ? fmt.day(data.printedConfirmedAt) : null;
   const hasPrinters = !!printers.data && printers.data.items.length > 0;
   const placeChoice = cellMetrics(stock).place && data.kind !== 'blank' && look === 'standard';
+  const cutChoice = takesCutLines(stock);
 
   return (
     <>
@@ -238,7 +247,7 @@ function PrintLabelsPage() {
             </Trans>
           </Notice>
         ) : null}
-        {hasPrinters || placeChoice ? (
+        {hasPrinters || placeChoice || cutChoice ? (
           <div className="grid gap-x-6 gap-y-2 sm:flex sm:flex-wrap sm:items-start">
             {hasPrinters ? (
               <div className="grid gap-1 sm:max-w-sm sm:flex-1">
@@ -269,6 +278,14 @@ function PrintLabelsPage() {
                 <PrintPlaceChoice />
               </div>
             ) : null}
+            {cutChoice ? (
+              <div className="sm:max-w-sm sm:flex-1">
+                <CutLinesChoice
+                  isSelected={cutLines}
+                  onChange={(on) => setCutLines(stock.key, on)}
+                />
+              </div>
+            ) : null}
           </div>
         ) : null}
         {/* Side by side from sm, so the sticky bar leaves room for the sheet. */}
@@ -291,6 +308,7 @@ function PrintLabelsPage() {
         encode={encode}
         measure={measure}
         calibration={calibrationOf(printer)}
+        cutLines={cutLines}
       />
       <PrintedOkDialog
         batch={data}

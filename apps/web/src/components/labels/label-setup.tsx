@@ -10,8 +10,11 @@
  * it prints; its list filters by whether it corrects anything. Whoever may print labels in one of
  * the account's locations makes and changes them (owners, admins and members); owners and admins
  * delete them; viewers read them.
+ *
+ * Whether a sheet prints its cut lines is chosen in its form but not saved with it: it is
+ * remembered on this browser once the template has its id (cut-lines.ts).
  */
-import { contentForCell } from '@kept/shared';
+import { contentForCell, customStockKey } from '@kept/shared';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -41,15 +44,22 @@ import { toast } from '@/components/ui/toast';
 import { useFormat } from '@/lib/format';
 import { useLengths } from '@/lib/units';
 import { type ListState, useListState } from '@/lib/url-state';
+import { rememberedCutLines, setCutLines } from './cut-lines';
 import { showFigure } from './number-input';
 import { EMPTY_PRINTER, type PrinterDraft, PrinterEditor } from './printer-editor';
-import { draftOf, EMPTY_SHEET, type SheetDraft, SheetEditor } from './sheet-editor';
+import { cutLinesOf, draftOf, EMPTY_SHEET, type SheetDraft, SheetEditor } from './sheet-editor';
 import { rememberedStock } from './stock-picker';
 
 export type LabelSetupTab = 'sheets' | 'printers';
 
 type Editing =
-  | { kind: 'sheet'; row: LabelTemplate | null; draft: SheetDraft }
+  | {
+      kind: 'sheet';
+      row: LabelTemplate | null;
+      draft: SheetDraft;
+      /** "Print cut lines"; null on a new sheet until ticked by hand (`cutLinesOf`). */
+      cutLines: boolean | null;
+    }
   | { kind: 'printer'; row: PrinterProfile | null; draft: PrinterDraft };
 
 /** "What didn't add up", from the server's 400, in the person's words. */
@@ -119,11 +129,16 @@ export function LabelSetup({
     void qc.invalidateQueries({ queryKey: captureKeys.labels.printers(accountId) });
   };
   const saveSheet = useMutation({
-    mutationFn: async (vars: { row: LabelTemplate | null; sheet: LabelTemplateBody }) =>
+    mutationFn: async (vars: {
+      row: LabelTemplate | null;
+      sheet: LabelTemplateBody;
+      cutLines: boolean;
+    }) =>
       vars.row
         ? captureApi.updateLabelTemplate(vars.row.id, vars.row.rowVersion, vars.sheet)
         : captureApi.createLabelTemplate(accountId, vars.sheet),
-    onSuccess: () => {
+    onSuccess: (saved, vars) => {
+      setCutLines(customStockKey(saved.id), vars.cutLines);
       refresh();
       setEditing(null);
       toast({ title: t`Sheet template saved`, tone: 'ok' });
@@ -153,7 +168,15 @@ export function LabelSetup({
             saveSheet.reset();
             setEditing(null);
           }}
-          onSave={(sheet) => saveSheet.mutate({ row: editing.row, sheet })}
+          cutLines={editing.cutLines}
+          onCutLines={(cutLines) => setEditing({ ...editing, cutLines })}
+          onSave={(sheet) =>
+            saveSheet.mutate({
+              row: editing.row,
+              sheet,
+              cutLines: cutLinesOf(editing.cutLines, draftOf(sheet)),
+            })
+          }
         />
       </Section>
     );
@@ -305,7 +328,7 @@ function SheetList({ scope, canWrite, onEdit, onChanged }: ListProps) {
           size="small"
           variant="secondary"
           className="justify-self-start"
-          onPress={() => onEdit({ kind: 'sheet', row: null, draft: EMPTY_SHEET })}
+          onPress={() => onEdit({ kind: 'sheet', row: null, draft: EMPTY_SHEET, cutLines: null })}
         >
           <Trans>New sheet template</Trans>
         </Button>
@@ -345,7 +368,14 @@ function SheetList({ scope, canWrite, onEdit, onChanged }: ListProps) {
                   <Button
                     size="small"
                     variant="ghost"
-                    onPress={() => onEdit({ kind: 'sheet', row: s, draft: draftOf(s) })}
+                    onPress={() =>
+                      onEdit({
+                        kind: 'sheet',
+                        row: s,
+                        draft: draftOf(s),
+                        cutLines: rememberedCutLines(customStockKey(s.id)),
+                      })
+                    }
                   >
                     <Trans>Edit</Trans>
                   </Button>
@@ -358,6 +388,7 @@ function SheetList({ scope, canWrite, onEdit, onChanged }: ListProps) {
                         kind: 'sheet',
                         row: null,
                         draft: { ...draftOf(s), name: copy.slice(0, 80) },
+                        cutLines: rememberedCutLines(customStockKey(s.id)),
                       });
                     }}
                   >
