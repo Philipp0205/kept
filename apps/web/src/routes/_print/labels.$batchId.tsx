@@ -32,6 +32,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useLabelBatch } from '@/api/capture/queries';
 import { ChevronStartIcon, PrinterIcon, ShareIcon } from '@/components/icons';
 import { useLabelMeasure } from '@/components/labels/fit';
+import { useLabelLook } from '@/components/labels/label-look';
+import { LabelLookChoice } from '@/components/labels/label-look-choice';
 import { cellMetrics, perPage } from '@/components/labels/layout';
 import { labelPngs, shareOrDownload } from '@/components/labels/png';
 import { usePrintPlace } from '@/components/labels/print-place';
@@ -87,6 +89,7 @@ function PrintLabelsPage() {
   const encode = useQrEncoder();
   const qr = useQrContent();
   const place = usePrintPlace();
+  const look = useLabelLook();
   const { measure, ready } = useLabelMeasure();
   const [asking, setAsking] = useState(false);
   const [printedHere, setPrintedHere] = useState(false);
@@ -138,7 +141,7 @@ function PrintLabelsPage() {
   const [shareable] = useState(() => canShareType('kept-label.png', 'image/png'));
   const prepared = useQuery({
     // What the QR holds is in the key, so a new choice makes new PNGs.
-    queryKey: ['labels', 'pngs', batchId, stock.key, qr, place, batch.dataUpdatedAt],
+    queryKey: ['labels', 'pngs', batchId, stock.key, qr, place, look, batch.dataUpdatedAt],
     queryFn: () => labelPngs(stock, data?.labels ?? []),
     enabled: shareable && !!data && data.labels.length > 0,
     staleTime: Number.POSITIVE_INFINITY,
@@ -177,7 +180,7 @@ function PrintLabelsPage() {
   const stockTitle = stockText(stock).title;
   const printedOn = data.printedConfirmedAt ? fmt.day(data.printedConfirmedAt) : null;
   const hasPrinters = !!printers.data && printers.data.items.length > 0;
-  const placeChoice = cellMetrics(stock).place && data.kind !== 'blank';
+  const placeChoice = cellMetrics(stock).place && data.kind !== 'blank' && look === 'standard';
 
   return (
     <>
@@ -268,6 +271,8 @@ function PrintLabelsPage() {
             ) : null}
           </div>
         ) : null}
+        {/* Side by side from sm, so the sticky bar leaves room for the sheet. */}
+        <LabelLookChoice className="sm:grid-cols-3 sm:[&>:first-child]:col-span-3" />
         <p className="m-0 text-small text-ink-2">
           {isSheet(stock) ? (
             <Trans>

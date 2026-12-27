@@ -6002,6 +6002,10 @@ msgstr "Fahrrad"
 msgid "Bistro set"
 msgstr "Bistro-Set"
 
+#: src/components/labels/label-look-choice.tsx
+msgid "Blank"
+msgstr "Leer"
+
 #: src/components/capture/recognised.tsx
 #: src/components/scan/claim-sheet.tsx
 #: src/components/things/move-scan.tsx
@@ -10496,6 +10500,10 @@ msgid "Each label or nameplate photo"
 msgstr "Jedes Foto eines Etiketts oder Typenschilds"
 
 #: src/components/labels/start-cell.tsx
+msgid "Each label: blank"
+msgstr "Jedes Etikett: leer"
+
+#: src/components/labels/start-cell.tsx
 msgid "Each label: QR code and short ID"
 msgstr "Jedes Etikett: QR-Code und Kurz-ID"
 
@@ -10504,8 +10512,16 @@ msgid "Each label: QR code and short ID. The codes are made when you print."
 msgstr "Jedes Etikett: QR-Code und Kurz-ID. Die Codes entstehen beim Drucken."
 
 #: src/components/labels/start-cell.tsx
+msgid "Each label: QR code only, the rest free for handwriting"
+msgstr "Jedes Etikett: nur der QR-Code, der Rest frei zum Beschriften von Hand"
+
+#: src/components/labels/start-cell.tsx
 msgid "Each label: QR code, name, where it is and short ID"
 msgstr "Jedes Etikett: QR-Code, Name, Ort und Kurz-ID"
+
+#: src/components/labels/start-cell.tsx
+msgid "Each label: short ID only, the rest free for handwriting"
+msgstr "Jedes Etikett: nur die Kurz-ID, der Rest frei zum Beschriften von Hand"
 
 #: src/components/admin/embeddings-source.tsx
 msgid "Each location's AI"
@@ -11290,6 +11306,10 @@ msgstr "Alle"
 #: src/components/inbox/inbox-list.tsx
 msgid "Everyone's, {0}"
 msgstr "Alle, {0}"
+
+#: src/components/labels/label-look-choice.tsx
+msgid "Everything"
+msgstr "Alles"
 
 #: src/components/app-shell.tsx
 #: src/components/hints/hint-copy.ts
@@ -19977,6 +19997,10 @@ msgstr "Noch nichts auf diesem Telefon. Öffne Kept einmal online, um deine Orte
 msgid "Nothing on this server is backed up. Choose where backups go (another disk, an S3 bucket or an SFTP server) and a password in Backups."
 msgstr "Nichts auf diesem Server ist gesichert. Wähle unter Sicherungen, wohin sie gehen (eine andere Festplatte, ein S3-Bucket oder ein SFTP-Server), und ein Passwort."
 
+#: src/components/labels/label-look-choice.tsx
+msgid "Nothing printed: empty labels to fill in by hand."
+msgstr "Nichts gedruckt: leere Etiketten zum Beschriften von Hand."
+
 #: src/routes/_app/expiring.tsx
 msgid "Nothing runs out soon"
 msgstr "Nichts läuft bald ab"
@@ -20748,6 +20772,10 @@ msgstr "Nur der Eigentümer des Heimatstandorts von {who} oder wer das Konto ers
 #: src/components/registries/secret-policy-sheet.tsx
 msgid "Only the owner of a location sets its secret policies."
 msgstr "Nur der Eigentümer eines Standorts legt dessen Richtlinien für Geheimes fest."
+
+#: src/components/labels/label-look-choice.tsx
+msgid "Only the QR code; the rest stays free for handwriting."
+msgstr "Nur der QR-Code; der Rest bleibt frei zum Beschriften von Hand."
 
 #: src/components/vehicles/change-unit.tsx
 msgid "Only the unit's name changes. The readings stay as they are."
@@ -23027,6 +23055,10 @@ msgstr "Zurück zu den anderen legen"
 msgid "QR code and short ID"
 msgstr "QR-Code und Kurz-ID"
 
+#: src/components/labels/label-look-choice.tsx
+msgid "QR code and writing space"
+msgstr "QR-Code und Platz zum Schreiben"
+
 #: src/routes/_app/settings.location.$id.invite.tsx
 msgid "QR code for the invite link"
 msgstr "QR-Code für den Einladungslink"
@@ -23039,6 +23071,10 @@ msgstr "QR-Code für deine Authenticator-App"
 #: src/components/labels/stock-picker.tsx
 msgid "QR code, short ID, name and place"
 msgstr "QR-Code, Kurz-ID, Name und Ort"
+
+#: src/components/labels/label-look-choice.tsx
+msgid "QR code, short ID, name and place, as usual."
+msgstr "QR-Code, Kurz-ID, Name und Ort, wie gewohnt."
 
 #: src/components/reports/print-sheet.tsx
 msgid "QR codes"
@@ -32470,6 +32506,10 @@ msgstr "Was die Datei enthalten kann"
 #: src/components/import/stepper.tsx
 msgid "What the import will do"
 msgstr "Was der Import tun wird"
+
+#: src/components/labels/label-look-choice.tsx
+msgid "What the label shows"
+msgstr "Was das Etikett zeigt"
 
 #: src/components/vehicles/change-unit.tsx
 msgid "What to change"

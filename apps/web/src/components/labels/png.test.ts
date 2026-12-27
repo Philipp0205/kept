@@ -14,6 +14,7 @@ import type { LabelCellContent } from '@/api/capture/types';
 import { readPrintedCode } from '@/camera/printed-code/recognise';
 import { drawText, plane } from '@/test/font-raster';
 import { loadMono, loadSans } from '@/test/printed-code-glyphs';
+import { resetLabelLook, setLabelLook } from './label-look';
 import { drawLabel, type LabelContext, labelPixelSize, labelPngs } from './png';
 import { resetPrintPlace, setPrintPlace } from './print-place';
 import { qrMatrix } from './qr';
@@ -186,6 +187,7 @@ describe('drawLabel', () => {
 describe('labelPngs', () => {
   afterEach(() => {
     resetPrintPlace();
+    resetLabelLook();
     vi.unstubAllGlobals();
   });
 
@@ -220,6 +222,14 @@ describe('labelPngs', () => {
     expect(off).not.toContain('Garage');
     expect(off).toContain('7KQ‑4MZ');
     expect(off).toContain(label().name);
+  });
+
+  it('follows "What the label shows": no text with the QR alone, nor on a blank label', async () => {
+    const stock = labelStock('thermal_50x30');
+    for (const look of ['qr', 'blank'] as const) {
+      setLabelLook(look);
+      expect(await pngTexts(stock, [label()])).toEqual(['']);
+    }
   });
 });
 

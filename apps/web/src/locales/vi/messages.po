@@ -6002,6 +6002,10 @@ msgstr "Xe đạp"
 msgid "Bistro set"
 msgstr "Bộ bàn ghế bistro"
 
+#: src/components/labels/label-look-choice.tsx
+msgid "Blank"
+msgstr "Trống"
+
 #: src/components/capture/recognised.tsx
 #: src/components/scan/claim-sheet.tsx
 #: src/components/things/move-scan.tsx
@@ -10496,6 +10500,10 @@ msgid "Each label or nameplate photo"
 msgstr "Mỗi ảnh nhãn hoặc tem thông số"
 
 #: src/components/labels/start-cell.tsx
+msgid "Each label: blank"
+msgstr "Mỗi nhãn: trống"
+
+#: src/components/labels/start-cell.tsx
 msgid "Each label: QR code and short ID"
 msgstr "Mỗi nhãn: mã QR và ID ngắn"
 
@@ -10504,8 +10512,16 @@ msgid "Each label: QR code and short ID. The codes are made when you print."
 msgstr "Mỗi nhãn: mã QR và ID ngắn. Các mã được tạo khi bạn in."
 
 #: src/components/labels/start-cell.tsx
+msgid "Each label: QR code only, the rest free for handwriting"
+msgstr "Mỗi nhãn: chỉ mã QR, phần còn lại để trống để viết tay"
+
+#: src/components/labels/start-cell.tsx
 msgid "Each label: QR code, name, where it is and short ID"
 msgstr "Mỗi nhãn: mã QR, tên, vị trí và ID ngắn"
+
+#: src/components/labels/start-cell.tsx
+msgid "Each label: short ID only, the rest free for handwriting"
+msgstr "Mỗi nhãn: chỉ ID ngắn, phần còn lại để trống để viết tay"
 
 #: src/components/admin/embeddings-source.tsx
 msgid "Each location's AI"
@@ -11290,6 +11306,10 @@ msgstr "Của mọi người"
 #: src/components/inbox/inbox-list.tsx
 msgid "Everyone's, {0}"
 msgstr "Của mọi người, {0}"
+
+#: src/components/labels/label-look-choice.tsx
+msgid "Everything"
+msgstr "Tất cả"
 
 #: src/components/app-shell.tsx
 #: src/components/hints/hint-copy.ts
@@ -19977,6 +19997,10 @@ msgstr "Chưa có gì trên điện thoại này. Hãy mở Kept một lần khi
 msgid "Nothing on this server is backed up. Choose where backups go (another disk, an S3 bucket or an SFTP server) and a password in Backups."
 msgstr "Không có gì trên máy chủ này được sao lưu. Chọn nơi lưu bản sao lưu (một ổ đĩa khác, một bucket S3 hoặc một máy chủ SFTP) và mật khẩu trong Sao lưu."
 
+#: src/components/labels/label-look-choice.tsx
+msgid "Nothing printed: empty labels to fill in by hand."
+msgstr "Không in gì: nhãn trống để điền bằng tay."
+
 #: src/routes/_app/expiring.tsx
 msgid "Nothing runs out soon"
 msgstr "Không có gì sắp hết hạn"
@@ -20748,6 +20772,10 @@ msgstr "Chỉ chủ sở hữu địa điểm nhà của {who}, hoặc người 
 #: src/components/registries/secret-policy-sheet.tsx
 msgid "Only the owner of a location sets its secret policies."
 msgstr "Chỉ chủ sở hữu của một địa điểm mới đặt chính sách cho các trường bí mật của nó."
+
+#: src/components/labels/label-look-choice.tsx
+msgid "Only the QR code; the rest stays free for handwriting."
+msgstr "Chỉ có mã QR; phần còn lại để trống để viết tay."
 
 #: src/components/vehicles/change-unit.tsx
 msgid "Only the unit's name changes. The readings stay as they are."
@@ -23027,6 +23055,10 @@ msgstr "Đặt chúng lại cùng với phần còn lại"
 msgid "QR code and short ID"
 msgstr "Mã QR và ID ngắn"
 
+#: src/components/labels/label-look-choice.tsx
+msgid "QR code and writing space"
+msgstr "Mã QR và chỗ để viết"
+
 #: src/routes/_app/settings.location.$id.invite.tsx
 msgid "QR code for the invite link"
 msgstr "Mã QR cho liên kết mời"
@@ -23039,6 +23071,10 @@ msgstr "Mã QR cho ứng dụng xác thực của bạn"
 #: src/components/labels/stock-picker.tsx
 msgid "QR code, short ID, name and place"
 msgstr "Mã QR, ID ngắn, tên và vị trí"
+
+#: src/components/labels/label-look-choice.tsx
+msgid "QR code, short ID, name and place, as usual."
+msgstr "Mã QR, ID ngắn, tên và vị trí, như thường lệ."
 
 #: src/components/reports/print-sheet.tsx
 msgid "QR codes"
@@ -32470,6 +32506,10 @@ msgstr "Tệp có thể chứa gì"
 #: src/components/import/stepper.tsx
 msgid "What the import will do"
 msgstr "Quá trình nhập sẽ làm gì"
+
+#: src/components/labels/label-look-choice.tsx
+msgid "What the label shows"
+msgstr "Nội dung trên nhãn"
 
 #: src/components/vehicles/change-unit.tsx
 msgid "What to change"

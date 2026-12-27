@@ -6002,6 +6002,10 @@ msgstr "Bicicleta"
 msgid "Bistro set"
 msgstr "Conjunto de bistró"
 
+#: src/components/labels/label-look-choice.tsx
+msgid "Blank"
+msgstr "En blanco"
+
 #: src/components/capture/recognised.tsx
 #: src/components/scan/claim-sheet.tsx
 #: src/components/things/move-scan.tsx
@@ -10496,6 +10500,10 @@ msgid "Each label or nameplate photo"
 msgstr "Cada foto de etiqueta o placa"
 
 #: src/components/labels/start-cell.tsx
+msgid "Each label: blank"
+msgstr "Cada etiqueta: en blanco"
+
+#: src/components/labels/start-cell.tsx
 msgid "Each label: QR code and short ID"
 msgstr "Cada etiqueta: código QR y ID corto"
 
@@ -10504,8 +10512,16 @@ msgid "Each label: QR code and short ID. The codes are made when you print."
 msgstr "Cada etiqueta: código QR y ID corto. Los códigos se crean al imprimir."
 
 #: src/components/labels/start-cell.tsx
+msgid "Each label: QR code only, the rest free for handwriting"
+msgstr "Cada etiqueta: solo el código QR, el resto libre para escribir a mano"
+
+#: src/components/labels/start-cell.tsx
 msgid "Each label: QR code, name, where it is and short ID"
 msgstr "Cada etiqueta: código QR, nombre, dónde está y ID corto"
+
+#: src/components/labels/start-cell.tsx
+msgid "Each label: short ID only, the rest free for handwriting"
+msgstr "Cada etiqueta: solo el ID corto, el resto libre para escribir a mano"
 
 #: src/components/admin/embeddings-source.tsx
 msgid "Each location's AI"
@@ -11290,6 +11306,10 @@ msgstr "De todos"
 #: src/components/inbox/inbox-list.tsx
 msgid "Everyone's, {0}"
 msgstr "De todos, {0}"
+
+#: src/components/labels/label-look-choice.tsx
+msgid "Everything"
+msgstr "Todo"
 
 #: src/components/app-shell.tsx
 #: src/components/hints/hint-copy.ts
@@ -19977,6 +19997,10 @@ msgstr "Aún no hay nada en este teléfono. Abre Kept una vez con conexión para
 msgid "Nothing on this server is backed up. Choose where backups go (another disk, an S3 bucket or an SFTP server) and a password in Backups."
 msgstr "Nada en este servidor está respaldado. Elige dónde van las copias de seguridad (otro disco, un depósito S3 o un servidor SFTP) y una contraseña en Copias de seguridad."
 
+#: src/components/labels/label-look-choice.tsx
+msgid "Nothing printed: empty labels to fill in by hand."
+msgstr "No se imprime nada: etiquetas vacías para rellenar a mano."
+
 #: src/routes/_app/expiring.tsx
 msgid "Nothing runs out soon"
 msgstr "Nada vence pronto"
@@ -20748,6 +20772,10 @@ msgstr "Solo el propietario de la ubicación principal de {who}, o quien creó l
 #: src/components/registries/secret-policy-sheet.tsx
 msgid "Only the owner of a location sets its secret policies."
 msgstr "Solo el propietario de una ubicación establece sus políticas secretas."
+
+#: src/components/labels/label-look-choice.tsx
+msgid "Only the QR code; the rest stays free for handwriting."
+msgstr "Solo el código QR; el resto queda libre para escribir a mano."
 
 #: src/components/vehicles/change-unit.tsx
 msgid "Only the unit's name changes. The readings stay as they are."
@@ -23027,6 +23055,10 @@ msgstr "Ponlos de vuelta con el resto"
 msgid "QR code and short ID"
 msgstr "Código QR e ID corto"
 
+#: src/components/labels/label-look-choice.tsx
+msgid "QR code and writing space"
+msgstr "Código QR y espacio para escribir"
+
 #: src/routes/_app/settings.location.$id.invite.tsx
 msgid "QR code for the invite link"
 msgstr "Código QR para el enlace de invitación"
@@ -23039,6 +23071,10 @@ msgstr "Código QR para tu app de autenticación"
 #: src/components/labels/stock-picker.tsx
 msgid "QR code, short ID, name and place"
 msgstr "Código QR, ID corto, nombre y lugar"
+
+#: src/components/labels/label-look-choice.tsx
+msgid "QR code, short ID, name and place, as usual."
+msgstr "Código QR, ID corto, nombre y lugar, como siempre."
 
 #: src/components/reports/print-sheet.tsx
 msgid "QR codes"
@@ -32470,6 +32506,10 @@ msgstr "Qué puede contener el archivo"
 #: src/components/import/stepper.tsx
 msgid "What the import will do"
 msgstr "Qué hará la importación"
+
+#: src/components/labels/label-look-choice.tsx
+msgid "What the label shows"
+msgstr "Qué muestra la etiqueta"
 
 #: src/components/vehicles/change-unit.tsx
 msgid "What to change"

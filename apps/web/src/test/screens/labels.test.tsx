@@ -11,6 +11,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { LabelBatch } from '@/api/capture/types';
 import { INV_IDS } from '@/api/inventory/mock/fixtures';
 import { IDS, ownerScenario } from '@/api/mock/fixtures';
+import { resetLabelLook } from '@/components/labels/label-look';
 import { resetPrintPlace } from '@/components/labels/print-place';
 import { FSI, PDI } from '@/lib/bidi';
 import { expectLogicalOnly } from '@/test/render';
@@ -46,6 +47,9 @@ afterEach(() => {
   // "Print the place" is remembered on this browser: each test starts with it on.
   localStorage.removeItem('kept.labels.place');
   resetPrintPlace();
+  // And "What the label shows": each test starts with the whole label.
+  localStorage.removeItem('kept.labels.look');
+  resetLabelLook();
 });
 
 type User = Awaited<ReturnType<typeof renderApp>>['user'];
@@ -227,6 +231,33 @@ describe('the batch builder', () => {
     expect(await screen.findByRole('button', { name: 'Print 24 labels' })).toBeEnabled();
     expect(screen.getByText('A4 sheet, 24 labels')).toBeInTheDocument();
     expect(printPlace()).toBeNull();
+  });
+
+  it('"What the label shows" changes the preview, and hides what no longer applies', async () => {
+    const state = ownerScenario();
+    const box = state.inventory.things.find((x) => x.id === T.box3);
+    if (!box) throw new Error('no box');
+    box.name = 'Storage box for the winter clothes '.repeat(6).trim();
+    const { user } = await renderApp(`/labels?loc=${IDS.home}&things=${T.box3}`, { state });
+    await screen.findByRole('button', { name: 'Print 1 label' });
+    await pickStock(user, /40 × 30 mm roll/);
+    const tooLong = () => screen.queryByRole('region', { name: /too long for this label/ });
+    const label = () => document.querySelector('div[data-slot="label"]') as HTMLElement;
+    await waitFor(() => expect(tooLong()).not.toBeNull());
+    expect(printPlace()).toBeChecked();
+
+    await user.click(screen.getByRole('radio', { name: /^QR code and writing space/ }));
+    expect(tooLong()).toBeNull();
+    expect(printPlace()).toBeNull();
+    expect(label().querySelector('[data-slot="label-qr"] path')).not.toBeNull();
+    expect(label().textContent).toBe('');
+
+    await user.click(screen.getByRole('radio', { name: /^Blank/ }));
+    expect(label()).toBeEmptyDOMElement();
+
+    await user.click(screen.getByRole('radio', { name: /^Everything/ }));
+    expect(tooLong()).not.toBeNull();
+    expect(printPlace()).toBeChecked();
   });
 });
 
@@ -781,6 +812,21 @@ describe('the print view', () => {
     expect(within(sheet).getByText('كابل HDMI')).toBeInTheDocument();
     // Remembered on this browser, for the builder and the next print.
     expect(localStorage.getItem('kept.labels.place')).toBe('off');
+  });
+
+  it('offers "What the label shows" for a reprint, outside the print itself', async () => {
+    const state = ownerScenario();
+    state.capture.labelBatches.unshift(batch());
+    const { user } = await renderApp('/labels/01926f00-0000-7000-8000-000000100099', { state });
+    const sheet = await screen.findByRole('region', { name: 'Sheet 1 of 1' });
+    const choice = screen.getByRole('radiogroup', { name: 'What the label shows' });
+    expect(choice.closest('header')).toHaveClass('print:hidden');
+    await user.click(within(choice).getByRole('radio', { name: /^QR code and writing space/ }));
+    await waitFor(() => expect(sheet.querySelector('[data-slot="label-qr"] path')).not.toBeNull());
+    expect(sheet.textContent).toBe('');
+    expect(printPlace()).toBeNull();
+    await user.click(within(choice).getByRole('radio', { name: /^Blank/ }));
+    expect(sheet.querySelector('[data-slot="label"]')).toBeEmptyDOMElement();
   });
 
   it('a blank batch has no "Print the place" in the print view (#695)', async () => {

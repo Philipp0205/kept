@@ -6002,6 +6002,10 @@ msgstr "Велосипед"
 msgid "Bistro set"
 msgstr "Бістро-комплект"
 
+#: src/components/labels/label-look-choice.tsx
+msgid "Blank"
+msgstr "Порожня"
+
 #: src/components/capture/recognised.tsx
 #: src/components/scan/claim-sheet.tsx
 #: src/components/things/move-scan.tsx
@@ -10496,6 +10500,10 @@ msgid "Each label or nameplate photo"
 msgstr "Кожне фото етикетки або таблички з назвою"
 
 #: src/components/labels/start-cell.tsx
+msgid "Each label: blank"
+msgstr "Кожна етикетка: порожня"
+
+#: src/components/labels/start-cell.tsx
 msgid "Each label: QR code and short ID"
 msgstr "Кожна етикетка: QR-код і короткий ID"
 
@@ -10504,8 +10512,16 @@ msgid "Each label: QR code and short ID. The codes are made when you print."
 msgstr "Кожна етикетка: QR-код і короткий ID. Коди створюються, коли ви друкуєте."
 
 #: src/components/labels/start-cell.tsx
+msgid "Each label: QR code only, the rest free for handwriting"
+msgstr "Кожна етикетка: лише QR-код, решта вільна для написів від руки"
+
+#: src/components/labels/start-cell.tsx
 msgid "Each label: QR code, name, where it is and short ID"
 msgstr "Кожна етикетка: QR-код, назва, місце розташування та короткий ID"
+
+#: src/components/labels/start-cell.tsx
+msgid "Each label: short ID only, the rest free for handwriting"
+msgstr "Кожна етикетка: лише короткий ID, решта вільна для написів від руки"
 
 #: src/components/admin/embeddings-source.tsx
 msgid "Each location's AI"
@@ -11290,6 +11306,10 @@ msgstr "Усіх"
 #: src/components/inbox/inbox-list.tsx
 msgid "Everyone's, {0}"
 msgstr "Усіх, {0}"
+
+#: src/components/labels/label-look-choice.tsx
+msgid "Everything"
+msgstr "Усе"
 
 #: src/components/app-shell.tsx
 #: src/components/hints/hint-copy.ts
@@ -19977,6 +19997,10 @@ msgstr "На цьому телефоні ще нічого немає. Відк�
 msgid "Nothing on this server is backed up. Choose where backups go (another disk, an S3 bucket or an SFTP server) and a password in Backups."
 msgstr "Нічого на цьому сервері не резервується. Оберіть, куди зберігати резервні копії (інший диск, S3-бакет чи SFTP-сервер), і пароль у розділі «Резервні копії»."
 
+#: src/components/labels/label-look-choice.tsx
+msgid "Nothing printed: empty labels to fill in by hand."
+msgstr "Нічого не друкується: порожні етикетки, які можна заповнити від руки."
+
 #: src/routes/_app/expiring.tsx
 msgid "Nothing runs out soon"
 msgstr "Нічого не закінчується найближчим часом"
@@ -20748,6 +20772,10 @@ msgstr "Лише власник домашньої локації {who} або �
 #: src/components/registries/secret-policy-sheet.tsx
 msgid "Only the owner of a location sets its secret policies."
 msgstr "Лише власник локації встановлює її політики щодо секретів."
+
+#: src/components/labels/label-look-choice.tsx
+msgid "Only the QR code; the rest stays free for handwriting."
+msgstr "Лише QR-код; решта залишається вільною для написів від руки."
 
 #: src/components/vehicles/change-unit.tsx
 msgid "Only the unit's name changes. The readings stay as they are."
@@ -23027,6 +23055,10 @@ msgstr "Покладіть їх назад разом із рештою"
 msgid "QR code and short ID"
 msgstr "QR-код і короткий ID"
 
+#: src/components/labels/label-look-choice.tsx
+msgid "QR code and writing space"
+msgstr "QR-код і місце для письма"
+
 #: src/routes/_app/settings.location.$id.invite.tsx
 msgid "QR code for the invite link"
 msgstr "QR-код посилання із запрошенням"
@@ -23039,6 +23071,10 @@ msgstr "QR-код для вашого застосунку-автентифік�
 #: src/components/labels/stock-picker.tsx
 msgid "QR code, short ID, name and place"
 msgstr "QR-код, короткий ID, назва й місце"
+
+#: src/components/labels/label-look-choice.tsx
+msgid "QR code, short ID, name and place, as usual."
+msgstr "QR-код, короткий ID, назва й місце, як зазвичай."
 
 #: src/components/reports/print-sheet.tsx
 msgid "QR codes"
@@ -32470,6 +32506,10 @@ msgstr "Що може містити файл"
 #: src/components/import/stepper.tsx
 msgid "What the import will do"
 msgstr "Що зробить імпорт"
+
+#: src/components/labels/label-look-choice.tsx
+msgid "What the label shows"
+msgstr "Що показує етикетка"
 
 #: src/components/vehicles/change-unit.tsx
 msgid "What to change"
