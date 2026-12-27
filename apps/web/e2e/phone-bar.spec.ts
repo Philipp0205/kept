@@ -80,6 +80,7 @@ for (const [name, init] of [
     const { context, page } = await person(browser, IBRAHIM, init);
     await page.goto('/settings/account/labels');
     await page.getByRole('button', { name: 'New sheet template' }).click();
+    await page.getByRole('button', { name: 'Advanced' }).click();
     const field = page.getByRole('textbox', { name: 'Gap down' });
     await expect(field).toBeVisible();
     // The field at the very bottom of the screen, under the bar.
