@@ -14,7 +14,9 @@
  * map doesn't draw.
  *
  * On a phone what's in it comes first, right under the breadcrumb and the layout switch; the
- * cover photo, "Add here", the fields and the counts follow it.
+ * cover photo, "Add here", the fields and the counts follow it. Its places and boxes are large
+ * cards there, to walk from the room to the shelf to the box (components/places/walk.tsx), and the
+ * breadcrumb is one line that scrolls sideways.
  */
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useMutation } from '@tanstack/react-query';
@@ -383,6 +385,7 @@ function PlaceBody({ place, location }: { place: PlaceView; location: LocationDe
         key="contents"
         parent={{ kind: 'place', id: place.id, locationId: location.id, name }}
         canEdit={canEdit}
+        walk={contentsFirst}
         empty={
           <EmptyState icon={<BoxIcon />} title={<Trans>Nothing here yet</Trans>}>
             {canEdit ? (
@@ -443,6 +446,7 @@ function PlaceBody({ place, location }: { place: PlaceView; location: LocationDe
             location={{ id: location.id, name: locationName, address: locationAddress(location) }}
             path={place.path.slice(0, -1)}
             current={name}
+            oneLine={contentsFirst}
           />
         </div>
         <div className="flex flex-wrap items-center gap-2 text-small text-ink-2">

@@ -155,6 +155,7 @@ msgstr "{0, plural, one {# scatolone ancora da disimballare} other {# scatoloni 
 #. placeholder {0}: holds.boxes
 #: src/components/home/floor-plan.tsx
 #: src/components/moving/moves-screen.tsx
+#: src/components/places/walk.tsx
 msgid "{0, plural, one {# box} other {# boxes}}"
 msgstr "{0, plural, one {# scatolone} other {# scatoloni}}"
 
@@ -464,6 +465,7 @@ msgstr "{0, plural, one {# oggetto lo usa} other {# oggetti lo usano}}"
 #: src/components/places/compartments.tsx
 #: src/components/places/contents-list.tsx
 #: src/components/places/trash-contents-dialog.tsx
+#: src/components/places/walk.tsx
 #: src/components/registries/impact-preview.tsx
 #: src/components/registries/type-tree.tsx
 #: src/components/scan/session/session-screen.tsx
@@ -2399,6 +2401,7 @@ msgid "{things, plural, one {# thing still has its Homebox asset ID.} other {# t
 msgstr "{things, plural, one {# oggetto ha ancora il suo ID risorsa di Homebox.} other {# oggetti hanno ancora il loro ID risorsa di Homebox.}}"
 
 #: src/components/places/rows.tsx
+#: src/components/places/walk.tsx
 msgid "{things, plural, one {# thing} other {# things}}"
 msgstr "{things, plural, one {# oggetto} other {# oggetti}}"
 
@@ -10764,6 +10767,7 @@ msgstr "vuoto"
 
 #: src/components/places/rack-elevation.tsx
 #: src/components/places/rows.tsx
+#: src/components/places/walk.tsx
 #: src/map/rack-card.tsx
 msgid "Empty"
 msgstr "Vuoto"
@@ -31388,6 +31392,7 @@ msgstr "Senza titolo"
 #: src/components/places/offline-pages.tsx
 #: src/components/places/rows.tsx
 #: src/components/places/unplaced-sort.tsx
+#: src/components/places/walk.tsx
 #: src/components/search/palette.tsx
 #: src/components/search/results.tsx
 #: src/routes/_app/trash.tsx

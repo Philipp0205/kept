@@ -1,0 +1,185 @@
+/**
+ * Walking the house on a phone: a place's page leads with what you would see standing there, its
+ * places and its boxes, as large cards; a tap goes one level in. ContentsList shows them (`walk`),
+ * with the things lying loose as rows under them.
+ *
+ * The cards are in the order they stand on the location map (D237), back to front and left to
+ * right; what nobody arranged follows in the list's own order.
+ */
+import { Plural, Trans } from '@lingui/react/macro';
+import { Link } from '@tanstack/react-router';
+import { type ReactNode, useMemo } from 'react';
+import type { ThingRow } from '@/api/inventory/types';
+import { useLocationMap } from '@/api/map/queries';
+import type { MapView } from '@/api/map/types';
+import { LabelTape } from '@/components/id-chip';
+import { StatusPill } from '@/components/status-pill';
+import { TypeIcon } from '@/components/type-icon';
+import { addressOf } from '@/lib/address';
+import { type holdsOf, useThingsQuery } from './api';
+import type { ContentsParent, Entry, EntryQuery } from './contents-list';
+import { usePlaceName } from './labels';
+import { PlaceIcon } from './place-icon';
+import { PlaceCounts } from './rows';
+import { TemplateMark } from './template-picture';
+
+/** Something to go into: a place or a box. */
+export const isCard = (e: Entry) => e.kind === 'place' || e.thing.isContainer;
+
+const idOf = (e: Entry) => (e.kind === 'place' ? e.place.id : e.thing.id);
+
+/** Centimetres from front to back within which things stand in one row. */
+const ROW_DEPTH = 60;
+
+/** Row by row from the back of the room (the top of the plan), each from left to right. */
+export function standingOrder(
+  cards: Entry[],
+  map: Pick<MapView, 'rooms' | 'nodes'> | undefined,
+): Entry[] {
+  const at = new Map([...(map?.rooms ?? []), ...(map?.nodes ?? [])].map((x) => [x.id, x.layout]));
+  const placed = cards
+    .flatMap((card) => {
+      const layout = at.get(idOf(card));
+      return layout ? [{ card, x: layout.x, z: layout.z }] : [];
+    })
+    .sort((a, b) => a.z - b.z);
+  const rows: (typeof placed)[] = [];
+  for (const p of placed) {
+    const row = rows.at(-1);
+    if (row?.[0] && p.z - row[0].z <= ROW_DEPTH) row.push(p);
+    else rows.push([p]);
+  }
+  return [
+    ...rows.flatMap((row) => row.sort((a, b) => a.x - b.x).map((p) => p.card)),
+    ...cards.filter((card) => !at.get(idOf(card))),
+  ];
+}
+
+/**
+ * A place's contents with its places and boxes first, in standing order; `query` as it is while
+ * `on` is false. Where the contents take more than one page, the boxes are asked for by
+ * themselves, so none waits behind "Load more".
+ */
+export function useWalk(parent: ContentsParent, on: boolean, query: EntryQuery): EntryQuery {
+  const more = on && !!query.data?.pages[0]?.next_cursor;
+  const boxes = useThingsQuery(
+    parent.kind === 'place' ? { placeId: parent.id, container: 1, limit: 200 } : {},
+    more,
+  );
+  const map = useLocationMap(parent.locationId, on).data;
+  return useMemo(() => {
+    if (!on || !query.data) return query;
+    const loaded = query.data.pages.flatMap((pg) => pg.items);
+    const byId = new Map<string, ThingRow>();
+    for (const box of boxes.data?.pages.flatMap((pg) => pg.items) ?? []) byId.set(box.id, box);
+    for (const e of loaded) if (e.kind === 'thing' && isCard(e)) byId.set(e.thing.id, e.thing);
+    const cards = standingOrder(
+      [
+        ...loaded.filter((e) => e.kind === 'place'),
+        ...[...byId.values()].map((thing): Entry => ({ kind: 'thing', thing })),
+      ],
+      map,
+    );
+    return {
+      ...query,
+      isPending: query.isPending || boxes.isLoading,
+      data: {
+        ...query.data,
+        pages: query.data.pages.map((pg, i) => ({
+          ...pg,
+          items: [...(i === 0 ? cards : []), ...pg.items.filter((e) => !isCard(e))],
+        })),
+      },
+    } as EntryQuery;
+  }, [on, query, boxes.data, boxes.isLoading, map]);
+}
+
+/** A place or a box as a card: its photo or icon, its name and what it holds. */
+export function WalkCard({
+  entry,
+  holds,
+  things,
+}: {
+  entry: Entry;
+  /** A place's boxes and things, the places inside it included; null while the tree loads. */
+  holds?: ReturnType<typeof holdsOf>;
+  /** How many things are directly in a box. */
+  things?: number | undefined;
+}) {
+  const nameOf = usePlaceName();
+  if (entry.kind === 'place') {
+    const { place } = entry;
+    return (
+      <Link to="/p/$id" params={{ id: addressOf(place) }} data-walk-card="" className={card}>
+        <Picture url={place.thumbUrl} icon={<PlaceIcon place={place} />}>
+          {place.thumbUrl && place.thumbFromTemplate ? <TemplateMark /> : null}
+        </Picture>
+        <span className={words}>
+          <bdi className={cardName}>{nameOf(place)}</bdi>
+          <span className="text-small text-ink-2">
+            {holds && holds.boxes > 0 ? (
+              <Plural value={holds.boxes} one="# box" other="# boxes" />
+            ) : holds && holds.things > 0 ? (
+              <Plural value={holds.things} one="# thing" other="# things" />
+            ) : (
+              <PlaceCounts place={place} />
+            )}
+          </span>
+        </span>
+      </Link>
+    );
+  }
+  const { thing } = entry;
+  return (
+    <Link to="/t/$id" params={{ id: addressOf(thing) }} data-walk-card="" className={card}>
+      <Picture url={thing.thumbUrl} icon={<TypeIcon icon={thing.type?.icon} />} />
+      <span className={words}>
+        <span className={cardName}>
+          {thing.name ? <bdi>{thing.name}</bdi> : <Trans>Untitled draft</Trans>}
+        </span>
+        {(thing.labelPrinted && thing.shortCode) || thing.derivedState.length ? (
+          <span className="flex flex-wrap items-center gap-1.5">
+            <LabelTape code={thing.shortCode} printed={thing.labelPrinted} />
+            {thing.derivedState.map((s) => (
+              <StatusPill key={s} state={s} lifecycle={thing.lifecycle} />
+            ))}
+          </span>
+        ) : null}
+        {things === undefined ? null : (
+          <span className="text-small text-ink-2">
+            {things > 0 ? (
+              <Plural value={things} one="# thing" other="# things" />
+            ) : (
+              <Trans>Empty</Trans>
+            )}
+          </span>
+        )}
+      </span>
+    </Link>
+  );
+}
+
+const card =
+  'grid h-full content-start text-ink outline-none hover:bg-sunken focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-info';
+const words = 'grid min-w-0 gap-1 px-3 py-2.5';
+const cardName = 'font-semibold text-[15px] leading-snug hyphens-auto [overflow-wrap:anywhere]';
+
+function Picture({
+  url,
+  icon,
+  children,
+}: {
+  url: string | null | undefined;
+  icon: ReactNode;
+  children?: ReactNode;
+}) {
+  return (
+    <span
+      aria-hidden="true"
+      className="relative grid aspect-[2/1] w-full grid-cols-1 grid-rows-1 place-items-center overflow-hidden bg-sunken text-ink-3 [&_svg]:size-10"
+    >
+      {url ? <img src={url} alt="" className="size-full object-cover" /> : icon}
+      {children}
+    </span>
+  );
+}

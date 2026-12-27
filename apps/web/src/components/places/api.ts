@@ -278,6 +278,22 @@ export function subtreeOf(places: PlaceNode[], id: string): Set<string> {
   return out;
 }
 
+/** What is in a place, the places inside it included: its boxes and its things. The things in a box
+ * aren't among them, but whatever holds things counts as a box, so a place with no boxes has all
+ * its things here. Null while the place tree loads. */
+export function holdsOf(
+  places: PlaceNode[],
+  placeId: string,
+): { boxes: number; things: number } | null {
+  const ids = subtreeOf(places, placeId);
+  const inside = places.filter((p) => ids.has(p.id));
+  if (inside.length === 0) return null;
+  return {
+    boxes: inside.reduce((n, p) => n + p.boxCount, 0),
+    things: inside.reduce((n, p) => n + p.thingCount, 0),
+  };
+}
+
 /** The names from the root down to `id`, for a picker row ("Office › Desk drawer"). `nameOf` is
  * `usePlaceName`'s, so the Unplaced area is in the reader's language. */
 export function pathNames(

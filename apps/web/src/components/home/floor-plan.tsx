@@ -22,7 +22,7 @@ import type { MapView } from '@/api/map/types';
 import type { LocationSummary } from '@/api/types';
 import { ChevronEndIcon } from '@/components/icons';
 import { KindIcon } from '@/components/kind-icon';
-import { subtreeOf, usePlaceTree } from '@/components/places/api';
+import { holdsOf, usePlaceTree } from '@/components/places/api';
 import { usePlaceName } from '@/components/places/labels';
 import { Segmented } from '@/components/ui/segmented';
 import { addressOf, locationAddress } from '@/lib/address';
@@ -88,19 +88,6 @@ function MapLink({ location, canArrange }: { location: LocationSummary; canArran
       {canArrange ? <Trans>Arrange the map</Trans> : <Trans>Open the map</Trans>}
     </Link>
   );
-}
-
-/** What is in a room, the places inside it included: its boxes and its things. The things in a box
- * aren't among them, but whatever holds things counts as a box, so a room with no boxes has all its
- * things here. Null while the place tree loads. */
-function holdsOf(places: PlaceNode[], roomId: string): { boxes: number; things: number } | null {
-  const ids = subtreeOf(places, roomId);
-  const inside = places.filter((p) => ids.has(p.id));
-  if (inside.length === 0) return null;
-  return {
-    boxes: inside.reduce((n, p) => n + p.boxCount, 0),
-    things: inside.reduce((n, p) => n + p.thingCount, 0),
-  };
 }
 
 function FloorPlanCard({

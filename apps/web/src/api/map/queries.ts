@@ -33,10 +33,11 @@ export const mapApi = {
     written.post<ApplyPlanResult>(p.floorPlanApply(id), body),
 };
 
-export function useLocationMap(locationId: string) {
+export function useLocationMap(locationId: string, enabled = true) {
   return useQuery({
     queryKey: mapKeys.map(locationId),
     queryFn: () => mapApi.map(locationId),
+    enabled,
   });
 }
 

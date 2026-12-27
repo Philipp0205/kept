@@ -452,6 +452,7 @@ function Loaded({
         <ThingHeader
           onType={can('things.edit') ? () => openSheet('retype') : undefined}
           hideEmptyPhoto={boxPhone}
+          pathOnOneLine={boxFirst && !wide}
         />
         {boxPhone && (can('things.edit') || canLabel) ? (
           <div className="flex gap-2">
