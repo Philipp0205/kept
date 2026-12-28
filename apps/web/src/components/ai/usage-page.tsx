@@ -14,11 +14,17 @@ import { Trans, useLingui } from '@lingui/react/macro';
 import { useQueries } from '@tanstack/react-query';
 import { Link, useNavigate, useSearch } from '@tanstack/react-router';
 import { type ReactNode, useRef } from 'react';
+import { useLocale } from 'react-aria-components';
 import { captureApi, captureKeys, useAiUsage } from '@/api/capture/queries';
 import type { AiScope } from '@/api/capture/types';
 import { useAllLocations } from '@/api/queries';
 import type { LocationSummary } from '@/api/types';
-import { stripTabClass, tabStripClass, useCurrentTabInView } from '@/components/link-tabs';
+import {
+  stripTabClass,
+  tabStripClass,
+  useCurrentTabInView,
+  useEdgeFade,
+} from '@/components/link-tabs';
 import { ErrorState, LoadingRows } from '@/components/page';
 import { DatePicker } from '@/components/ui/date-picker';
 import { Segmented } from '@/components/ui/segmented';
@@ -88,10 +94,12 @@ export function useUsageScopes(locations: LocationSummary[]): ScopeTab[] {
 function ScopeSwitch({ tabs, current }: { tabs: ScopeTab[]; current: string }) {
   const { t } = useLingui();
   const strip = useRef<HTMLDivElement>(null);
-  useCurrentTabInView(strip, current);
+  const rtl = useLocale().direction === 'rtl';
+  useCurrentTabInView(strip, current, rtl);
+  const maskImage = useEdgeFade(strip, rtl, tabs.length);
   return (
     <nav aria-label={t`Whose usage`} className="min-w-0">
-      <div ref={strip} className={tabStripClass}>
+      <div ref={strip} style={maskImage ? { maskImage } : {}} className={tabStripClass}>
         {tabs.map((tab) => (
           <Link
             key={tab.key}
