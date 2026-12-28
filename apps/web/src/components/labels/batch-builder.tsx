@@ -54,6 +54,8 @@ import { useFormat } from '@/lib/format';
 import { labelsTooLong, useLabelMeasure } from './fit';
 import { LabelCell } from './label-cell';
 import { useLabelChoice, type WhichThings } from './label-choice';
+import { useLabelLook } from './label-look';
+import { LabelLookChoice } from './label-look-choice';
 import { cellMetrics, perPage } from './layout';
 import { usePrintPlace } from './print-place';
 import { useQrEncoder } from './qr';
@@ -242,9 +244,11 @@ export function BatchBuilder({
 
   const nothingLeft = nothingToLabel(create.error);
   const place = usePrintPlace();
+  // Names and places print only on the standard label (label-look.ts).
+  const standard = useLabelLook() === 'standard';
   const tooLong = useMemo(
-    () => labelsTooLong(stock, picked, measure, place),
-    [stock, picked, measure, place],
+    () => (standard ? labelsTooLong(stock, picked, measure, place) : []),
+    [standard, stock, picked, measure, place],
   );
   const already = (some ? pickedPreview.data : preview.data)?.unconfirmed ?? null;
   const first = picked[0];
@@ -372,8 +376,9 @@ export function BatchBuilder({
           }}
         />
         {hasQr(stock) ? <QrContentPicker /> : null}
+        <LabelLookChoice />
         {/* Only where this stock prints a place, and there are names to print it under. */}
-        {cellMetrics(stock).place && !blank ? <PrintPlaceChoice /> : null}
+        {cellMetrics(stock).place && !blank && standard ? <PrintPlaceChoice /> : null}
 
         {tooLong.length > 0 ? <TooLong labels={tooLong} /> : null}
         {create.isError ? (

@@ -220,3 +220,23 @@ export function PrintPlaceChoice() {
     </TickBox>
   );
 }
+
+/** "Print cut lines" (cut-lines.ts): a sheet's own choice, made in its template or when printing. */
+export function CutLinesChoice({
+  isSelected,
+  onChange,
+}: {
+  isSelected: boolean;
+  onChange: (on: boolean) => void;
+}) {
+  const { t } = useLingui();
+  return (
+    <TickBox
+      isSelected={isSelected}
+      onChange={onChange}
+      description={t`Light grey dotted lines around each label, to cut plain paper by hand. Remembered on this browser.`}
+    >
+      <Trans>Print cut lines</Trans>
+    </TickBox>
+  );
+}

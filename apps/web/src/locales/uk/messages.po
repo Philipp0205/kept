@@ -3310,6 +3310,10 @@ msgstr "Набір пам’ятає, що має бути в ньому: вин
 msgid "A kit remembers what should be in it. Its parts say where each one is: in the kit, elsewhere, or with someone."
 msgstr "Набір запам’ятовує, що має бути всередині. Його частини показують, де кожна: у наборі, в іншому місці або в когось."
 
+#: src/components/labels/sheet-editor.tsx
+msgid "A label is at least {least} wide and high."
+msgstr "Етикетка має щонайменше {least} завширшки й заввишки."
+
 #: src/components/home/checklist.tsx
 msgid "A link or a QR code; nobody needs email."
 msgstr "Посилання або QR-код; електронна пошта нікому не потрібна."
@@ -3895,6 +3899,7 @@ msgid "A ZIP for your insurer: the insurance report, every receipt and invoice a
 msgstr "ZIP для вашого страховика: страховий звіт, усі чеки й рахунки, як ви їх завантажили, фото й список серійних номерів. Ви ділитеся ним за посиланням, яке зійде з дії."
 
 #: src/components/labels/label-setup.tsx
+#: src/components/labels/sheet-editor.tsx
 msgid "A4"
 msgstr "A4"
 
@@ -4688,6 +4693,7 @@ msgid "Admins manage members, viewers and settings. Only the owner changes admin
 msgstr "Адміністратори керують учасниками, спостерігачами й налаштуваннями. Лише власник змінює адміністраторів."
 
 #: src/components/ai/advanced.tsx
+#: src/components/labels/sheet-editor.tsx
 msgid "Advanced"
 msgstr "Додатково"
 
@@ -6004,6 +6010,10 @@ msgstr "Велосипед"
 #: src/map/labels.ts
 msgid "Bistro set"
 msgstr "Бістро-комплект"
+
+#: src/components/labels/label-look-choice.tsx
+msgid "Blank"
+msgstr "Порожня"
 
 #: src/components/capture/recognised.tsx
 #: src/components/scan/claim-sheet.tsx
@@ -7446,6 +7456,10 @@ msgstr "Вибрати іншого провайдера"
 #: src/components/places/compartments.tsx
 msgid "Choose compartments side by side to merge them, or one merged compartment to split it again."
 msgstr "Виберіть відділення поруч, щоб об’єднати їх, або одне об’єднане відділення, щоб розділити його знову."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Choose fewer columns or rows."
+msgstr "Виберіть менше колонок або рядків."
 
 #: src/components/hints/hint-copy.ts
 msgid "Choose how reminders reach you: in Kept, by email, push or a channel."
@@ -10498,6 +10512,18 @@ msgstr "Кожне зберігає власний запис. Щось уже �
 msgid "Each label or nameplate photo"
 msgstr "Кожне фото етикетки або таблички з назвою"
 
+#: src/components/labels/sheet-editor.tsx
+msgid "Each label: {each}, {margin} margin"
+msgstr "Кожна етикетка: {each}, поле {margin}"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Each label: {each}, from your own figures"
+msgstr "Кожна етикетка: {each}, за вашими розмірами"
+
+#: src/components/labels/start-cell.tsx
+msgid "Each label: blank"
+msgstr "Кожна етикетка: порожня"
+
 #: src/components/labels/start-cell.tsx
 msgid "Each label: QR code and short ID"
 msgstr "Кожна етикетка: QR-код і короткий ID"
@@ -10507,8 +10533,16 @@ msgid "Each label: QR code and short ID. The codes are made when you print."
 msgstr "Кожна етикетка: QR-код і короткий ID. Коди створюються, коли ви друкуєте."
 
 #: src/components/labels/start-cell.tsx
+msgid "Each label: QR code only, the rest free for handwriting"
+msgstr "Кожна етикетка: лише QR-код, решта вільна для написів від руки"
+
+#: src/components/labels/start-cell.tsx
 msgid "Each label: QR code, name, where it is and short ID"
 msgstr "Кожна етикетка: QR-код, назва, місце розташування та короткий ID"
+
+#: src/components/labels/start-cell.tsx
+msgid "Each label: short ID only, the rest free for handwriting"
+msgstr "Кожна етикетка: лише короткий ID, решта вільна для написів від руки"
 
 #: src/components/admin/embeddings-source.tsx
 msgid "Each location's AI"
@@ -10870,6 +10904,10 @@ msgstr "Закінчується"
 msgid "Enough"
 msgstr "Достатньо"
 
+#: src/components/labels/sheet-editor.tsx
+msgid "Enter 1 or more."
+msgstr "Введіть 1 або більше."
+
 #: src/routes/signin/two-factor.tsx
 msgid "Enter a backup code."
 msgstr "Введіть резервний код."
@@ -11009,6 +11047,10 @@ msgstr "Введіть 6 цифр."
 #: src/routes/signin/two-factor.tsx
 msgid "Enter the 6-digit code from your authenticator app."
 msgstr "Введіть 6-значний код із застосунку-автентифікатора."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Enter the columns and rows to lay out the labels."
+msgstr "Введіть колонки й рядки, щоб розмістити етикетки."
 
 #: src/components/notifications/settings/channels.tsx
 #: src/components/webhooks/edit.tsx
@@ -11294,6 +11336,10 @@ msgstr "Усіх"
 #: src/components/inbox/inbox-list.tsx
 msgid "Everyone's, {0}"
 msgstr "Усіх, {0}"
+
+#: src/components/labels/label-look-choice.tsx
+msgid "Everything"
+msgstr "Усе"
 
 #: src/components/app-shell.tsx
 #: src/components/hints/hint-copy.ts
@@ -15803,6 +15849,10 @@ msgstr "Останній:"
 msgid "Latitude"
 msgstr "Широта"
 
+#: src/components/labels/sheet-editor.tsx
+msgid "Lay out automatically"
+msgstr "Розмістити автоматично"
+
 #: src/components/filters/display.tsx
 #: src/map/remembered.tsx
 msgid "Layout"
@@ -16040,6 +16090,7 @@ msgid "Let anyone with the address create an account"
 msgstr "Дозволити будь-кому з адресою створювати обліковий запис"
 
 #: src/components/labels/label-setup.tsx
+#: src/components/labels/sheet-editor.tsx
 msgid "Letter"
 msgstr "Letter"
 
@@ -16075,6 +16126,10 @@ msgstr "На все життя"
 #: src/components/display-prefs.tsx
 msgid "Light"
 msgstr "Світла"
+
+#: src/components/labels/stock-picker.tsx
+msgid "Light grey dotted lines around each label, to cut plain paper by hand. Remembered on this browser."
+msgstr "Світло-сірі пунктирні лінії навколо кожної етикетки, щоб розрізати звичайний папір вручну. Запам’ятовується в цьому браузері."
 
 #: src/components/registries/field-sheet.tsx
 msgid "Like a MAC address for Wi-Fi and one for Ethernet."
@@ -19981,6 +20036,10 @@ msgstr "На цьому телефоні ще нічого немає. Відк�
 msgid "Nothing on this server is backed up. Choose where backups go (another disk, an S3 bucket or an SFTP server) and a password in Backups."
 msgstr "Нічого на цьому сервері не резервується. Оберіть, куди зберігати резервні копії (інший диск, S3-бакет чи SFTP-сервер), і пароль у розділі «Резервні копії»."
 
+#: src/components/labels/label-look-choice.tsx
+msgid "Nothing printed: empty labels to fill in by hand."
+msgstr "Нічого не друкується: порожні етикетки, які можна заповнити від руки."
+
 #: src/routes/_app/expiring.tsx
 msgid "Nothing runs out soon"
 msgstr "Нічого не закінчується найближчим часом"
@@ -20753,6 +20812,10 @@ msgstr "Лише власник домашньої локації {who} або �
 msgid "Only the owner of a location sets its secret policies."
 msgstr "Лише власник локації встановлює її політики щодо секретів."
 
+#: src/components/labels/label-look-choice.tsx
+msgid "Only the QR code; the rest stays free for handwriting."
+msgstr "Лише QR-код; решта залишається вільною для написів від руки."
+
 #: src/components/vehicles/change-unit.tsx
 msgid "Only the unit's name changes. The readings stay as they are."
 msgstr "Змінюється лише назва одиниці. Показники лишаються як є."
@@ -21291,6 +21354,7 @@ msgid "Other providers work as well: OpenAI, Anthropic, Google, OpenRouter, or y
 msgstr "Підходять й інші провайдери: OpenAI, Anthropic, Google, OpenRouter або власний сервер, сумісний із OpenAI. Вставте їхній ключ або оберіть один у розділі «Додатково»."
 
 #: src/components/labels/label-setup.tsx
+#: src/components/labels/sheet-editor.tsx
 msgid "Other size"
 msgstr "Інший розмір"
 
@@ -22593,6 +22657,10 @@ msgstr "Надрукувати тестову сторінку"
 msgid "Print again"
 msgstr "Друкувати ще раз"
 
+#: src/components/labels/stock-picker.tsx
+msgid "Print cut lines"
+msgstr "Друкувати лінії розрізу"
+
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Print goes back to the browser's print dialog for everyone here. The saved secret is deleted."
 msgstr "«Друк» знову відкриватиме діалог друку браузера для всіх тут. Збережений секрет буде видалено."
@@ -23031,6 +23099,10 @@ msgstr "Покладіть їх назад разом із рештою"
 msgid "QR code and short ID"
 msgstr "QR-код і короткий ID"
 
+#: src/components/labels/label-look-choice.tsx
+msgid "QR code and writing space"
+msgstr "QR-код і місце для письма"
+
 #: src/routes/_app/settings.location.$id.invite.tsx
 msgid "QR code for the invite link"
 msgstr "QR-код посилання із запрошенням"
@@ -23043,6 +23115,10 @@ msgstr "QR-код для вашого застосунку-автентифік�
 #: src/components/labels/stock-picker.tsx
 msgid "QR code, short ID, name and place"
 msgstr "QR-код, короткий ID, назва й місце"
+
+#: src/components/labels/label-look-choice.tsx
+msgid "QR code, short ID, name and place, as usual."
+msgstr "QR-код, короткий ID, назва й місце, як зазвичай."
 
 #: src/components/reports/print-sheet.tsx
 msgid "QR codes"
@@ -26449,6 +26525,10 @@ msgstr "Аркуш {n} з {total}"
 msgid "Sheet preview"
 msgstr "Попередній перегляд аркуша"
 
+#: src/components/labels/sheet-editor.tsx
+msgid "Sheet size"
+msgstr "Розмір аркуша"
+
 #: src/components/history/labels.ts
 msgid "Sheet template added"
 msgstr "Шаблон аркуша додано"
@@ -28719,6 +28799,14 @@ msgstr "Етикетка так, як вона друкується: {0}"
 #: src/components/label-webhook/print-dialog.tsx
 msgid "The label wasn't sent"
 msgstr "Етикетку не надіслано"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "The labels don't fit the sheet"
+msgstr "Етикетки не вміщаються на аркуші"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "The labels don't fit the sheet. Choose fewer columns or rows."
+msgstr "Етикетки не вміщаються на аркуші. Виберіть менше колонок або рядків."
 
 #: src/components/mailin/mailbox-settings.tsx
 msgid "The last check failed"
@@ -32475,6 +32563,10 @@ msgstr "Що може містити файл"
 #: src/components/import/stepper.tsx
 msgid "What the import will do"
 msgstr "Що зробить імпорт"
+
+#: src/components/labels/label-look-choice.tsx
+msgid "What the label shows"
+msgstr "Що показує етикетка"
 
 #: src/components/vehicles/change-unit.tsx
 msgid "What to change"

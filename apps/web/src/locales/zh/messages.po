@@ -3310,6 +3310,10 @@ msgstr "套件会记住其中应包含哪些物品：即使将某个部件移出
 msgid "A kit remembers what should be in it. Its parts say where each one is: in the kit, elsewhere, or with someone."
 msgstr "套件会记录其中应包含的物品，其配件状态会显示每一项是在套件内、在其他位置，还是借给了某人。"
 
+#: src/components/labels/sheet-editor.tsx
+msgid "A label is at least {least} wide and high."
+msgstr "标签的宽和高至少为 {least}。"
+
 #: src/components/home/checklist.tsx
 msgid "A link or a QR code; nobody needs email."
 msgstr "通过链接或二维码分享，无需对方提供邮箱。"
@@ -3895,6 +3899,7 @@ msgid "A ZIP for your insurer: the insurance report, every receipt and invoice a
 msgstr "面向保险公司的 ZIP 压缩包：包含保险理赔报告、你上传的所有收据和发票原件、照片以及序列号清单。可通过带有效期的链接分享。"
 
 #: src/components/labels/label-setup.tsx
+#: src/components/labels/sheet-editor.tsx
 msgid "A4"
 msgstr "A4"
 
@@ -4688,6 +4693,7 @@ msgid "Admins manage members, viewers and settings. Only the owner changes admin
 msgstr "管理员可管理成员、查看者和空间设置。只有所有者可以任免管理员。"
 
 #: src/components/ai/advanced.tsx
+#: src/components/labels/sheet-editor.tsx
 msgid "Advanced"
 msgstr "高级"
 
@@ -6004,6 +6010,10 @@ msgstr "自行车"
 #: src/map/labels.ts
 msgid "Bistro set"
 msgstr "休闲小桌椅"
+
+#: src/components/labels/label-look-choice.tsx
+msgid "Blank"
+msgstr "空白"
 
 #: src/components/capture/recognised.tsx
 #: src/components/scan/claim-sheet.tsx
@@ -7446,6 +7456,10 @@ msgstr "选择其他服务商"
 #: src/components/places/compartments.tsx
 msgid "Choose compartments side by side to merge them, or one merged compartment to split it again."
 msgstr "选择相邻的分格进行合并，或选择一个已合并的分格将其重新拆分。"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Choose fewer columns or rows."
+msgstr "请减少列数或行数。"
 
 #: src/components/hints/hint-copy.ts
 msgid "Choose how reminders reach you: in Kept, by email, push or a channel."
@@ -10498,6 +10512,18 @@ msgstr "每件物品均保留各自记录。已借出或维修中的物品将留
 msgid "Each label or nameplate photo"
 msgstr "每张标签或铭牌照片"
 
+#: src/components/labels/sheet-editor.tsx
+msgid "Each label: {each}, {margin} margin"
+msgstr "每张标签：{each}，边距 {margin}"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Each label: {each}, from your own figures"
+msgstr "每张标签：{each}，按你自己的数值"
+
+#: src/components/labels/start-cell.tsx
+msgid "Each label: blank"
+msgstr "每张标签：空白"
+
 #: src/components/labels/start-cell.tsx
 msgid "Each label: QR code and short ID"
 msgstr "每张标签：二维码与短 ID"
@@ -10507,8 +10533,16 @@ msgid "Each label: QR code and short ID. The codes are made when you print."
 msgstr "每张标签包含二维码和短 ID。编码在打印时生成。"
 
 #: src/components/labels/start-cell.tsx
+msgid "Each label: QR code only, the rest free for handwriting"
+msgstr "每张标签：仅二维码，其余部分留空供手写"
+
+#: src/components/labels/start-cell.tsx
 msgid "Each label: QR code, name, where it is and short ID"
 msgstr "每张标签包含二维码、名称、所在位置和短 ID"
+
+#: src/components/labels/start-cell.tsx
+msgid "Each label: short ID only, the rest free for handwriting"
+msgstr "每张标签：仅短 ID，其余部分留空供手写"
 
 #: src/components/admin/embeddings-source.tsx
 msgid "Each location's AI"
@@ -10870,6 +10904,10 @@ msgstr "结束于"
 msgid "Enough"
 msgstr "充足"
 
+#: src/components/labels/sheet-editor.tsx
+msgid "Enter 1 or more."
+msgstr "请输入 1 或更大的数。"
+
 #: src/routes/signin/two-factor.tsx
 msgid "Enter a backup code."
 msgstr "输入备用恢复码。"
@@ -11009,6 +11047,10 @@ msgstr "请输入 6 位数字。"
 #: src/routes/signin/two-factor.tsx
 msgid "Enter the 6-digit code from your authenticator app."
 msgstr "输入身份验证器应用中的 6 位数字验证码。"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Enter the columns and rows to lay out the labels."
+msgstr "输入列数和行数以排列标签。"
 
 #: src/components/notifications/settings/channels.tsx
 #: src/components/webhooks/edit.tsx
@@ -11294,6 +11336,10 @@ msgstr "所有人的"
 #: src/components/inbox/inbox-list.tsx
 msgid "Everyone's, {0}"
 msgstr "所有人的，{0}"
+
+#: src/components/labels/label-look-choice.tsx
+msgid "Everything"
+msgstr "全部"
 
 #: src/components/app-shell.tsx
 #: src/components/hints/hint-copy.ts
@@ -15803,6 +15849,10 @@ msgstr "最新："
 msgid "Latitude"
 msgstr "纬度"
 
+#: src/components/labels/sheet-editor.tsx
+msgid "Lay out automatically"
+msgstr "自动排列"
+
 #: src/components/filters/display.tsx
 #: src/map/remembered.tsx
 msgid "Layout"
@@ -16040,6 +16090,7 @@ msgid "Let anyone with the address create an account"
 msgstr "允许任何访问此地址的人创建账号"
 
 #: src/components/labels/label-setup.tsx
+#: src/components/labels/sheet-editor.tsx
 msgid "Letter"
 msgstr "Letter"
 
@@ -16075,6 +16126,10 @@ msgstr "终身"
 #: src/components/display-prefs.tsx
 msgid "Light"
 msgstr "浅色"
+
+#: src/components/labels/stock-picker.tsx
+msgid "Light grey dotted lines around each label, to cut plain paper by hand. Remembered on this browser."
+msgstr "在每张标签周围打印浅灰色点线，便于手工裁剪普通纸。此选择会保存在此浏览器中。"
 
 #: src/components/registries/field-sheet.tsx
 msgid "Like a MAC address for Wi-Fi and one for Ethernet."
@@ -19981,6 +20036,10 @@ msgstr "此手机上暂无离线数据。请在联网时打开一次 Kept 以同
 msgid "Nothing on this server is backed up. Choose where backups go (another disk, an S3 bucket or an SFTP server) and a password in Backups."
 msgstr "此服务器尚未配置备份。请在“备份”中选择备份目标位置（另一块磁盘、S3 存储桶或 SFTP 服务器）并设置密码。"
 
+#: src/components/labels/label-look-choice.tsx
+msgid "Nothing printed: empty labels to fill in by hand."
+msgstr "不打印任何内容：空白标签，供手写填写。"
+
 #: src/routes/_app/expiring.tsx
 msgid "Nothing runs out soon"
 msgstr "近期没有即将到期的事项"
@@ -20753,6 +20812,10 @@ msgstr "只有 {who} 所属空间的所有者，或创建该账号且目前仍�
 msgid "Only the owner of a location sets its secret policies."
 msgstr "只有空间的拥有者才能设置其私密策略。"
 
+#: src/components/labels/label-look-choice.tsx
+msgid "Only the QR code; the rest stays free for handwriting."
+msgstr "仅二维码；其余部分留空，供手写。"
+
 #: src/components/vehicles/change-unit.tsx
 msgid "Only the unit's name changes. The readings stay as they are."
 msgstr "仅更改单位名称，已有读数保持不变。"
@@ -21291,6 +21354,7 @@ msgid "Other providers work as well: OpenAI, Anthropic, Google, OpenRouter, or y
 msgstr "其他服务商同样适用：OpenAI、Anthropic、Google、OpenRouter，或你自己的 OpenAI 兼容服务器。直接粘贴密钥，或在「高级」中选择对应服务商。"
 
 #: src/components/labels/label-setup.tsx
+#: src/components/labels/sheet-editor.tsx
 msgid "Other size"
 msgstr "其他尺寸"
 
@@ -22593,6 +22657,10 @@ msgstr "打印测试页"
 msgid "Print again"
 msgstr "重新打印"
 
+#: src/components/labels/stock-picker.tsx
+msgid "Print cut lines"
+msgstr "打印裁切线"
+
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Print goes back to the browser's print dialog for everyone here. The saved secret is deleted."
 msgstr "对这里的所有人，“打印”会回到浏览器的打印对话框。已保存的密钥会被删除。"
@@ -23031,6 +23099,10 @@ msgstr "放回原处与其他物品一起"
 msgid "QR code and short ID"
 msgstr "二维码和短 ID"
 
+#: src/components/labels/label-look-choice.tsx
+msgid "QR code and writing space"
+msgstr "二维码和书写空间"
+
 #: src/routes/_app/settings.location.$id.invite.tsx
 msgid "QR code for the invite link"
 msgstr "邀请链接二维码"
@@ -23043,6 +23115,10 @@ msgstr "供身份验证器应用扫描的二维码"
 #: src/components/labels/stock-picker.tsx
 msgid "QR code, short ID, name and place"
 msgstr "二维码、短 ID、名称和位置"
+
+#: src/components/labels/label-look-choice.tsx
+msgid "QR code, short ID, name and place, as usual."
+msgstr "二维码、短 ID、名称和位置，与平常一样。"
 
 #: src/components/reports/print-sheet.tsx
 msgid "QR codes"
@@ -26449,6 +26525,10 @@ msgstr "第 {n} 页，共 {total} 页"
 msgid "Sheet preview"
 msgstr "打印页预览"
 
+#: src/components/labels/sheet-editor.tsx
+msgid "Sheet size"
+msgstr "纸张尺寸"
+
 #: src/components/history/labels.ts
 msgid "Sheet template added"
 msgstr "已添加标签纸模板"
@@ -28719,6 +28799,14 @@ msgstr "实际打印的标签：{0}"
 #: src/components/label-webhook/print-dialog.tsx
 msgid "The label wasn't sent"
 msgstr "标签未发送"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "The labels don't fit the sheet"
+msgstr "标签放不下这张纸"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "The labels don't fit the sheet. Choose fewer columns or rows."
+msgstr "标签放不下这张纸。请减少列数或行数。"
 
 #: src/components/mailin/mailbox-settings.tsx
 msgid "The last check failed"
@@ -32475,6 +32563,10 @@ msgstr "文件可包含的内容"
 #: src/components/import/stepper.tsx
 msgid "What the import will do"
 msgstr "导入将执行以下操作"
+
+#: src/components/labels/label-look-choice.tsx
+msgid "What the label shows"
+msgstr "标签显示的内容"
 
 #: src/components/vehicles/change-unit.tsx
 msgid "What to change"

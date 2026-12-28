@@ -96,6 +96,47 @@ export function sheetCheck(t: SheetTemplate): SheetCheck {
 }
 const ORDER: readonly SheetProblem[] = ['size', 'cells', 'across', 'down'];
 
+/** The margin an automatic layout leaves on every side: printers can't print to the paper's edge. */
+export const AUTO_MARGIN = 5;
+
+/** How much of the far margin the labels' rounding may use up before they are rounded down. */
+const AUTO_SLACK = 0.5;
+
+/** One axis of an automatic layout: the label's side, and the margin left after the last one. */
+function autoAxis(page: number, count: number): { size: number; end: number } {
+  const room = page - 2 * AUTO_MARGIN;
+  const exact = (room / count) * 10;
+  let size = Math.round(exact) / 10;
+  // Many labels each rounded up would push the last one into the edge the printer can't reach.
+  if (size * count > room + AUTO_SLACK) size = Math.floor(exact) / 10;
+  return { size, end: Math.round((page - AUTO_MARGIN - size * count) * 100) / 100 };
+}
+
+/**
+ * A sheet of plain paper to cut by hand, laid out from its size, columns and rows alone: 5 mm
+ * margins, no gaps (one cut parts two labels), and labels that share the rest, to 0.1 mm. The
+ * right and bottom margins take up the rounding, so the figures make the page exactly. Null
+ * without a whole number of columns and rows; labels too small or too many are laid out all the
+ * same, for `sheetCheck` to refuse.
+ */
+export function autoLayoutSheet({
+  page,
+  cols,
+  rows,
+}: Pick<SheetTemplate, 'page' | 'cols' | 'rows'>): Omit<SheetTemplate, 'name'> | null {
+  if (!Number.isInteger(cols) || !Number.isInteger(rows) || cols < 1 || rows < 1) return null;
+  const across = autoAxis(page.w, cols);
+  const down = autoAxis(page.h, rows);
+  return {
+    page: { w: page.w, h: page.h },
+    cols,
+    rows,
+    cell: { w: across.size, h: down.size },
+    gap: { x: 0, y: 0 },
+    margin: { top: AUTO_MARGIN, bottom: down.end, left: AUTO_MARGIN, right: across.end },
+  };
+}
+
 /**
  * What a label this size prints: below 15 mm on a side the short ID alone (a QR that small
  * wouldn't scan, as on narrow tape); below 25 mm high or 45 mm wide the QR and the code; else

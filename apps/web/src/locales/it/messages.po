@@ -3310,6 +3310,10 @@ msgstr "Un kit ricorda cosa dovrebbe contenere: sposta fuori una parte o prestal
 msgid "A kit remembers what should be in it. Its parts say where each one is: in the kit, elsewhere, or with someone."
 msgstr "Un kit ricorda cosa dovrebbe contenere. Le sue parti dicono dove si trova ciascuna: nel kit, altrove o da qualcuno."
 
+#: src/components/labels/sheet-editor.tsx
+msgid "A label is at least {least} wide and high."
+msgstr "Un'etichetta misura almeno {least} in larghezza e in altezza."
+
 #: src/components/home/checklist.tsx
 msgid "A link or a QR code; nobody needs email."
 msgstr "Un link o un codice QR; nessuno ha bisogno dell’email."
@@ -3895,6 +3899,7 @@ msgid "A ZIP for your insurer: the insurance report, every receipt and invoice a
 msgstr "Uno ZIP per l’assicurazione: il report per l’assicurazione, ogni ricevuta e fattura come l’hai caricata, le foto e un elenco dei numeri di serie. Lo condividi con un link che scade."
 
 #: src/components/labels/label-setup.tsx
+#: src/components/labels/sheet-editor.tsx
 msgid "A4"
 msgstr "A4"
 
@@ -4688,6 +4693,7 @@ msgid "Admins manage members, viewers and settings. Only the owner changes admin
 msgstr "Gli amministratori gestiscono membri, visualizzatori e impostazioni. Solo il proprietario cambia gli amministratori."
 
 #: src/components/ai/advanced.tsx
+#: src/components/labels/sheet-editor.tsx
 msgid "Advanced"
 msgstr "Avanzate"
 
@@ -6004,6 +6010,10 @@ msgstr "Bicicletta"
 #: src/map/labels.ts
 msgid "Bistro set"
 msgstr "Set bistrot"
+
+#: src/components/labels/label-look-choice.tsx
+msgid "Blank"
+msgstr "Vuota"
 
 #: src/components/capture/recognised.tsx
 #: src/components/scan/claim-sheet.tsx
@@ -7446,6 +7456,10 @@ msgstr "Scegli un altro fornitore"
 #: src/components/places/compartments.tsx
 msgid "Choose compartments side by side to merge them, or one merged compartment to split it again."
 msgstr "Scegli vani affiancati per unirli, oppure un vano unito per dividerlo di nuovo."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Choose fewer columns or rows."
+msgstr "Scegli meno colonne o righe."
 
 #: src/components/hints/hint-copy.ts
 msgid "Choose how reminders reach you: in Kept, by email, push or a channel."
@@ -10498,6 +10512,18 @@ msgstr "Ognuno conserva la propria cronologia. Ciò che è già prestato o in ri
 msgid "Each label or nameplate photo"
 msgstr "Ogni foto di etichetta o targhetta"
 
+#: src/components/labels/sheet-editor.tsx
+msgid "Each label: {each}, {margin} margin"
+msgstr "Ogni etichetta: {each}, margine di {margin}"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Each label: {each}, from your own figures"
+msgstr "Ogni etichetta: {each}, secondo le tue misure"
+
+#: src/components/labels/start-cell.tsx
+msgid "Each label: blank"
+msgstr "Ogni etichetta: vuota"
+
 #: src/components/labels/start-cell.tsx
 msgid "Each label: QR code and short ID"
 msgstr "Ogni etichetta: codice QR e ID breve"
@@ -10507,8 +10533,16 @@ msgid "Each label: QR code and short ID. The codes are made when you print."
 msgstr "Ogni etichetta: codice QR e ID breve. I codici vengono creati quando stampi."
 
 #: src/components/labels/start-cell.tsx
+msgid "Each label: QR code only, the rest free for handwriting"
+msgstr "Ogni etichetta: solo il codice QR, il resto libero per scrivere a mano"
+
+#: src/components/labels/start-cell.tsx
 msgid "Each label: QR code, name, where it is and short ID"
 msgstr "Ogni etichetta: codice QR, nome, posizione e ID breve"
+
+#: src/components/labels/start-cell.tsx
+msgid "Each label: short ID only, the rest free for handwriting"
+msgstr "Ogni etichetta: solo l’ID breve, il resto libero per scrivere a mano"
 
 #: src/components/admin/embeddings-source.tsx
 msgid "Each location's AI"
@@ -10870,6 +10904,10 @@ msgstr "Termina il"
 msgid "Enough"
 msgstr "Sufficiente"
 
+#: src/components/labels/sheet-editor.tsx
+msgid "Enter 1 or more."
+msgstr "Inserisci 1 o più."
+
 #: src/routes/signin/two-factor.tsx
 msgid "Enter a backup code."
 msgstr "Inserisci un codice di backup."
@@ -11009,6 +11047,10 @@ msgstr "Inserisci le 6 cifre."
 #: src/routes/signin/two-factor.tsx
 msgid "Enter the 6-digit code from your authenticator app."
 msgstr "Inserisci il codice a 6 cifre dell’app di autenticazione."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Enter the columns and rows to lay out the labels."
+msgstr "Inserisci le colonne e le righe per disporre le etichette."
 
 #: src/components/notifications/settings/channels.tsx
 #: src/components/webhooks/edit.tsx
@@ -11294,6 +11336,10 @@ msgstr "Di tutti"
 #: src/components/inbox/inbox-list.tsx
 msgid "Everyone's, {0}"
 msgstr "Di tutti, {0}"
+
+#: src/components/labels/label-look-choice.tsx
+msgid "Everything"
+msgstr "Tutto"
 
 #: src/components/app-shell.tsx
 #: src/components/hints/hint-copy.ts
@@ -15803,6 +15849,10 @@ msgstr "Ultimo:"
 msgid "Latitude"
 msgstr "Latitudine"
 
+#: src/components/labels/sheet-editor.tsx
+msgid "Lay out automatically"
+msgstr "Disponi automaticamente"
+
 #: src/components/filters/display.tsx
 #: src/map/remembered.tsx
 msgid "Layout"
@@ -16040,6 +16090,7 @@ msgid "Let anyone with the address create an account"
 msgstr "Consenti a chiunque abbia l’indirizzo di creare un account"
 
 #: src/components/labels/label-setup.tsx
+#: src/components/labels/sheet-editor.tsx
 msgid "Letter"
 msgstr "Letter"
 
@@ -16075,6 +16126,10 @@ msgstr "A vita"
 #: src/components/display-prefs.tsx
 msgid "Light"
 msgstr "Chiaro"
+
+#: src/components/labels/stock-picker.tsx
+msgid "Light grey dotted lines around each label, to cut plain paper by hand. Remembered on this browser."
+msgstr "Linee punteggiate grigio chiaro intorno a ogni etichetta, per tagliare a mano la carta comune. La scelta resta memorizzata in questo browser."
 
 #: src/components/registries/field-sheet.tsx
 msgid "Like a MAC address for Wi-Fi and one for Ethernet."
@@ -19981,6 +20036,10 @@ msgstr "Ancora niente su questo telefono. Apri Kept una volta online per portare
 msgid "Nothing on this server is backed up. Choose where backups go (another disk, an S3 bucket or an SFTP server) and a password in Backups."
 msgstr "Niente su questo server ha un backup. Scegli in Backup dove vanno (un altro disco, un bucket S3 o un server SFTP) e una password."
 
+#: src/components/labels/label-look-choice.tsx
+msgid "Nothing printed: empty labels to fill in by hand."
+msgstr "Non viene stampato nulla: etichette vuote da compilare a mano."
+
 #: src/routes/_app/expiring.tsx
 msgid "Nothing runs out soon"
 msgstr "Niente scade a breve"
@@ -20753,6 +20812,10 @@ msgstr "Solo il proprietario del luogo di casa di {who}, o chi ha creato l’acc
 msgid "Only the owner of a location sets its secret policies."
 msgstr "Solo il proprietario di un luogo imposta i suoi criteri per i segreti."
 
+#: src/components/labels/label-look-choice.tsx
+msgid "Only the QR code; the rest stays free for handwriting."
+msgstr "Solo il codice QR; il resto rimane libero per scrivere a mano."
+
 #: src/components/vehicles/change-unit.tsx
 msgid "Only the unit's name changes. The readings stay as they are."
 msgstr "Cambia solo il nome dell’unità. Le letture restano come sono."
@@ -21291,6 +21354,7 @@ msgid "Other providers work as well: OpenAI, Anthropic, Google, OpenRouter, or y
 msgstr "Funzionano anche altri fornitori: OpenAI, Anthropic, Google, OpenRouter o il tuo server compatibile con OpenAI. Incolla la loro chiave o scegline uno in Avanzate."
 
 #: src/components/labels/label-setup.tsx
+#: src/components/labels/sheet-editor.tsx
 msgid "Other size"
 msgstr "Altro formato"
 
@@ -22593,6 +22657,10 @@ msgstr "Stampa una pagina di prova"
 msgid "Print again"
 msgstr "Stampa di nuovo"
 
+#: src/components/labels/stock-picker.tsx
+msgid "Print cut lines"
+msgstr "Stampa le linee di taglio"
+
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Print goes back to the browser's print dialog for everyone here. The saved secret is deleted."
 msgstr "«Stampa» torna alla finestra di stampa del browser per tutti qui. Il segreto salvato viene eliminato."
@@ -23031,6 +23099,10 @@ msgstr "Rimettili con gli altri"
 msgid "QR code and short ID"
 msgstr "Codice QR e ID breve"
 
+#: src/components/labels/label-look-choice.tsx
+msgid "QR code and writing space"
+msgstr "Codice QR e spazio per scrivere"
+
 #: src/routes/_app/settings.location.$id.invite.tsx
 msgid "QR code for the invite link"
 msgstr "Codice QR del link di invito"
@@ -23043,6 +23115,10 @@ msgstr "Codice QR per la tua app di autenticazione"
 #: src/components/labels/stock-picker.tsx
 msgid "QR code, short ID, name and place"
 msgstr "Codice QR, ID breve, nome e posto"
+
+#: src/components/labels/label-look-choice.tsx
+msgid "QR code, short ID, name and place, as usual."
+msgstr "Codice QR, ID breve, nome e posto, come al solito."
 
 #: src/components/reports/print-sheet.tsx
 msgid "QR codes"
@@ -26449,6 +26525,10 @@ msgstr "Foglio {n} di {total}"
 msgid "Sheet preview"
 msgstr "Anteprima del foglio"
 
+#: src/components/labels/sheet-editor.tsx
+msgid "Sheet size"
+msgstr "Dimensioni del foglio"
+
 #: src/components/history/labels.ts
 msgid "Sheet template added"
 msgstr "Modello di foglio aggiunto"
@@ -28719,6 +28799,14 @@ msgstr "L’etichetta come viene stampata: {0}"
 #: src/components/label-webhook/print-dialog.tsx
 msgid "The label wasn't sent"
 msgstr "L’etichetta non è stata inviata"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "The labels don't fit the sheet"
+msgstr "Le etichette non entrano nel foglio"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "The labels don't fit the sheet. Choose fewer columns or rows."
+msgstr "Le etichette non entrano nel foglio. Scegli meno colonne o righe."
 
 #: src/components/mailin/mailbox-settings.tsx
 msgid "The last check failed"
@@ -32475,6 +32563,10 @@ msgstr "Cosa può contenere il file"
 #: src/components/import/stepper.tsx
 msgid "What the import will do"
 msgstr "Cosa farà l'importazione"
+
+#: src/components/labels/label-look-choice.tsx
+msgid "What the label shows"
+msgstr "Cosa mostra l’etichetta"
 
 #: src/components/vehicles/change-unit.tsx
 msgid "What to change"

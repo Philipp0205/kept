@@ -8,7 +8,8 @@
  *
  * With "Print the place" off (#695, labels/print-place.ts) the preview leaves the place out as the
  * print does, and a line under it says so, so the missing place is no mystery. With a label
- * webhook it keeps the place: the webhook always sends it (payload.ts).
+ * webhook it keeps the place: the webhook always sends it (payload.ts). "What the label shows"
+ * (labels/label-look.ts) is followed the same way: not with a webhook, whose template decides.
  *
  * The thing page's Label card (from md) and its Label sheet (phones) show it. On demand
  * (vite.config.ts ON_DEMAND_ENTRIES): it reads the server only.
@@ -25,6 +26,7 @@ import { PrintToWebhookDialog } from '@/components/label-webhook/print-dialog';
 import { useWebhookRoute } from '@/components/label-webhook/use-webhook-route';
 import { useLabelMeasure } from '@/components/labels/fit';
 import { LabelCell } from '@/components/labels/label-cell';
+import { useLabelLook } from '@/components/labels/label-look';
 import { cellMetrics } from '@/components/labels/layout';
 import { labelPngs, shareOrDownload } from '@/components/labels/png';
 import { usePrintPlace } from '@/components/labels/print-place';
@@ -58,6 +60,7 @@ export default function LabelPreview() {
   const encode = useQrEncoder();
   const qr = useQrContent();
   const place = usePrintPlace();
+  const look = useLabelLook();
   const { measure } = useLabelMeasure();
   const [stockKey] = useState(rememberedStock);
   const own = useLabelStocks(useLocationAccount(thing.locationId));
@@ -90,6 +93,7 @@ export default function LabelPreview() {
       stock.key,
       qr,
       place,
+      look,
       label?.code,
       label?.name,
       label?.path,
@@ -129,7 +133,12 @@ export default function LabelPreview() {
   const { title } = stockText(stock);
   // The place this stock would print, left out by "Print the place". Not with a webhook: it
   // always sends the place, and the receiver's template decides (payload.ts).
-  const placeLeftOut = !viaWebhook && !place && cellMetrics(stock).place && !!label.path?.trim();
+  const placeLeftOut =
+    !viaWebhook &&
+    look === 'standard' &&
+    !place &&
+    cellMetrics(stock).place &&
+    !!label.path?.trim();
   return (
     <div className="grid justify-items-start gap-3">
       <figure className="m-0 grid gap-1.5">
@@ -148,6 +157,7 @@ export default function LabelPreview() {
                 measure={measure}
                 // A webhook sends the place whatever "Print the place" says: drawn as it prints.
                 printPlace={viaWebhook || place}
+                look={viaWebhook ? 'standard' : look}
               />
             </div>
           </div>

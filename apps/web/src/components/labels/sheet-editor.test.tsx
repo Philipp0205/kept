@@ -205,6 +205,154 @@ describe('SheetEditor: starting from a preset', () => {
   });
 });
 
+describe('SheetEditor: laid out from the sheet size, columns and rows', () => {
+  const open = async (props: Partial<Parameters<typeof SheetEditor>[0]> = {}) => {
+    const onSave = vi.fn();
+    const view = await renderUI(
+      <SheetEditor
+        initial={EMPTY_SHEET}
+        isNew
+        onSave={onSave}
+        onCancel={() => {}}
+        saving={false}
+        error={null}
+        {...props}
+      />,
+    );
+    const fill = async (name: string, value: string) => {
+      await view.user.clear(field(name));
+      await view.user.type(field(name), `${value}{Tab}`);
+    };
+    return { ...view, onSave, fill };
+  };
+  const field = (name: string) => screen.getByRole('textbox', { name }) as HTMLInputElement;
+  const each = () => document.querySelector('[data-slot="each-label"]')?.textContent;
+  const advanced = () => screen.getByRole('button', { name: 'Advanced' });
+  const cells = () => document.querySelectorAll('[data-slot="sheet-preview"] rect').length - 1;
+  const cutLines = () => document.querySelectorAll('[data-slot="cut-line"]').length;
+
+  it('asks a new template for those alone; the other figures wait under Advanced', async () => {
+    const { user } = await open();
+    expect(screen.getByRole('button', { name: /Sheet size/ }).textContent).toContain('A4');
+    expect(field('Columns').value).toBe('');
+    expect(field('Rows').value).toBe('');
+    for (const name of ['Page width', 'Label width', 'Gap down', 'Top margin']) {
+      expect(screen.queryByRole('textbox', { name })).toBeNull();
+    }
+    expect(advanced()).toHaveAttribute('aria-expanded', 'false');
+    // By keyboard, as by a press.
+    advanced().focus();
+    await user.keyboard('{Enter}');
+    for (const name of ['Page width', 'Page height', 'Label width', 'Label height']) {
+      expect(field(name)).toBeVisible();
+    }
+    for (const name of ['Gap across', 'Gap down', 'Top margin', 'Bottom margin']) {
+      expect(field(name)).toBeVisible();
+    }
+    expect(field('Left margin')).toBeVisible();
+    expect(field('Right margin')).toBeVisible();
+  });
+
+  it('works out the labels, draws them with their cut lines, and saves figures that add up', async () => {
+    const { user, onSave, fill } = await open();
+    await fill('Name', 'Plain paper');
+    await fill('Columns', '3');
+    await fill('Rows', '8');
+    expect(each()).toBe('Each label: 66.7 × 35.9 mm, 5 mm margin');
+    expect(screen.getByText('The figures add up to the page.')).toBeTruthy();
+    expect(cells()).toBe(24);
+    expect(screen.getByRole('checkbox', { name: /Print cut lines/ })).toBeChecked();
+    expect(cutLines()).toBe(24);
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    expect(onSave).toHaveBeenCalledWith({
+      name: 'Plain paper',
+      page: { w: 210, h: 297 },
+      cols: 3,
+      rows: 8,
+      cell: { w: 66.7, h: 35.9 },
+      gap: { x: 0, y: 0 },
+      margin: { top: 5, bottom: 4.8, left: 5, right: 4.9 }, // logical-css-ignore: the paper's own sides
+    });
+  });
+
+  it('lays the labels out again for another sheet size or count', async () => {
+    const { user, fill } = await open();
+    await fill('Columns', '3');
+    await fill('Rows', '10');
+    await user.click(screen.getByRole('button', { name: /Sheet size/ }));
+    await user.click(screen.getByRole('option', { name: /^Letter/ }));
+    expect(each()).toBe('Each label: 68.6 × 26.9 mm, 5 mm margin');
+    await fill('Rows', '5');
+    expect(each()).toBe('Each label: 68.6 × 53.9 mm, 5 mm margin');
+    expect(cells()).toBe(15);
+  });
+
+  it('says why labels too many or too small cannot be, and saves nothing', async () => {
+    const { user, onSave, fill } = await open();
+    await fill('Name', 'Too many');
+    await fill('Columns', '10');
+    await fill('Rows', '21');
+    expect(screen.getByText("The labels don't fit the sheet")).toBeTruthy();
+    expect(screen.getByText('A sheet holds at most 200 labels.')).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await fill('Columns', '45');
+    await fill('Rows', '1');
+    expect(screen.getByText('A label is at least 5 mm wide and high.')).toBeTruthy();
+    expect(each()).toBeUndefined();
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await fill('Columns', '0');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    expect(screen.getByText('Enter 1 or more.')).toBeTruthy();
+    expect(onSave).not.toHaveBeenCalled();
+  });
+
+  it('keeps figures typed under Advanced as typed, until asked to lay the sheet out', async () => {
+    const { user, fill } = await open();
+    await fill('Columns', '3');
+    await fill('Rows', '8');
+    await user.click(advanced());
+    await fill('Label height', '30');
+    expect(each()).toBe('Each label: 66.7 × 30 mm, from your own figures');
+    expect(field('Bottom margin').value).toBe('4.8');
+    await fill('Rows', '9');
+    expect(field('Label height').value).toBe('30');
+    expect(screen.getByText("The figures don't add up")).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: 'Lay out automatically' }));
+    expect(field('Label height').value).toBe('31.9');
+    expect(each()).toBe('Each label: 66.7 × 31.9 mm, 5 mm margin');
+  });
+
+  it('opens a saved sheet of its own figures on them, and saves them unchanged', async () => {
+    const { user, onSave } = await open({ initial: draftOf(SHEET), isNew: false, cutLines: false });
+    expect(advanced()).toHaveAttribute('aria-expanded', 'true');
+    expect(field('Label width').value).toBe('45.7');
+    expect(field('Top margin').value).toBe('21.3');
+    expect(cutLines()).toBe(0);
+    // Closing Advanced and leaving a field as it was change nothing either.
+    await user.click(advanced());
+    await user.clear(field('Columns'));
+    await user.type(field('Columns'), '4{Tab}');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    expect(onSave).toHaveBeenCalledWith(SHEET);
+  });
+
+  it('opens a saved sheet laid out this way with Advanced closed', async () => {
+    const saved = {
+      ...SHEET,
+      cols: 3,
+      rows: 8,
+      cell: { w: 66.7, h: 35.9 },
+      gap: { x: 0, y: 0 },
+      margin: { top: 5, bottom: 4.8, left: 5, right: 4.9 }, // logical-css-ignore: the paper's own sides
+    };
+    const { user, onSave } = await open({ initial: draftOf(saved), isNew: false, cutLines: false });
+    expect(advanced()).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.getByRole('checkbox', { name: /Print cut lines/ })).not.toBeChecked();
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    expect(onSave).toHaveBeenCalledWith(saved);
+  });
+});
+
 describe('the figures fields', () => {
   it('read millimetres, or inches when the Units setting is imperial', () => {
     expect(readFigure('45,7', 'en', 'mm', false, false)).toBe(45.7);

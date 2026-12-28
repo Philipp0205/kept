@@ -3,7 +3,7 @@
  * boxes as large cards, in the order they stand on the map, its loose things under them, and the
  * path on one line. A wide screen and the box-first layout off keep the plain list.
  */
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { INV_IDS } from '@/api/inventory/mock/fixtures';
 import { mapPaths } from '@/api/map/paths';
@@ -192,6 +192,35 @@ describe('walking the house on a phone', () => {
     expect(screen.getByRole('checkbox', { name: 'Select Galaxy S23' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Done' }));
     await findCards(3);
+  });
+
+  it('a long press on a box card starts selecting with that box ticked', async () => {
+    const { router } = await renderApp(PAGE, { state: office() });
+    const [, , box] = await findCards(3);
+    const at = { pointerId: 1, isPrimary: true, button: 0, pointerType: 'touch' };
+    fireEvent.pointerDown(box as HTMLElement, at);
+    await new Promise((r) => setTimeout(r, 550));
+    await waitFor(() =>
+      expect(screen.getByRole('checkbox', { name: 'Select Box 3' })).toBeChecked(),
+    );
+    fireEvent.pointerUp(box as HTMLElement, at);
+    fireEvent.click(box as HTMLElement, { detail: 1 });
+    expect(cards()).toHaveLength(0);
+    expect(screen.getByRole('toolbar', { name: 'Selection' })).toHaveTextContent('1 selected');
+    // The app puts the place's short address in; letting go did not open the box.
+    expect(router.state.location.pathname).toMatch(/^\/p\//);
+    expect(router.state.location.pathname).not.toMatch(/^\/t\//);
+  });
+
+  it('a long press on a place card selects nothing', async () => {
+    await renderApp(PAGE, { state: office() });
+    const [drawer] = await findCards(3);
+    const at = { pointerId: 1, isPrimary: true, button: 0, pointerType: 'touch' };
+    fireEvent.pointerDown(drawer as HTMLElement, at);
+    await new Promise((r) => setTimeout(r, 550));
+    fireEvent.pointerUp(drawer as HTMLElement, at);
+    expect(screen.queryByRole('toolbar', { name: 'Selection' })).toBeNull();
+    expect(cards()).toHaveLength(3);
   });
 
   it.each(['q=box', 'sort=updated', 'group=type', 'view=grid'])(
