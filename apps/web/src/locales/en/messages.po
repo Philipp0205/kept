@@ -32675,7 +32675,7 @@ msgstr "What's due, lent out or running low, counted. Tap a tile for its list."
 msgid "What's here"
 msgstr "What's here"
 
-#. placeholder {0}: inside.length
+#. placeholder {0}: inside.length + undrawn.length
 #: src/map/card.tsx
 msgid "What’s here, {0}"
 msgstr "What’s here, {0}"
