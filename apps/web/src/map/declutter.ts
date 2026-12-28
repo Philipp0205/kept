@@ -36,6 +36,40 @@ const touches = (a: Rect, b: Rect, gap: number) =>
   a.x < b.x + b.w + gap && a.x + a.w + gap > b.x && a.y < b.y + b.h + gap && a.y + a.h + gap > b.y;
 
 /**
+ * The boxes with room names moved to another row where they would be written over another room's
+ * (rooms side by side on a phone are narrower than their names): above the names in the way, else
+ * under the room's front edge (`below`; a box without one never moves). Names that fit stay where
+ * they are and are placed first; one with no free row stays too, and declutter hides it.
+ */
+export function stagger<T extends LabelBox & { below?: number | undefined }>(
+  boxes: readonly T[],
+  view: { w: number; h: number },
+  obstacles: readonly Rect[] = [],
+  gap = LABEL_GAP,
+): T[] {
+  const shown = declutter(boxes, view, obstacles, gap);
+  // Contents give way to room names, so only names and what outranks them are in the way.
+  const kept = boxes.filter((b, i) => shown[i] && b.priority >= LABEL_PRIORITY.room);
+  return boxes.map((b, i) => {
+    if (shown[i] || b.below === undefined) return b;
+    const hit = kept.filter((k) => k.priority === LABEL_PRIORITY.room && touches(b, k, gap));
+    if (!hit.length) return b;
+    // Whole pixels, away from the row, so rounding never eats into the gap.
+    const rows = [
+      Math.floor(Math.min(...hit.map((k) => k.y)) - gap - b.h),
+      Math.ceil(b.below + gap),
+    ];
+    for (const y of rows) {
+      const moved = { ...b, y };
+      if (!declutter([...kept, moved], view, obstacles, gap).at(-1)) continue;
+      kept.push(moved);
+      return moved;
+    }
+    return b;
+  });
+}
+
+/**
  * Which labels show: a label inside the map, clear of every obstacle and of every label kept
  * before it in priority order.
  */
