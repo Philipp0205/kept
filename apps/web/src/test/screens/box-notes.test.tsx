@@ -175,8 +175,12 @@ describe("a box's page", () => {
 });
 
 describe('a box in a list', () => {
+  afterEach(() => setBoxFirst(true));
+
   /** Box 3's row on its place's page, once the tree's counts are in. */
   async function row(state: MockState, shows: string) {
+    // The plain list; the phone's cards are in place-walk.test.tsx.
+    setBoxFirst(false);
     await renderApp(`/p/${P.hallwayCloset}`, { state });
     await findHeading('Hallway closet');
     const list = await screen.findByRole('list', { name: 'Contents of Hallway closet' });

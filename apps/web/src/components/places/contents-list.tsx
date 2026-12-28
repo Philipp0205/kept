@@ -336,7 +336,11 @@ export function ContentsList({ parent, canEdit, view, empty, walk = false }: Con
         // A box is a thing: a long press on its card starts selecting it, as on its row.
         <SelectableRow {...selectable(thing.id)}>
           <div {...dragProps(thing)}>
-            <WalkCard entry={e} things={boxCounts.get(thing.id)} />
+            <WalkCard
+              entry={e}
+              things={boxes.get(thing.id)?.contentCount}
+              notes={boxes.get(thing.id)?.notes}
+            />
           </div>
         </SelectableRow>
       );
