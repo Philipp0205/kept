@@ -49,6 +49,7 @@ import type {
 import { useOfferUndo } from '@/components/history/undo';
 import { XIcon } from '@/components/icons';
 import { ErrorState, LoadingRows, Notice, useErrorText } from '@/components/page';
+import { scrollToWholeSteps } from '@/components/places/breadcrumb';
 import { useLocationAccess } from '@/components/schedules/access';
 import { buttonClass } from '@/components/ui/button';
 import { useConfirm } from '@/components/ui/confirm';
@@ -627,6 +628,14 @@ function MapBody({
   const focusedRoom = es.focused ? plan.rooms.find((r) => r.id === es.focused) : undefined;
   const sel: CardSel | null = es.selected;
 
+  // On a phone where you are is one line that scrolls: at its end, where the current step is, with
+  // no step cut at its start, whenever the path or the buttons beside it change.
+  const crumbRef = useRef<HTMLElement>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: what changes its width or its steps
+  useLayoutEffect(() => {
+    if (phone && crumbRef.current) return scrollToWholeSteps(crumbRef.current);
+  }, [phone, name, levelName, es.allFloors, focusedRoom?.name, es.arranging, saving, adding]);
+
   const refresh = useCallback(async () => {
     await qc.invalidateQueries({ queryKey: mapKeys.map(locationId) });
     await qc.invalidateQueries({ queryKey: inventoryKeys.places.all });
@@ -1164,7 +1173,12 @@ function MapBody({
 
   // The controls a wide map and a phone's both have, each in its own place.
   const crumb = (
-    <nav data-map-obstacle className="kmap-crumb" aria-label={t`Where you are on the map`}>
+    <nav
+      ref={crumbRef}
+      data-map-obstacle
+      className="kmap-crumb"
+      aria-label={t`Where you are on the map`}
+    >
       <button type="button" onClick={() => engine?.showAll()}>
         {name}
       </button>

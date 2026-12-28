@@ -21,6 +21,9 @@ const P = INV_IDS.place;
 const T = INV_IDS.thing;
 const SHELF = '01926f00-0000-7000-8000-000000000902';
 const PAGE = `/p/${P.office}`;
+/** What a wrapping path adds for its links, on a phone only. */
+const PHONE_LINKS =
+  'max-md:[&_a]:-mx-1 max-md:[&_a]:inline-flex max-md:[&_a]:min-h-11 max-md:[&_a]:items-center max-md:[&_a]:px-1';
 
 /** The Office with a Desk drawer (the Cable box in it), a Shelf, Box 3 and a loose phone. */
 function office(): MockState {
@@ -181,6 +184,9 @@ describe('walking the house on a phone', () => {
     const path = screen.getByRole('navigation', { name: 'Path' });
     // One line that scrolls sideways, every step above a link.
     expect(within(path).getByRole('list')).toHaveClass('flex-nowrap', 'overflow-x-auto');
+    expect(within(path).getByRole('list')).toHaveClass('[&_a]:inline-flex', '[&_a]:min-h-11');
+    expect(within(path).getByRole('list')).not.toHaveClass('max-md:[&_a]:px-1');
+    expect(path).toHaveClass('-my-2', 'w-0', 'min-w-full');
     expect(within(path).getByRole('list')).not.toHaveClass('flex-wrap');
     expect(
       within(path)
@@ -265,14 +271,15 @@ describe('walking the house on a phone', () => {
     expect(cards()).toHaveLength(0);
     const path = screen.getByRole('navigation', { name: 'Path' });
     expect(path).not.toHaveAttribute('class');
+    // Wrapping, each link a thumb tall below 768 px only.
     expect(within(path).getByRole('list').className).toBe(
-      'm-0 flex list-none flex-wrap items-center gap-x-1 gap-y-0.5 p-0 text-[13px] font-medium leading-snug',
+      `m-0 flex list-none flex-wrap items-center gap-x-1 gap-y-0.5 p-0 text-[13px] font-medium leading-snug ${PHONE_LINKS}`,
     );
     expect(mock.calls.some((c) => c.path === mapPaths.map(IDS.home))).toBe(false);
   });
 
   it.each(['the box-first layout off', 'a wide screen'])(
-    'a box’s path is as it was with %s',
+    'a box’s path wraps, its links a thumb tall on a phone, with %s',
     async (how) => {
       if (how === 'a wide screen') wide();
       else setBoxFirst(false);
@@ -281,7 +288,7 @@ describe('walking the house on a phone', () => {
       const where = screen.getByRole('navigation', { name: 'Where it is' });
       expect(where.className).toBe('text-small text-ink-2');
       expect(within(where).getByRole('list').className).toBe(
-        'm-0 flex list-none flex-wrap items-center gap-1 p-0',
+        `m-0 flex list-none flex-wrap items-center gap-1 p-0 ${PHONE_LINKS}`,
       );
       expect(within(where).queryByText('Cable box')).toBeNull();
     },
