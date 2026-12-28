@@ -53,6 +53,31 @@ describe("a tag's page", () => {
     expect(screen.getByText(/2 things/)).toBeTruthy();
   });
 
+  it('Select all ticks the things the search shows, then reads Select none and clears', async () => {
+    const { user } = await renderApp(`/tags/${G.tools}`);
+    await user.click(await screen.findByRole('button', { name: 'Select' }));
+    const bar = screen.getByRole('toolbar', { name: 'Selection' });
+    const boxes = () => screen.queryAllByRole('checkbox', { name: /^Select / });
+    const ticked = () => boxes().filter((b) => (b as HTMLInputElement).checked);
+    await waitFor(() => expect(boxes()).toHaveLength(2));
+
+    const box = screen.getByRole('searchbox');
+    await user.type(box, 'drill');
+    await waitFor(() => expect(boxes()).toHaveLength(1));
+    await user.click(within(bar).getByRole('button', { name: 'Select all' }));
+    expect(ticked()).toHaveLength(1);
+    expect(within(bar).getByText('1')).toBeInTheDocument();
+
+    await user.clear(box);
+    await waitFor(() => expect(boxes()).toHaveLength(2));
+    await user.click(within(bar).getByRole('button', { name: 'Select all' }));
+    expect(ticked()).toHaveLength(2);
+    expect(within(bar).getByText('2')).toBeInTheDocument();
+    await user.click(within(bar).getByRole('button', { name: 'Select none' }));
+    expect(ticked()).toHaveLength(0);
+    expect(within(bar).getByText('Choose things')).toBeInTheDocument();
+  });
+
   it('is reached from Account settings, where each tag says how many things have it', async () => {
     const { user } = await renderApp('/settings/account/tags');
     const list = await screen.findByRole('list', { name: 'Tags' }, { timeout: 3000 });

@@ -235,6 +235,41 @@ describe('the location page', () => {
     );
   });
 
+  it('Select all ticks the things the search shows, then reads Select none and clears', async () => {
+    const { user, router } = await renderApp(`/loc/${IDS.home}`);
+    await list('Contents of Home');
+    await user.click(screen.getByRole('button', { name: 'Select' }));
+    // Asked for each time: the bar leaves while a new search loads.
+    const bar = () => screen.getByRole('toolbar', { name: 'Selection' });
+    // The untitled draft's box is named just "Select".
+    const boxes = () => screen.queryAllByRole('checkbox', { name: /^Select\b/ });
+    const ticked = () => boxes().filter((b) => (b as HTMLInputElement).checked);
+    const all = boxes().length;
+
+    const box = screen.getByRole('searchbox', { name: 'Search Home' });
+    await user.type(box, 'cable');
+    await waitFor(() => expect(router.state.location.search).toMatchObject({ q: 'cable' }));
+    await waitFor(() => {
+      expect(boxes().length).toBeGreaterThan(0);
+      expect(boxes().length).toBeLessThan(all);
+    });
+    const matching = boxes().length;
+    await user.click(within(bar()).getByRole('button', { name: 'Select all' }));
+    expect(ticked()).toHaveLength(matching);
+    expect(within(bar()).getByText(String(matching))).toBeInTheDocument();
+
+    // What the search hid was never ticked, so the button offers the rest.
+    await user.clear(box);
+    await waitFor(() => expect(boxes()).toHaveLength(all));
+    expect(ticked()).toHaveLength(matching);
+    await user.click(within(bar()).getByRole('button', { name: 'Select all' }));
+    expect(ticked()).toHaveLength(all);
+    expect(within(bar()).getByText(String(all))).toBeInTheDocument();
+    await user.click(within(bar()).getByRole('button', { name: 'Select none' }));
+    expect(ticked()).toHaveLength(0);
+    expect(within(bar()).getAllByText('Choose things').length).toBeGreaterThan(0);
+  });
+
   it('a viewer browses only: no Add here, no Select, no Sort them', async () => {
     await renderApp(`/loc/${IDS.home}`, { state: asRole('viewer') });
     await list('Contents of Home');

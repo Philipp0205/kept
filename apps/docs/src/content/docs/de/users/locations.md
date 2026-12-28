@@ -14,7 +14,8 @@ auch **Ohne Ort** für Gegenstände, die noch keinen Platz haben.
   und Gruppierung. Filter stehen in der Adresse, daher lässt sich eine gefilterte Liste als Lesezeichen speichern oder teilen.
 - **Auswählen** (neben dem Suchfeld, für alle, die Gegenstände bearbeiten können) hakt in der Liste eines
   Standorts, eines Ortes oder einer Kiste in der Listen- oder Rasteransicht Gegenstände ab. Mit **Umschalt-Klick** auf die
-  Checkbox einer Zeile (oder **Umschalt+Leertaste** darauf) hakst du alle Zeilen ab der zuletzt angehakten ab. Dann: **Verschieben**, **Schlagwörter hinzufügen…** oder **Schlagwörter entfernen…**,
+  Checkbox einer Zeile (oder **Umschalt+Leertaste** darauf) hakst du alle Zeilen ab der zuletzt angehakten ab. **Alle auswählen** hakt alle geladenen
+  Gegenstände der durchsuchten und gefilterten Liste an (auch auf der Seite eines Schlagworts). Dann: **Verschieben**, **Schlagwörter hinzufügen…** oder **Schlagwörter entfernen…**,
   **Feld setzen…**, **Aufnehmen** (in die Ablage), **Etiketten drucken**, **Zum Vorfall hinzufügen** und
   **Schadenspaket** (für Besitzer und Admins, wenn Belege und Garantien eingeschaltet ist), oder **In den Papierkorb**.
   Die Leiste ist die der [Tabelle](/de/users/spreadsheet/).

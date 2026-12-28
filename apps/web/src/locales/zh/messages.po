@@ -25889,6 +25889,7 @@ msgstr "选择 {name}"
 
 #: src/components/places/sub-places.tsx
 #: src/components/sheet/sheet-view.tsx
+#: src/components/things/select-all-button.tsx
 msgid "Select all"
 msgstr "全选"
 
@@ -25897,6 +25898,7 @@ msgid "Select drafts from one location to set a type, place or tags."
 msgstr "从同一空间中选择草稿，以批量设置类型、位置或分类标签。"
 
 #: src/components/sheet/sheet-view.tsx
+#: src/components/things/select-all-button.tsx
 msgid "Select none"
 msgstr "全不选"
 

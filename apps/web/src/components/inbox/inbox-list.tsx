@@ -35,6 +35,7 @@ import { LabelTape } from '@/components/id-chip';
 import { ListSurface } from '@/components/list-surface';
 import { EmptyState, Notice } from '@/components/page';
 import { usePlaceName } from '@/components/places/labels';
+import { SelectAllButton } from '@/components/things/select-all-button';
 import { Button, buttonClass } from '@/components/ui/button';
 import { Segmented } from '@/components/ui/segmented';
 import { sep, useFormat } from '@/lib/format';
@@ -138,6 +139,8 @@ export function InboxList({ local }: { local?: LocalQueue | null }) {
   const current = index >= 0 ? items[index] : items[Math.min(lastIndex.current, items.length - 1)];
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const selectedItems = items.filter((i) => selected.has(i.id));
+  // Only drafts have a checkbox, so they are all that "Select all" ticks.
+  const draftIds = items.filter((i) => i.kind === 'draft').map((i) => i.id);
   const toggle = useCallback(
     (id: string) =>
       setSelected((prev) => {
@@ -342,6 +345,18 @@ export function InboxList({ local }: { local?: LocalQueue | null }) {
               placeholder: t`Search names, shops, places`,
               // In the 384 px list column the strip's buttons get their own row (UI audit L6).
               ...(reviewPane ? { fullRow: true } : {}),
+              // Beside the search box, so it is there before anything is ticked.
+              ...(draftIds.length
+                ? {
+                    end: (
+                      <SelectAllButton
+                        order={draftIds}
+                        ticked={selected}
+                        onChange={(next) => setSelected(new Set(next.ids))}
+                      />
+                    ),
+                  }
+                : {}),
             }}
             filters={filters}
             surface="inbox"

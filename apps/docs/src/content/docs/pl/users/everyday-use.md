@@ -74,7 +74,8 @@ kończysz je w Odebranych.
    przenosi przedmiot razem ze zdjęciami do kosza, skąd można go przywrócić przez 30 dni.
 
 Żeby skończyć kilka naraz, zaznacz je, a potem wybierz **Zaakceptuj nazwy**. Szkice bez nazwy albo z
-wartościami do potwierdzenia zostają do Twojego przejrzenia.
+wartościami do potwierdzenia zostają do Twojego przejrzenia. **Zaznacz wszystko** zaznacza
+wszystkie wczytane szkice pasujące do wyszukiwania i filtrów.
 
 ### Szkice z połączonej aplikacji
 

@@ -592,6 +592,33 @@ describe('the inbox', () => {
     expect(local.textContent).toMatch(/Tape measure/);
   });
 
+  it('Select all ticks the drafts the search shows, then reads Select none and clears', async () => {
+    const { user } = await renderApp('/inbox');
+    await card('Bosch impact driver, 18 V');
+    const boxes = () => screen.queryAllByRole('checkbox', { name: /^Select / });
+    const ticked = () => boxes().filter((b) => (b as HTMLInputElement).checked);
+    const all = boxes().length;
+    // Other kinds wait here too, and have no checkbox.
+    expect(within(await inboxList()).getAllByRole('article').length).toBeGreaterThan(all);
+
+    const box = screen.getByRole('searchbox', { name: 'Search the inbox' });
+    await user.type(box, 'cord');
+    await waitFor(() => expect(boxes()).toHaveLength(1));
+    await user.click(screen.getByRole('button', { name: 'Select all' }));
+    expect(ticked()).toHaveLength(1);
+    const bar = () => screen.getByRole('toolbar', { name: 'Selected drafts' });
+    expect(within(bar()).getByText('1 selected')).toBeInTheDocument();
+
+    await user.clear(box);
+    await waitFor(() => expect(boxes()).toHaveLength(all));
+    await user.click(screen.getByRole('button', { name: 'Select all' }));
+    expect(ticked()).toHaveLength(all);
+    expect(within(bar()).getByText(`${all} selected`)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Select none' }));
+    expect(ticked()).toHaveLength(0);
+    expect(screen.queryByRole('toolbar', { name: 'Selected drafts' })).toBeNull();
+  });
+
   it('a viewer everywhere has no inbox entry, and the page says why', async () => {
     const state = ownerScenario();
     state.locations = state.locations.map((l) => ({ ...l, role: 'viewer' as const }));

@@ -14,7 +14,8 @@ spots** ("room or spot" is Kept's word for any place), which hold **things**. A 
   and grouping. Filters live in the address, so a filtered list can be bookmarked or shared.
 - **Select** (beside the search box, for anyone who can edit things) ticks things in the list of a
   location, place or box, in List or Grid. **Shift-click** a row's checkbox (or **Shift+Space** on
-  it) to tick every row from the one you ticked last. Then: **Move**, **Add tags…** or **Remove
+  it) to tick every row from the one you ticked last. **Select all** ticks every thing loaded in the
+  list as searched and filtered (a tag's page has it too). Then: **Move**, **Add tags…** or **Remove
   tags…**, **Set a field…**, **Pick up** (into the tray), **Print labels**, **Add to incident** and
   **Claim pack** (owners and admins, where Receipts and warranties is on), or **Move to Trash**.
   The bar is the [Table's](/users/spreadsheet/).
