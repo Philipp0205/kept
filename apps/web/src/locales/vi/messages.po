@@ -6012,6 +6012,7 @@ msgid "Bistro set"
 msgstr "Bộ bàn ghế bistro"
 
 #: src/components/labels/label-look-choice.tsx
+#: src/components/labels/label-options.tsx
 msgid "Blank"
 msgstr "Trống"
 
@@ -6858,6 +6859,7 @@ msgstr "Căn giữa"
 
 #: src/assistant/confirm-card.tsx
 #: src/components/ai/caps.tsx
+#: src/components/labels/label-options.tsx
 #: src/components/labels/stock-picker.tsx
 #: src/components/moving/box-screen.tsx
 #: src/components/places/place-size.tsx
@@ -6897,6 +6899,10 @@ msgstr "Thay đổi tồn kho"
 #: src/components/registries/field-list.tsx
 msgid "Change kind"
 msgstr "Đổi loại"
+
+#: src/components/labels/label-options.tsx
+msgid "Change label options"
+msgstr "Thay đổi tùy chọn nhãn"
 
 #: src/components/places/compartments.tsx
 msgid "Change layout…"
@@ -10103,6 +10109,7 @@ msgstr "Không nhập"
 #: src/components/import/archive-run.tsx
 #: src/components/import/stepper.tsx
 #: src/components/inbox/room-review.tsx
+#: src/components/labels/label-options.tsx
 #: src/components/labels/stock-picker.tsx
 #: src/components/moving/labels.ts
 #: src/components/moving/moves-screen.tsx
@@ -10157,6 +10164,10 @@ msgstr "Đã xong cho lần kiểm kê đã lên kế hoạch <0>{0}</0>"
 #: src/components/schedules/complete-sheet.tsx
 msgid "Done on"
 msgstr "Hoàn thành vào"
+
+#: src/components/labels/label-options.tsx
+msgid "Done with label options"
+msgstr "Xong với tùy chọn nhãn"
 
 #. placeholder {0}: s.name
 #: src/components/schedules/complete-sheet.tsx
@@ -11339,6 +11350,7 @@ msgid "Everyone's, {0}"
 msgstr "Của mọi người, {0}"
 
 #: src/components/labels/label-look-choice.tsx
+#: src/components/labels/label-options.tsx
 msgid "Everything"
 msgstr "Tất cả"
 
@@ -15546,6 +15558,10 @@ msgstr "Nhãn của vị trí này"
 #: src/map/card.tsx
 msgid "Label of this thing"
 msgstr "Nhãn của đồ vật này"
+
+#: src/components/labels/label-options.tsx
+msgid "Label options"
+msgstr "Tùy chọn nhãn"
 
 #: src/components/ai/labels.ts
 msgid "Label or nameplate"
@@ -22716,6 +22732,7 @@ msgstr "Kích thước trang in"
 msgid "Print pending labels ({n})"
 msgstr "In nhãn đang chờ ({n})"
 
+#: src/components/labels/label-options.tsx
 #: src/components/labels/stock-picker.tsx
 msgid "Print the place"
 msgstr "In vị trí"
@@ -23102,6 +23119,7 @@ msgid "QR code and short ID"
 msgstr "Mã QR và ID ngắn"
 
 #: src/components/labels/label-look-choice.tsx
+#: src/components/labels/label-options.tsx
 msgid "QR code and writing space"
 msgstr "Mã QR và chỗ để viết"
 
@@ -28587,6 +28605,7 @@ msgstr "Mã gồm 8 ký tự."
 msgid "The code is printed once, on the first start. If the container has been recreated since, issue a new code."
 msgstr "Mã được in một lần, khi khởi động lần đầu. Nếu container đã được tạo lại từ đó, hãy cấp mã mới."
 
+#: src/components/labels/label-options.tsx
 #: src/components/labels/stock-picker.tsx
 msgid "The code only"
 msgstr "Chỉ mã"
@@ -28842,6 +28861,7 @@ msgstr "Các dòng cộng lại thành {0}. Kiểm tra tổng hoặc các dòng.
 msgid "The lines don't add up to the total (more than 1% apart). Check them."
 msgstr "Các dòng không cộng lại bằng tổng (lệch hơn 1%). Hãy kiểm tra lại."
 
+#: src/components/labels/label-options.tsx
 #: src/components/labels/stock-picker.tsx
 msgid "The link"
 msgstr "Liên kết"
@@ -33052,6 +33072,10 @@ msgstr "Không có tên tiêu đề, mã bí mật chỉ ký yêu cầu (Kept-Si
 #: src/components/home/checklist.tsx
 msgid "Without it, Kept sends no sign-in links, password resets, email invites or reminders."
 msgstr "Không có nó, Kept sẽ không gửi liên kết đăng nhập, đặt lại mật khẩu, lời mời qua email hay nhắc nhở."
+
+#: src/components/labels/label-options.tsx
+msgid "Without the place"
+msgstr "Không in vị trí"
 
 #: src/map/labels.ts
 msgid "Wood"

@@ -1,8 +1,8 @@
 /**
  * The labels screens: the labels screen and its recent batches (what each holds, printed or
- * not, confirmed or set aside from the list), the batch builder with its stock and start cell, its
- * preview (the printed label itself), names too long for a label, the offer of a sheet already
- * made for the same things, one create per print, the print view's sheets, "Printed OK?" for the
+ * not, confirmed or set aside from the list), the batch builder with its stock, its label options
+ * behind one summary, and its start cell, its preview (the printed label itself), names too long
+ * for a label, the offer of a sheet already made for the same things, one create per print, the print view's sheets, "Printed OK?" for the
  * batch just printed with the first-print hint, Arabic names on labels, codes kept left to right,
  * nothing cut short anywhere, and a location with the module off.
  */
@@ -13,6 +13,7 @@ import { INV_IDS } from '@/api/inventory/mock/fixtures';
 import { IDS, ownerScenario } from '@/api/mock/fixtures';
 import { resetLabelLook } from '@/components/labels/label-look';
 import { resetPrintPlace } from '@/components/labels/print-place';
+import { setQrContent } from '@/components/labels/qr';
 import { FSI, PDI } from '@/lib/bidi';
 import { expectLogicalOnly } from '@/test/render';
 import { findHeading, pathOf, renderApp } from '../app';
@@ -58,6 +59,11 @@ type User = Awaited<ReturnType<typeof renderApp>>['user'];
 async function pickStock(user: User, name: RegExp) {
   await user.click(screen.getByRole('button', { name: 'Change' }));
   await user.click(screen.getByRole('radio', { name }));
+}
+
+/** The label options start collapsed too: open them with their own Change. */
+async function openLabelOptions(user: User) {
+  await user.click(screen.getByRole('button', { name: 'Change label options' }));
 }
 
 const printPlace = () => screen.queryByRole('checkbox', { name: /Print the place/ });
@@ -215,6 +221,7 @@ describe('the batch builder', () => {
     const { user } = await renderApp(`/labels?loc=${IDS.home}&things=${T.hdmiCable}`);
     expect(await screen.findByRole('img', { name: '7KQ4MZ' })).toBeInTheDocument();
     expect(screen.getByText('A4 sheet, 24 labels')).toBeInTheDocument();
+    await openLabelOptions(user);
     expect(printPlace()).toBeChecked();
     // The compact sheet prints the QR and the code only.
     await pickStock(user, /A4 sheet, 65 labels/);
@@ -227,9 +234,11 @@ describe('the batch builder', () => {
   });
 
   it('a blank sheet has no "Print the place": no names, no places (#695)', async () => {
-    await renderApp(`/labels?loc=${IDS.home}&blank=24`);
+    const { user } = await renderApp(`/labels?loc=${IDS.home}&blank=24`);
     expect(await screen.findByRole('button', { name: 'Print 24 labels' })).toBeEnabled();
     expect(screen.getByText('A4 sheet, 24 labels')).toBeInTheDocument();
+    await openLabelOptions(user);
+    expect(screen.getByRole('radiogroup', { name: 'What the label shows' })).toBeInTheDocument();
     expect(printPlace()).toBeNull();
   });
 
@@ -244,6 +253,7 @@ describe('the batch builder', () => {
     const tooLong = () => screen.queryByRole('region', { name: /too long for this label/ });
     const label = () => document.querySelector('div[data-slot="label"]') as HTMLElement;
     await waitFor(() => expect(tooLong()).not.toBeNull());
+    await openLabelOptions(user);
     expect(printPlace()).toBeChecked();
 
     await user.click(screen.getByRole('radio', { name: /^QR code and writing space/ }));
@@ -322,6 +332,86 @@ describe('the stock picker', () => {
     expect(screen.queryByRole('radio', { name: roll })).toBeNull();
     expect(screen.getByText('A4 sheet, 24 labels')).toBeInTheDocument();
     expect(localStorage.getItem('kept.labels.stock')).toBeNull();
+  });
+});
+
+describe('the label options', () => {
+  const path = `/labels?loc=${IDS.home}&things=${T.hdmiCable}`;
+  const change = () => screen.getByRole('button', { name: 'Change label options' });
+  const qrHolds = () => screen.queryByRole('radiogroup', { name: 'The QR code holds' });
+  const shows = () => screen.queryByRole('radiogroup', { name: 'What the label shows' });
+  const done = (user: User) =>
+    user.click(screen.getByRole('button', { name: 'Done with label options' }));
+
+  // Each test starts with the link (qr.ts keeps the choice made on the page).
+  afterEach(() => {
+    setQrContent('link');
+    localStorage.removeItem('kept.labels.qr');
+  });
+
+  it('start collapsed on the choices in use, with every control behind Change', async () => {
+    const { user } = await renderApp(path);
+    await screen.findByRole('button', { name: 'Print 1 label' });
+    expect(screen.getByText('Label options')).toBeInTheDocument();
+    expect(screen.getByText('The link, Everything, Print the place')).toBeInTheDocument();
+    expect(change()).toHaveAttribute('aria-expanded', 'false');
+    expect(qrHolds()).toBeNull();
+    expect(shows()).toBeNull();
+    expect(printPlace()).toBeNull();
+
+    await user.click(change());
+    expect(qrHolds()).toBeInTheDocument();
+    expect(shows()).toBeInTheDocument();
+    expect(printPlace()).toBeChecked();
+    expect(screen.getByRole('button', { name: 'Done with label options' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+    // Focus stays with the options: the next Tab is their first control.
+    expect(screen.getByRole('region', { name: 'Label options' })).toHaveFocus();
+    await user.tab();
+    expect(screen.getByRole('radio', { name: /^The link/ })).toHaveFocus();
+  });
+
+  it('Done collapses to the new choices, remembered on this browser, with focus on Change', async () => {
+    const { user } = await renderApp(path);
+    await screen.findByRole('button', { name: 'Print 1 label' });
+    await openLabelOptions(user);
+    await user.click(screen.getByRole('radio', { name: /^The code only/ }));
+    await user.click(printPlace() as HTMLElement);
+    await done(user);
+    expect(qrHolds()).toBeNull();
+    expect(shows()).toBeNull();
+    expect(printPlace()).toBeNull();
+    expect(screen.getByText('The code only, Everything, Without the place')).toBeInTheDocument();
+    expect(change()).toHaveFocus();
+    expect(localStorage.getItem('kept.labels.qr')).toBe('code');
+    expect(localStorage.getItem('kept.labels.place')).toBe('off');
+
+    // Without names on the label there is no place to print or leave out.
+    await openLabelOptions(user);
+    await user.click(screen.getByRole('radio', { name: /^QR code and writing space/ }));
+    await done(user);
+    expect(screen.getByText('The code only, QR code and writing space')).toBeInTheDocument();
+    expect(localStorage.getItem('kept.labels.look')).toBe('qr');
+  });
+
+  it('the summary starts from the choices this browser remembers', async () => {
+    localStorage.setItem('kept.labels.look', 'blank');
+    await renderApp(path);
+    await screen.findByRole('button', { name: 'Print 1 label' });
+    expect(screen.getByText('The link, Blank')).toBeInTheDocument();
+  });
+
+  it('the summary leaves out what does not apply: no place on a blank sheet, no QR on narrow tape', async () => {
+    const { user } = await renderApp(`/labels?loc=${IDS.home}&blank=24`);
+    await screen.findByRole('button', { name: 'Print 24 labels' });
+    expect(screen.getByText('The link, Everything')).toBeInTheDocument();
+    await pickStock(user, /12 mm tape/);
+    expect(screen.getByText('Everything')).toBeInTheDocument();
+    await openLabelOptions(user);
+    expect(qrHolds()).toBeNull();
+    expect(shows()).toBeInTheDocument();
   });
 });
 

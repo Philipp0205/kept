@@ -6012,6 +6012,7 @@ msgid "Bistro set"
 msgstr "طقم طاولة وكراسي"
 
 #: src/components/labels/label-look-choice.tsx
+#: src/components/labels/label-options.tsx
 msgid "Blank"
 msgstr "فارغ"
 
@@ -6858,6 +6859,7 @@ msgstr "في المنتصف"
 
 #: src/assistant/confirm-card.tsx
 #: src/components/ai/caps.tsx
+#: src/components/labels/label-options.tsx
 #: src/components/labels/stock-picker.tsx
 #: src/components/moving/box-screen.tsx
 #: src/components/places/place-size.tsx
@@ -6897,6 +6899,10 @@ msgstr "التغيّر في المخزون"
 #: src/components/registries/field-list.tsx
 msgid "Change kind"
 msgstr "تغيير النوع"
+
+#: src/components/labels/label-options.tsx
+msgid "Change label options"
+msgstr "تغيير خيارات الملصق"
 
 #: src/components/places/compartments.tsx
 msgid "Change layout…"
@@ -10103,6 +10109,7 @@ msgstr "لا تستورد"
 #: src/components/import/archive-run.tsx
 #: src/components/import/stepper.tsx
 #: src/components/inbox/room-review.tsx
+#: src/components/labels/label-options.tsx
 #: src/components/labels/stock-picker.tsx
 #: src/components/moving/labels.ts
 #: src/components/moving/moves-screen.tsx
@@ -10157,6 +10164,10 @@ msgstr "أُنجز للعدّ المخطَّط <0>{0}</0>"
 #: src/components/schedules/complete-sheet.tsx
 msgid "Done on"
 msgstr "أُنجز في"
+
+#: src/components/labels/label-options.tsx
+msgid "Done with label options"
+msgstr "تم ضبط خيارات الملصق"
 
 #. placeholder {0}: s.name
 #: src/components/schedules/complete-sheet.tsx
@@ -11339,6 +11350,7 @@ msgid "Everyone's, {0}"
 msgstr "الجميع، {0}"
 
 #: src/components/labels/label-look-choice.tsx
+#: src/components/labels/label-options.tsx
 msgid "Everything"
 msgstr "كل شيء"
 
@@ -15546,6 +15558,10 @@ msgstr "ملصق هذا المكان"
 #: src/map/card.tsx
 msgid "Label of this thing"
 msgstr "ملصق هذا الشيء"
+
+#: src/components/labels/label-options.tsx
+msgid "Label options"
+msgstr "خيارات الملصق"
 
 #: src/components/ai/labels.ts
 msgid "Label or nameplate"
@@ -22716,6 +22732,7 @@ msgstr "مقاسات صفحات الطباعة"
 msgid "Print pending labels ({n})"
 msgstr "اطبع الملصقات المعلّقة ({n})"
 
+#: src/components/labels/label-options.tsx
 #: src/components/labels/stock-picker.tsx
 msgid "Print the place"
 msgstr "اطبع المكان"
@@ -23102,6 +23119,7 @@ msgid "QR code and short ID"
 msgstr "رمز QR والمعرّف القصير"
 
 #: src/components/labels/label-look-choice.tsx
+#: src/components/labels/label-options.tsx
 msgid "QR code and writing space"
 msgstr "رمز QR ومساحة للكتابة"
 
@@ -28587,6 +28605,7 @@ msgstr "الرمز ٨ رموز."
 msgid "The code is printed once, on the first start. If the container has been recreated since, issue a new code."
 msgstr "يُطبع الرمز مرة واحدة، عند التشغيل الأول. إذا أُعيد إنشاء الحاوية منذ ذلك الحين، فأصدر رمزًا جديدًا."
 
+#: src/components/labels/label-options.tsx
 #: src/components/labels/stock-picker.tsx
 msgid "The code only"
 msgstr "الرمز فقط"
@@ -28842,6 +28861,7 @@ msgstr "مجموع البنود {0}. راجع الإجمالي أو البنود
 msgid "The lines don't add up to the total (more than 1% apart). Check them."
 msgstr "مجموع الأسطر لا يطابق الإجمالي (بفارق يزيد على 1%). راجعها."
 
+#: src/components/labels/label-options.tsx
 #: src/components/labels/stock-picker.tsx
 msgid "The link"
 msgstr "الرابط"
@@ -33052,6 +33072,10 @@ msgstr "بلا اسم ترويسة يوقّع السر الطلب فقط (Kept-S
 #: src/components/home/checklist.tsx
 msgid "Without it, Kept sends no sign-in links, password resets, email invites or reminders."
 msgstr "من دونه لا يرسل Kept روابط تسجيل الدخول ولا إعادة تعيين كلمات المرور ولا الدعوات بالبريد ولا التذكيرات."
+
+#: src/components/labels/label-options.tsx
+msgid "Without the place"
+msgstr "بدون المكان"
 
 #: src/map/labels.ts
 msgid "Wood"
