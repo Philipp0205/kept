@@ -21,10 +21,74 @@ const link =
 /** One line takes no width of its own, so a long path scrolls instead of widening the page. */
 export const ONE_LINE_NAV = '-my-2 w-0 min-w-full';
 
+/** A wrapping path's links on a phone: a thumb tall, and wider by the gap without moving the text. */
+const WRAPPED_LINKS =
+  'max-md:[&_a]:-mx-1 max-md:[&_a]:inline-flex max-md:[&_a]:min-h-11 max-md:[&_a]:items-center max-md:[&_a]:px-1';
+
+/** A path on one line, scrolled to its end, where the nearest steps are. */
+export function scrollToPathEnd(el: HTMLElement) {
+  // scrollLeft runs negative in Arabic.
+  el.scrollLeft = getComputedStyle(el).direction === 'rtl' ? -el.scrollWidth : el.scrollWidth;
+}
+
+/**
+ * Where a step, or the separator between two, starts and ends along the scroll axis: px, growing
+ * towards the path's end.
+ */
+export type StepSpan = { start: number; end: number; separator?: boolean };
+
+/**
+ * Where the view of a path scrolled to its end should start, so no step is cut through a letter:
+ * `edge`, where it starts now, unless that is inside a step; then the next step's start. The last
+ * step has none after it: its own start if it fits in `view` px, else `edge`, and it scrolls.
+ * A view that would open with a separator goes on to the step after it, if that fits.
+ */
+export function wholeStepEdge(edge: number, view: number, steps: StepSpan[]): number {
+  const fits = (s: StepSpan) => s.end - s.start <= view;
+  // Layout rounds to parts of a pixel: less than one inside a step is at its boundary.
+  const at = steps.findIndex((s) => edge - s.start >= 1 && s.end - edge >= 1);
+  const cut = steps[at];
+  const next = cut && steps[at + 1];
+  let from = edge;
+  if (next) from = next.start;
+  else if (cut && fits(cut)) from = cut.start;
+
+  const first = steps.findIndex((s) => from - s.start < 1);
+  const after = steps[first]?.separator ? steps[first + 1] : undefined;
+  return after && fits(after) ? after.start : from;
+}
+
+/**
+ * `scrollToPathEnd`, then on past a step cut at the start edge, and past a separator there. A
+ * browser stops scrolling at the content's end, so the path gets that much room after its last
+ * step; the returned function takes the room away again.
+ */
+export function scrollToWholeSteps(el: HTMLElement): () => void {
+  const clear = () => el.style.removeProperty('padding-inline-end');
+  clear();
+  scrollToPathEnd(el);
+  const style = getComputedStyle(el);
+  const rtl = style.direction === 'rtl';
+  const span = (e: Element): StepSpan => {
+    const { left, right } = e.getBoundingClientRect();
+    // The separators are what a screen reader skips.
+    const separator = e.getAttribute('aria-hidden') === 'true';
+    return rtl ? { start: -right, end: -left, separator } : { start: left, end: right, separator };
+  };
+  const edge = span(el).start;
+  const by = wholeStepEdge(edge, el.clientWidth, Array.from(el.children, span)) - edge;
+  if (by > 0) {
+    const padding = Number.parseFloat(style.paddingInlineEnd) || 0;
+    el.style.setProperty('padding-inline-end', `${padding + Math.ceil(by)}px`);
+  }
+  if (by !== 0) el.scrollLeft += rtl ? -by : by;
+  return clear;
+}
+
 /**
  * A path's steps. They wrap; with `oneLine` (a phone's box-first pages) they stay on one line that
- * scrolls sideways, opened at its end, where the nearest steps are, each a thumb tall. Key it by
- * the path, so a new path opens at its end too.
+ * scrolls sideways, opened at its end, where the nearest steps are. On a phone each link is a thumb
+ * tall either way. Key it by the path, so a new path opens at its end too.
  */
 export function PathSteps({
   oneLine = false,
@@ -39,17 +103,16 @@ export function PathSteps({
   const ref = useRef<HTMLOListElement>(null);
   useLayoutEffect(() => {
     const el = ref.current;
-    if (!oneLine || !el) return;
-    // scrollLeft runs negative in Arabic.
-    el.scrollLeft = getComputedStyle(el).direction === 'rtl' ? -el.scrollWidth : el.scrollWidth;
+    if (oneLine && el) scrollToPathEnd(el);
   }, [oneLine]);
   return (
     <ol
       ref={ref}
       className={cn(
         className,
-        oneLine &&
-          'flex-nowrap overflow-x-auto overscroll-x-contain whitespace-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>li]:shrink-0 [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center [&_a]:-outline-offset-2',
+        oneLine
+          ? 'flex-nowrap overflow-x-auto overscroll-x-contain whitespace-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>li]:shrink-0 [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center [&_a]:-outline-offset-2'
+          : WRAPPED_LINKS,
       )}
     >
       {children}
