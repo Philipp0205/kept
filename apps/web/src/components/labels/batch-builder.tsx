@@ -24,7 +24,8 @@
  * a second dry run of just those looks for a sheet already made for them.
  *
  * "Print the place" (#695) leaves the place out of every label, for things that move around; the
- * choice is remembered on this browser (print-place.ts) and the print view follows it.
+ * choice is remembered on this browser (print-place.ts) and the print view follows it. It sits with
+ * the QR's content and "What the label shows" behind one summary card (label-options.tsx).
  */
 import { hasQr, isSheet, type LabelStock, labelStock } from '@kept/shared';
 import { plural } from '@lingui/core/macro';
@@ -55,19 +56,12 @@ import { labelsTooLong, useLabelMeasure } from './fit';
 import { LabelCell } from './label-cell';
 import { useLabelChoice, type WhichThings } from './label-choice';
 import { useLabelLook } from './label-look';
-import { LabelLookChoice } from './label-look-choice';
+import { LabelOptions } from './label-options';
 import { cellMetrics, perPage } from './layout';
 import { usePrintPlace } from './print-place';
 import { useQrEncoder } from './qr';
 import { blankSample, StartCellPicker } from './start-cell';
-import {
-  DEFAULT_STOCK,
-  PrintPlaceChoice,
-  QrContentPicker,
-  rememberedStock,
-  StockPicker,
-  useStockText,
-} from './stock-picker';
+import { DEFAULT_STOCK, rememberedStock, StockPicker, useStockText } from './stock-picker';
 import { useLabelStocks } from './stocks';
 
 /** Where the builder was opened from (the `/labels` search). */
@@ -375,10 +369,11 @@ export function BatchBuilder({
             setStart(1);
           }}
         />
-        {hasQr(stock) ? <QrContentPicker /> : null}
-        <LabelLookChoice />
-        {/* Only where this stock prints a place, and there are names to print it under. */}
-        {cellMetrics(stock).place && !blank && standard ? <PrintPlaceChoice /> : null}
+        <LabelOptions
+          qr={hasQr(stock)}
+          // Only where this stock prints a place, and there are names to print it under.
+          place={cellMetrics(stock).place && !blank && standard}
+        />
 
         {tooLong.length > 0 ? <TooLong labels={tooLong} /> : null}
         {create.isError ? (

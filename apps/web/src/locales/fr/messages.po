@@ -6012,6 +6012,7 @@ msgid "Bistro set"
 msgstr "Ensemble bistrot"
 
 #: src/components/labels/label-look-choice.tsx
+#: src/components/labels/label-options.tsx
 msgid "Blank"
 msgstr "Vierge"
 
@@ -6858,6 +6859,7 @@ msgstr "Centré"
 
 #: src/assistant/confirm-card.tsx
 #: src/components/ai/caps.tsx
+#: src/components/labels/label-options.tsx
 #: src/components/labels/stock-picker.tsx
 #: src/components/moving/box-screen.tsx
 #: src/components/places/place-size.tsx
@@ -6897,6 +6899,10 @@ msgstr "Variation du stock"
 #: src/components/registries/field-list.tsx
 msgid "Change kind"
 msgstr "Changer de genre"
+
+#: src/components/labels/label-options.tsx
+msgid "Change label options"
+msgstr "Modifier les options d’étiquette"
 
 #: src/components/places/compartments.tsx
 msgid "Change layout…"
@@ -10103,6 +10109,7 @@ msgstr "Ne pas importer"
 #: src/components/import/archive-run.tsx
 #: src/components/import/stepper.tsx
 #: src/components/inbox/room-review.tsx
+#: src/components/labels/label-options.tsx
 #: src/components/labels/stock-picker.tsx
 #: src/components/moving/labels.ts
 #: src/components/moving/moves-screen.tsx
@@ -10157,6 +10164,10 @@ msgstr "Fait pour le comptage prévu <0>{0}</0>"
 #: src/components/schedules/complete-sheet.tsx
 msgid "Done on"
 msgstr "Fait le"
+
+#: src/components/labels/label-options.tsx
+msgid "Done with label options"
+msgstr "Terminé avec les options d’étiquette"
 
 #. placeholder {0}: s.name
 #: src/components/schedules/complete-sheet.tsx
@@ -11339,6 +11350,7 @@ msgid "Everyone's, {0}"
 msgstr "Tout le monde, {0}"
 
 #: src/components/labels/label-look-choice.tsx
+#: src/components/labels/label-options.tsx
 msgid "Everything"
 msgstr "Tout"
 
@@ -15546,6 +15558,10 @@ msgstr "Étiquette de cet emplacement"
 #: src/map/card.tsx
 msgid "Label of this thing"
 msgstr "Étiquette de cet objet"
+
+#: src/components/labels/label-options.tsx
+msgid "Label options"
+msgstr "Options d’étiquette"
 
 #: src/components/ai/labels.ts
 msgid "Label or nameplate"
@@ -22716,6 +22732,7 @@ msgstr "Formats de page à l’impression"
 msgid "Print pending labels ({n})"
 msgstr "Imprimer les étiquettes en attente ({n})"
 
+#: src/components/labels/label-options.tsx
 #: src/components/labels/stock-picker.tsx
 msgid "Print the place"
 msgstr "Imprimer l’emplacement"
@@ -23102,6 +23119,7 @@ msgid "QR code and short ID"
 msgstr "QR code et ID court"
 
 #: src/components/labels/label-look-choice.tsx
+#: src/components/labels/label-options.tsx
 msgid "QR code and writing space"
 msgstr "QR code et espace pour écrire"
 
@@ -28587,6 +28605,7 @@ msgstr "Le code comporte 8 caractères."
 msgid "The code is printed once, on the first start. If the container has been recreated since, issue a new code."
 msgstr "Le code est affiché une seule fois, au premier démarrage. Si le conteneur a été recréé depuis, générez un nouveau code."
 
+#: src/components/labels/label-options.tsx
 #: src/components/labels/stock-picker.tsx
 msgid "The code only"
 msgstr "Le code seul"
@@ -28842,6 +28861,7 @@ msgstr "Les lignes font {0}. Vérifiez le total ou les lignes."
 msgid "The lines don't add up to the total (more than 1% apart). Check them."
 msgstr "Les lignes ne correspondent pas au total (écart de plus de 1 %). Vérifiez-les."
 
+#: src/components/labels/label-options.tsx
 #: src/components/labels/stock-picker.tsx
 msgid "The link"
 msgstr "Le lien"
@@ -33052,6 +33072,10 @@ msgstr "Sans nom d’en-tête, le secret ne fait que signer la requête (Kept-Si
 #: src/components/home/checklist.tsx
 msgid "Without it, Kept sends no sign-in links, password resets, email invites or reminders."
 msgstr "Sans lui, Kept n'envoie ni liens de connexion, ni réinitialisations de mot de passe, ni invitations par e-mail, ni rappels."
+
+#: src/components/labels/label-options.tsx
+msgid "Without the place"
+msgstr "Sans l’emplacement"
 
 #: src/map/labels.ts
 msgid "Wood"

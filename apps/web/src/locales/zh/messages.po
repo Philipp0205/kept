@@ -6012,6 +6012,7 @@ msgid "Bistro set"
 msgstr "休闲小桌椅"
 
 #: src/components/labels/label-look-choice.tsx
+#: src/components/labels/label-options.tsx
 msgid "Blank"
 msgstr "空白"
 
@@ -6858,6 +6859,7 @@ msgstr "居中"
 
 #: src/assistant/confirm-card.tsx
 #: src/components/ai/caps.tsx
+#: src/components/labels/label-options.tsx
 #: src/components/labels/stock-picker.tsx
 #: src/components/moving/box-screen.tsx
 #: src/components/places/place-size.tsx
@@ -6897,6 +6899,10 @@ msgstr "库存变更"
 #: src/components/registries/field-list.tsx
 msgid "Change kind"
 msgstr "更改类型"
+
+#: src/components/labels/label-options.tsx
+msgid "Change label options"
+msgstr "更改标签选项"
 
 #: src/components/places/compartments.tsx
 msgid "Change layout…"
@@ -10103,6 +10109,7 @@ msgstr "不导入"
 #: src/components/import/archive-run.tsx
 #: src/components/import/stepper.tsx
 #: src/components/inbox/room-review.tsx
+#: src/components/labels/label-options.tsx
 #: src/components/labels/stock-picker.tsx
 #: src/components/moving/labels.ts
 #: src/components/moving/moves-screen.tsx
@@ -10157,6 +10164,10 @@ msgstr "已完成盘点计划 <0>{0}</0>"
 #: src/components/schedules/complete-sheet.tsx
 msgid "Done on"
 msgstr "完成日期"
+
+#: src/components/labels/label-options.tsx
+msgid "Done with label options"
+msgstr "完成标签选项设置"
 
 #. placeholder {0}: s.name
 #: src/components/schedules/complete-sheet.tsx
@@ -11339,6 +11350,7 @@ msgid "Everyone's, {0}"
 msgstr "所有人的，{0}"
 
 #: src/components/labels/label-look-choice.tsx
+#: src/components/labels/label-options.tsx
 msgid "Everything"
 msgstr "全部"
 
@@ -15546,6 +15558,10 @@ msgstr "此位置的标签"
 #: src/map/card.tsx
 msgid "Label of this thing"
 msgstr "此物品的标签"
+
+#: src/components/labels/label-options.tsx
+msgid "Label options"
+msgstr "标签选项"
 
 #: src/components/ai/labels.ts
 msgid "Label or nameplate"
@@ -22716,6 +22732,7 @@ msgstr "打印页面尺寸"
 msgid "Print pending labels ({n})"
 msgstr "打印待处理标签（{n}）"
 
+#: src/components/labels/label-options.tsx
 #: src/components/labels/stock-picker.tsx
 msgid "Print the place"
 msgstr "打印位置"
@@ -23102,6 +23119,7 @@ msgid "QR code and short ID"
 msgstr "二维码和短 ID"
 
 #: src/components/labels/label-look-choice.tsx
+#: src/components/labels/label-options.tsx
 msgid "QR code and writing space"
 msgstr "二维码和书写空间"
 
@@ -28587,6 +28605,7 @@ msgstr "代码应为 8 个字符。"
 msgid "The code is printed once, on the first start. If the container has been recreated since, issue a new code."
 msgstr "设置码仅在首次启动时打印一次。如果此后容器已被重建，请重新签发设置码。"
 
+#: src/components/labels/label-options.tsx
 #: src/components/labels/stock-picker.tsx
 msgid "The code only"
 msgstr "仅短 ID"
@@ -28842,6 +28861,7 @@ msgstr "各明细行总计为 {0}。请核对总金额或各项明细。"
 msgid "The lines don't add up to the total (more than 1% apart). Check them."
 msgstr "各明细行之和与总金额不一致（偏差超过 1%），请核对。"
 
+#: src/components/labels/label-options.tsx
 #: src/components/labels/stock-picker.tsx
 msgid "The link"
 msgstr "链接"
@@ -33052,6 +33072,10 @@ msgstr "没有请求头名称时，密钥只用于为请求签名（Kept-Signatu
 #: src/components/home/checklist.tsx
 msgid "Without it, Kept sends no sign-in links, password resets, email invites or reminders."
 msgstr "未配置时，Kept 将无法发送登录链接、密码重置、邮件邀请或提醒。"
+
+#: src/components/labels/label-options.tsx
+msgid "Without the place"
+msgstr "不打印位置"
 
 #: src/map/labels.ts
 msgid "Wood"

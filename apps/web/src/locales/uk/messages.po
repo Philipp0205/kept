@@ -6012,6 +6012,7 @@ msgid "Bistro set"
 msgstr "Бістро-комплект"
 
 #: src/components/labels/label-look-choice.tsx
+#: src/components/labels/label-options.tsx
 msgid "Blank"
 msgstr "Порожня"
 
@@ -6858,6 +6859,7 @@ msgstr "По центру"
 
 #: src/assistant/confirm-card.tsx
 #: src/components/ai/caps.tsx
+#: src/components/labels/label-options.tsx
 #: src/components/labels/stock-picker.tsx
 #: src/components/moving/box-screen.tsx
 #: src/components/places/place-size.tsx
@@ -6897,6 +6899,10 @@ msgstr "Зміна запасу"
 #: src/components/registries/field-list.tsx
 msgid "Change kind"
 msgstr "Змінити вид"
+
+#: src/components/labels/label-options.tsx
+msgid "Change label options"
+msgstr "Змінити параметри етикетки"
 
 #: src/components/places/compartments.tsx
 msgid "Change layout…"
@@ -10103,6 +10109,7 @@ msgstr "Не імпортувати"
 #: src/components/import/archive-run.tsx
 #: src/components/import/stepper.tsx
 #: src/components/inbox/room-review.tsx
+#: src/components/labels/label-options.tsx
 #: src/components/labels/stock-picker.tsx
 #: src/components/moving/labels.ts
 #: src/components/moving/moves-screen.tsx
@@ -10157,6 +10164,10 @@ msgstr "Завершено для запланованого підрахунк�
 #: src/components/schedules/complete-sheet.tsx
 msgid "Done on"
 msgstr "Виконано"
+
+#: src/components/labels/label-options.tsx
+msgid "Done with label options"
+msgstr "Готово з параметрами етикетки"
 
 #. placeholder {0}: s.name
 #: src/components/schedules/complete-sheet.tsx
@@ -11339,6 +11350,7 @@ msgid "Everyone's, {0}"
 msgstr "Усіх, {0}"
 
 #: src/components/labels/label-look-choice.tsx
+#: src/components/labels/label-options.tsx
 msgid "Everything"
 msgstr "Усе"
 
@@ -15546,6 +15558,10 @@ msgstr "Етикетка цього місця"
 #: src/map/card.tsx
 msgid "Label of this thing"
 msgstr "Етикетка цієї речі"
+
+#: src/components/labels/label-options.tsx
+msgid "Label options"
+msgstr "Параметри етикетки"
 
 #: src/components/ai/labels.ts
 msgid "Label or nameplate"
@@ -22716,6 +22732,7 @@ msgstr "Розміри сторінок для друку"
 msgid "Print pending labels ({n})"
 msgstr "Надрукувати етикетки в очікуванні ({n})"
 
+#: src/components/labels/label-options.tsx
 #: src/components/labels/stock-picker.tsx
 msgid "Print the place"
 msgstr "Друкувати місце"
@@ -23102,6 +23119,7 @@ msgid "QR code and short ID"
 msgstr "QR-код і короткий ID"
 
 #: src/components/labels/label-look-choice.tsx
+#: src/components/labels/label-options.tsx
 msgid "QR code and writing space"
 msgstr "QR-код і місце для письма"
 
@@ -28587,6 +28605,7 @@ msgstr "Код складається з 8 символів."
 msgid "The code is printed once, on the first start. If the container has been recreated since, issue a new code."
 msgstr "Код друкується один раз, під час першого запуску. Якщо контейнер відтоді перестворено, видайте новий код."
 
+#: src/components/labels/label-options.tsx
 #: src/components/labels/stock-picker.tsx
 msgid "The code only"
 msgstr "Лише код"
@@ -28842,6 +28861,7 @@ msgstr "Позиції в сумі дають {0}. Перевірте підсу
 msgid "The lines don't add up to the total (more than 1% apart). Check them."
 msgstr "Рядки не сходяться із загальною сумою (розбіжність понад 1%). Перевірте їх."
 
+#: src/components/labels/label-options.tsx
 #: src/components/labels/stock-picker.tsx
 msgid "The link"
 msgstr "Посилання"
@@ -33052,6 +33072,10 @@ msgstr "Без назви заголовка секрет лише підпис�
 #: src/components/home/checklist.tsx
 msgid "Without it, Kept sends no sign-in links, password resets, email invites or reminders."
 msgstr "Без нього Kept не надсилає посилання для входу, скидання пароля, запрошення електронною поштою чи нагадування."
+
+#: src/components/labels/label-options.tsx
+msgid "Without the place"
+msgstr "Без місця"
 
 #: src/map/labels.ts
 msgid "Wood"
