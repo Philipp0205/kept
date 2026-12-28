@@ -17,6 +17,7 @@ import { StatusPill } from '@/components/status-pill';
 import { TypeIcon } from '@/components/type-icon';
 import { addressOf } from '@/lib/address';
 import { type holdsOf, useThingsQuery } from './api';
+import { boxNotesLine } from './box-notes';
 import type { ContentsParent, Entry, EntryQuery } from './contents-list';
 import { usePlaceName } from './labels';
 import { PlaceIcon } from './place-icon';
@@ -99,12 +100,15 @@ export function WalkCard({
   entry,
   holds,
   things,
+  notes,
 }: {
   entry: Entry;
   /** A place's boxes and things, the places inside it included; null while the tree loads. */
   holds?: ReturnType<typeof holdsOf>;
   /** How many things are directly in a box. */
   things?: number | undefined;
+  /** The box's notes: with nothing tracked in it, they say what is inside instead of "Empty". */
+  notes?: string | null | undefined;
 }) {
   const nameOf = usePlaceName();
   if (entry.kind === 'place') {
@@ -130,6 +134,7 @@ export function WalkCard({
     );
   }
   const { thing } = entry;
+  const notesLine = things === undefined ? null : boxNotesLine(things, notes);
   return (
     <Link to="/t/$id" params={{ id: addressOf(thing) }} data-walk-card="" className={card}>
       <Picture url={thing.thumbUrl} icon={<TypeIcon icon={thing.type?.icon} />} />
@@ -145,7 +150,12 @@ export function WalkCard({
             ))}
           </span>
         ) : null}
-        {things === undefined ? null : (
+        {/* A preview, so one line is enough (the box's page has it all). */}
+        {notesLine ? (
+          <span className="truncate text-small text-ink-3">
+            <bdi>{notesLine}</bdi>
+          </span>
+        ) : things === undefined ? null : (
           <span className="text-small text-ink-2">
             {things > 0 ? (
               <Plural value={things} one="# thing" other="# things" />
