@@ -1333,6 +1333,28 @@ export function allUnder(c: Contents, id: string): MapThingView[] {
   return out;
 }
 
+/** A room's things the map doesn't draw, at any depth. What a drawn item holds stays with it. */
+export function undrawnIn(plan: Pick<Plan, 'items'>, c: Contents, roomId: string): MapThingView[] {
+  const out: MapThingView[] = [];
+  // A drawn item is its own row, so the walk stops there.
+  const seen = new Set<string>([roomId, ...plan.items.map((i) => i.id)]);
+  const walk = (at: string) => {
+    for (const t of c.under.get(at) ?? []) {
+      if (seen.has(t.id)) continue;
+      seen.add(t.id);
+      out.push(t);
+      walk(t.id);
+    }
+    for (const p of c.places.get(at) ?? []) {
+      if (seen.has(p)) continue;
+      seen.add(p);
+      walk(p);
+    }
+  };
+  walk(roomId);
+  return out;
+}
+
 /** How many things are in a room or node (null for a thing that holds nothing). */
 export function countIn(c: Contents, it: Pick<Item, 'id' | 'subject' | 'isContainer' | 'model'>) {
   const n = allUnder(c, it.id).length;

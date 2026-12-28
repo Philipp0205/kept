@@ -58,6 +58,7 @@ import {
   type Plan,
   type Room,
   seated,
+  undrawnIn,
 } from './layout';
 import { type ChosenShape, matches, offMapIn, whereOf } from './list';
 import { AddOnSheet, PutOnSheet } from './put-on';
@@ -347,6 +348,30 @@ function OpenLink({ id, subject }: { id: string; subject: 'place' | 'thing' }) {
   );
 }
 
+function ThingRows({
+  things,
+  contents,
+  onPick,
+}: {
+  things: MapThingView[];
+  contents: Contents;
+  onPick: (id: string) => void;
+}) {
+  const f = useFormat();
+  return things.map((x) => (
+    <li key={x.id}>
+      <button type="button" onClick={() => onPick(x.id)}>
+        <span>
+          {x.name}
+          <Dots flags={flagsOf(contents, x.id)} />
+        </span>
+        <small>{x.labelPrinted && x.shortCode ? <IdChip code={x.shortCode} /> : ' '}</small>
+        <span className="q">×{f.num(x.quantity)}</span>
+      </button>
+    </li>
+  ));
+}
+
 function InsideList({
   things,
   contents,
@@ -358,7 +383,6 @@ function InsideList({
   onPick: (id: string) => void;
   filter: string;
 }) {
-  const f = useFormat();
   const rows = things.filter((x) => matches(filter, x.name, x.shortCode));
   if (!rows.length)
     return (
@@ -368,18 +392,7 @@ function InsideList({
     );
   return (
     <ul className="kmap-inv">
-      {rows.map((x) => (
-        <li key={x.id}>
-          <button type="button" onClick={() => onPick(x.id)}>
-            <span>
-              {x.name}
-              <Dots flags={flagsOf(contents, x.id)} />
-            </span>
-            <small>{x.labelPrinted && x.shortCode ? <IdChip code={x.shortCode} /> : ' '}</small>
-            <span className="q">×{f.num(x.quantity)}</span>
-          </button>
-        </li>
-      ))}
+      <ThingRows things={rows} contents={contents} onPick={onPick} />
     </ul>
   );
 }
@@ -566,6 +579,7 @@ export function MapCard(p: CardProps) {
     const r = rooms.get(p.sel.id) as Room | undefined;
     if (!r) return null;
     const inside = plan.items.filter((i) => i.roomId === r.id);
+    const undrawn = undrawnIn(plan, contents, r.id);
     const things = allUnder(contents, r.id).length;
     const full = p.detail || p.arranging;
     const addable = offMapIn(plan, view, r.id)
@@ -609,10 +623,11 @@ export function MapCard(p: CardProps) {
           )}
           {full ? null : (
             <button type="button" className="kmap-btn" onClick={() => p.setDetail(true)}>
-              <Trans>What’s here, {inside.length}</Trans>
+              <Trans>What’s here, {inside.length + undrawn.length}</Trans>
             </button>
           )}
-          {p.here === r.id ? null : (
+          {/* One open action at a time: into the room first, then its page. */}
+          {p.focused !== r.id || p.here === r.id ? null : (
             <Link to="/p/$id" params={{ id: r.id }} className="kmap-btn">
               <Trans>Open the place</Trans>
             </Link>
@@ -700,7 +715,12 @@ export function MapCard(p: CardProps) {
             )}
           </>
         ) : null}
-        {full && !p.arranging ? (
+        {full && !p.arranging && inside.length + undrawn.length === 0 ? (
+          <p className="kmap-empty">
+            <Trans>Nothing in it yet.</Trans>
+          </p>
+        ) : null}
+        {full && !p.arranging && inside.length + undrawn.length > 0 ? (
           <ul className="kmap-inv">
             {inside.map((i) => {
               const n = countIn(contents, i);
@@ -726,6 +746,7 @@ export function MapCard(p: CardProps) {
                 </li>
               );
             })}
+            <ThingRows things={undrawn} contents={contents} onPick={(id) => p.setInner(id)} />
           </ul>
         ) : null}
       </aside>

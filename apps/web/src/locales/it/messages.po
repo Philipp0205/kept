@@ -32675,7 +32675,7 @@ msgstr "Ciò che è in scadenza, in prestito o sta finendo, contato. Tocca un ri
 msgid "What's here"
 msgstr "Cosa c’è qui"
 
-#. placeholder {0}: inside.length
+#. placeholder {0}: inside.length + undrawn.length
 #: src/map/card.tsx
 msgid "What’s here, {0}"
 msgstr "Cosa c’è qui, {0}"
