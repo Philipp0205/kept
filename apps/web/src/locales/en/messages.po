@@ -4486,8 +4486,8 @@ msgid "Add webhook"
 msgstr "Add webhook"
 
 #: src/components/things/contents.tsx
-msgid "Add what's inside, so you can find it without opening it."
-msgstr "Add what's inside, so you can find it without opening it."
+msgid "Add what's inside, or write it in the notes if you don't track each thing."
+msgstr "Add what's inside, or write it in the notes if you don't track each thing."
 
 #: src/components/connections/shortcut-recipe.tsx
 msgid "Add your car to Kept with an odometer reading first; its address appears here then."
@@ -10644,6 +10644,7 @@ msgstr "Earlier this week"
 #: src/components/templates/place-template-list.tsx
 #: src/components/templates/template-list.tsx
 #: src/components/things/conflict-sheet.tsx
+#: src/components/things/contents.tsx
 #: src/components/things/meters-section.tsx
 #: src/components/things/overview.tsx
 #: src/components/things/purchase-section.tsx
@@ -32665,6 +32666,10 @@ msgstr "What’s in {name}"
 #: src/components/import/archive-run.tsx
 msgid "What's in it"
 msgstr "What's in it"
+
+#: src/components/things/contents.tsx
+msgid "What's inside"
+msgstr "What's inside"
 
 #: src/components/things/action-menu.tsx
 msgid "What's inside stays inside. Its link and label keep working."

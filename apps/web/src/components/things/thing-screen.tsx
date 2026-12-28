@@ -290,6 +290,11 @@ function Loaded({
     if (wide && current !== editTab) setSearch({ tab: editTab });
     editor.start();
   };
+  // On a phone the form opens further down the page than the contents, so go to it.
+  const editFromContents = () => {
+    startEdit();
+    if (!wide) document.getElementById(`thing-${editTab}`)?.scrollIntoView({ block: 'start' });
+  };
   // Arrived from the last thing's "Save and next": open the form here, once.
   const opened = useRef(false);
   useEffect(() => {
@@ -320,7 +325,12 @@ function Loaded({
   const panel = (x: ThingTab): ReactNode => {
     switch (x) {
       case 'contents':
-        return <ContentsSection hideAddButton={boxPhone} />;
+        return (
+          <ContentsSection
+            hideAddButton={boxPhone}
+            onEdit={editor.session === null ? editFromContents : undefined}
+          />
+        );
       case 'parts':
         return <KitSection />;
       case 'overview':

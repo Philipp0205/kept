@@ -545,6 +545,9 @@ export type BoxNode = {
   icon: IconRef | null;
   shortCode: string | null;
   contentCount: number;
+  /** What the box's notes say is inside, shown when nothing in it is tracked. Missing from the
+   * phone's copy, which has no notes, and from an older server. */
+  notes?: string | null;
 };
 export type PlacesResponse = { places: PlaceNode[]; boxes: BoxNode[] };
 /** GET /api/v1/locations/:id/place-folds (#358): the places you folded in the outline. */

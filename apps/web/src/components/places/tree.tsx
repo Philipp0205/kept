@@ -3,8 +3,9 @@
  * on the Location page, a way to jump to any depth in one tap (the locations tree).
  *
  * Boxes are leaves under their place, after its child places: a box icon, the name and how many
- * things are in it; what is inside stays on the box's page. A place shows at most 50 boxes (the
- * server's cap), then "+N boxes" to its own page, where the list has them all.
+ * things are in it (or, with none tracked, a line of its notes); what is inside stays on the box's
+ * page. A place shows at most 50 boxes (the server's cap), then "+N boxes" to its own page, where
+ * the list has them all.
  *
  * Both outlines fold each place with something under it (#358, fold.ts): the person's folds are
  * kept on the server, and the path to the page they are on stays open. The move picker uses
@@ -24,6 +25,7 @@ import { Button } from '@/components/ui/button';
 import { addressOf } from '@/lib/address';
 import { cn } from '@/lib/utils';
 import { childrenOf } from './api';
+import { boxNotesLine } from './box-notes';
 import { foldableIds, isFoldedAll, keptOpen, nestEntries, type TreeItem } from './fold';
 import { usePlaceName } from './labels';
 import { PlaceIcon } from './place-icon';
@@ -366,7 +368,7 @@ export function PlacesPanel({
 const keyOf = (row: TreeEntry) =>
   row.kind === 'box' ? `b:${row.box.id}` : row.kind === 'more' ? `m:${row.place.id}` : row.place.id;
 
-/** One line of the tree: a place, a box (with its count), or the "+N boxes" link. */
+/** One line of the tree: a place, a box (with its count or notes), or the "+N boxes" link. */
 function EntryLink({
   row,
   currentId,
@@ -381,6 +383,7 @@ function EntryLink({
   if (row.kind === 'box') {
     const { box } = row;
     const n = box.contentCount;
+    const notesLine = boxNotesLine(n, box.notes);
     return (
       <Link
         to="/t/$id"
@@ -393,9 +396,16 @@ function EntryLink({
             keeps the whole line. overflow-wrap:anywhere is for a word too long for that line. */}
         <span className="flex min-w-0 flex-1 flex-wrap items-baseline justify-between gap-x-2 py-1">
           <bdi className="min-w-0 [overflow-wrap:anywhere]">{box.name ?? t`Untitled`}</bdi>
-          <span className="min-w-0 text-small text-ink-3 [overflow-wrap:anywhere]">
-            {plural(n, { one: '# thing', other: '# things' })}
-          </span>
+          {/* The notes of a box with nothing tracked in it are a preview: one line, cut to fit. */}
+          {notesLine ? (
+            <span className="min-w-0 truncate text-small text-ink-3">
+              <bdi>{notesLine}</bdi>
+            </span>
+          ) : (
+            <span className="min-w-0 text-small text-ink-3 [overflow-wrap:anywhere]">
+              {plural(n, { one: '# thing', other: '# things' })}
+            </span>
+          )}
         </span>
       </Link>
     );

@@ -17,6 +17,7 @@ import { TypeIcon } from '@/components/type-icon';
 import { addressOf } from '@/lib/address';
 import { sep, useFormat } from '@/lib/format';
 import { cn } from '@/lib/utils';
+import { boxNotesLine } from './box-notes';
 import { usePlaceName, useTypeName } from './labels';
 import { PlaceIcon } from './place-icon';
 import { TemplateMark } from './template-picture';
@@ -190,6 +191,7 @@ export function ThingRowView({
   showPath = false,
   leading,
   contentCount,
+  contentNotes,
   badge,
 }: {
   thing: ThingRow;
@@ -201,8 +203,11 @@ export function ThingRowView({
   badge?: ReactNode;
   /** A box's count of what is directly in it, as the place tree shows it (#321). */
   contentCount?: number | undefined;
+  /** The box's notes: with nothing tracked in it, they say what is inside instead of "0 things". */
+  contentNotes?: string | null | undefined;
 }) {
   const f = useFormat();
+  const notesLine = contentCount === undefined ? null : boxNotesLine(contentCount, contentNotes);
   const hasType = !!useTypeName()(thing.type);
   const tape = !!(thing.labelPrinted && thing.shortCode);
   const path = showPath && thing.path.length > 0;
@@ -243,10 +248,17 @@ export function ThingRowView({
               {path ? <PathText path={thing.path} /> : null}
             </span>
           ) : null}
+          {/* A preview, so one line is enough (the box's page has it all); on a line of its own, so
+              it takes no room from the name. */}
+          {notesLine ? (
+            <span className="truncate text-small text-ink-3">
+              <bdi>{notesLine}</bdi>
+            </span>
+          ) : null}
           {/* #209: every tag, wrapping (never cut off); the row is the link, so they aren't. */}
           <TagChips tags={thing.tags ?? []} />
         </span>
-        {contentCount === undefined ? null : <BoxCount things={contentCount} />}
+        {contentCount === undefined || notesLine ? null : <BoxCount things={contentCount} />}
       </Link>
     </div>
   );

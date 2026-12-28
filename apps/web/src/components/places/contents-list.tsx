@@ -166,10 +166,7 @@ export function ContentsList({ parent, canEdit, view, empty, walk = false }: Con
   // A location's top places; and for a location or a place, the tree's box counts (#321). The
   // place page has the same tree loaded for its side panel, so this asks for nothing new there.
   const tree = usePlaceTree(parent.kind === 'container' ? '' : parent.locationId);
-  const boxCounts = useMemo(
-    () => new Map((tree.data?.boxes ?? []).map((b) => [b.id, b.contentCount])),
-    [tree.data],
-  );
+  const boxes = useMemo(() => new Map((tree.data?.boxes ?? []).map((b) => [b.id, b])), [tree.data]);
 
   // Places are narrowed by the search text only; every filter is about things.
   const thingFilter = Object.keys(list.filters).length > 0;
@@ -376,7 +373,8 @@ export function ContentsList({ parent, canEdit, view, empty, walk = false }: Con
             thing={thing}
             showPath={parent.kind === 'location'}
             leading={checkbox}
-            contentCount={boxCounts.get(thing.id)}
+            contentCount={boxes.get(thing.id)?.contentCount}
+            contentNotes={boxes.get(thing.id)?.notes}
             {...(stagedIds.has(thing.id)
               ? {
                   badge: (

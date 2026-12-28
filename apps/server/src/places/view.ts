@@ -110,6 +110,8 @@ export const BoxNodeSchema = z.object({
   icon: z.string().nullable(),
   shortCode: z.string().nullable(),
   contentCount: z.number().int(),
+  /** Its notes: the tree shows them for a box with nothing tracked inside. */
+  notes: z.string().nullable(),
 });
 export type BoxNode = z.infer<typeof BoxNodeSchema>;
 
@@ -472,9 +474,10 @@ export async function boxNodes(client: pg.ClientBase, locationId: string): Promi
     icon: string | null;
     short_code: string | null;
     content_count: number;
+    notes: string | null;
   }>(
-    `SELECT b.id, b.place_id, b.name, b.icon, b.short_code, b.content_count
-       FROM (SELECT t.id, t.place_id, t.name, ty.icon,
+    `SELECT b.id, b.place_id, b.name, b.icon, b.short_code, b.content_count, b.notes
+       FROM (SELECT t.id, t.place_id, t.name, t.notes, ty.icon,
                     (SELECT sc.code FROM public.short_ids sc
                       WHERE sc.thing_id = t.id AND sc.is_primary AND sc.state = 'assigned' LIMIT 1)
                       AS short_code,
@@ -497,6 +500,7 @@ export async function boxNodes(client: pg.ClientBase, locationId: string): Promi
     icon: r.icon,
     shortCode: r.short_code,
     contentCount: r.content_count,
+    notes: r.notes,
   }));
 }
 

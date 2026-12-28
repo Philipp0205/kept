@@ -4486,8 +4486,8 @@ msgid "Add webhook"
 msgstr "添加 Webhook"
 
 #: src/components/things/contents.tsx
-msgid "Add what's inside, so you can find it without opening it."
-msgstr "添加箱内物品清单，无需开箱即可查找。"
+msgid "Add what's inside, or write it in the notes if you don't track each thing."
+msgstr "添加里面的物品；如果不逐件记录，也可以写在备注里。"
 
 #: src/components/connections/shortcut-recipe.tsx
 msgid "Add your car to Kept with an odometer reading first; its address appears here then."
@@ -10644,6 +10644,7 @@ msgstr "本周早些时候"
 #: src/components/templates/place-template-list.tsx
 #: src/components/templates/template-list.tsx
 #: src/components/things/conflict-sheet.tsx
+#: src/components/things/contents.tsx
 #: src/components/things/meters-section.tsx
 #: src/components/things/overview.tsx
 #: src/components/things/purchase-section.tsx
@@ -32664,6 +32665,10 @@ msgstr "{name} 中有什么"
 
 #: src/components/import/archive-run.tsx
 msgid "What's in it"
+msgstr "里面有什么"
+
+#: src/components/things/contents.tsx
+msgid "What's inside"
 msgstr "里面有什么"
 
 #: src/components/things/action-menu.tsx
