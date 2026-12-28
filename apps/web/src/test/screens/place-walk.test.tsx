@@ -100,6 +100,28 @@ describe('walking the house on a phone', () => {
     expectLogicalOnly();
   });
 
+  it.each([
+    ['how many things it holds, not its notes', { tracked: true, notes: true }, '2 things'],
+    [
+      'its notes when nothing in it is tracked',
+      { tracked: false, notes: true },
+      'Scart leads and old chargers',
+    ],
+    ['Empty with neither', { tracked: false, notes: false }, 'Empty'],
+  ])('a box card says %s', async (_, { tracked, notes }, says) => {
+    const state = office();
+    const inv = state.inventory;
+    const box3 = inv.things.find((x) => x.id === T.box3);
+    if (!box3) throw new Error('the fixtures have a box');
+    box3.notes = notes ? 'Scart leads and **old chargers**' : null;
+    if (!tracked) inv.things = inv.things.filter((x) => x.containerId !== T.box3);
+    await renderApp(PAGE, { state, digits: 'western' });
+    const box = (await findCards(3))[2] as HTMLElement;
+    // The last line of the card, and the only one of the three.
+    await waitFor(() => expect(box.lastElementChild?.lastElementChild).toHaveTextContent(says));
+    expect(box.lastElementChild?.lastElementChild?.textContent).toBe(says);
+  });
+
   it('orders the cards as they stand in the room, what isn’t on the map last', async () => {
     // Box 3 stands left of the Shelf, a little further front: still the same row.
     const state = await arranged(office(), { [SHELF]: [200, 10], [T.box3]: [20, 40] });
