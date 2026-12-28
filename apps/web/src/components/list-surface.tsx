@@ -101,6 +101,8 @@ export type ListSurfaceProps<T> = {
    * Headings, grouped or `sections`, span the whole row above their tiles, and fold like a list's.
    */
   tiles?: boolean | TileSize;
+  /** More classes for one tile's own box: a card's border, or a row across the whole grid. */
+  tileClass?: (item: T) => string;
   /** Shown when there are no rows and nothing is searched or filtered. */
   empty: ReactNode;
   /** Shown when a search or filter matched nothing (default: a plain sentence). */
@@ -128,6 +130,7 @@ export function ListSurface<T>({
   collapsible,
   defaultGroup,
   tiles = false,
+  tileClass,
   empty,
   noMatch,
   className,
@@ -274,7 +277,11 @@ export function ListSurface<T>({
                     <li
                       data-list-row=""
                       tabIndex={-1}
-                      className={cn(rowClass, 'grid min-w-0 content-start gap-2 rounded-[10px]')}
+                      className={cn(
+                        rowClass,
+                        'grid min-w-0 content-start gap-2 rounded-[10px]',
+                        tileClass?.(item),
+                      )}
                     >
                       {renderRow(item)}
                     </li>

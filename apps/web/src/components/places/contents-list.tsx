@@ -16,6 +16,9 @@
  * - A location's or place's Grid keeps List's sections, Places, N then Things, each folding away,
  *   in tiles of the Display menu's Size (Small, Medium, Large, `size`, remembered per person on
  *   the device; #139).
+ * - With `walk` (a place on a phone, the box-first layout), List leads with the places and boxes as
+ *   large cards in the order they stand on the map, the loose things as rows under them (walk.tsx).
+ *   Searching, filtering, sorting, grouping and selecting show the plain list.
  *
  * With `canEdit`, things can be selected (with Select or a long press on one,
  * things/selectable-row.tsx; Shift-click or Shift+Space selects every row from the one ticked
@@ -57,12 +60,13 @@ import { useOnline } from '@/lib/online';
 import { NO_SELECTION, pickRow, type RowSelection, toggleRow } from '@/lib/selection';
 import { firstOf, useListState } from '@/lib/url-state';
 import { cn } from '@/lib/utils';
-import { useContentsQuery, usePlaceTree, useThingsQuery } from './api';
+import { holdsOf, useContentsQuery, usePlaceTree, useThingsQuery } from './api';
 import { useTypeName } from './labels';
 import { MoveThingsDialog, placeMatches } from './move-picker';
 import { PhotoTile, PlaceRowView, PlaceTile, ThingRowView } from './rows';
 import { DROP_TARGET, thingDragProps, useThingDrop } from './thing-drag';
 import { useTileSize } from './tile-size';
+import { isCard, useWalk, WalkCard } from './walk';
 
 export { CONTENTS_FILTERS, contentsSearch } from './contents-search';
 
@@ -80,10 +84,12 @@ export type ContentsListProps = {
   view?: 'list' | 'photos' | 'grid';
   /** Shown instead of the default empty state ("Nothing here yet" / "Box 3 is empty"). */
   empty?: ReactNode;
+  /** A place's List as cards to walk through: its places and boxes large, loose things under. */
+  walk?: boolean;
 };
 
-type Entry = { kind: 'place'; place: PlaceNode } | { kind: 'thing'; thing: ThingRow };
-type EntryQuery = UseInfiniteQueryResult<InfiniteData<Page<Entry>>>;
+export type Entry = { kind: 'place'; place: PlaceNode } | { kind: 'thing'; thing: ThingRow };
+export type EntryQuery = UseInfiniteQueryResult<InfiniteData<Page<Entry>>>;
 
 /** Staged changes are left behind by another page, a layout that isn't this list, or a tab. */
 const leavesList = (
@@ -101,7 +107,7 @@ const leavesList = (
   );
 };
 
-export function ContentsList({ parent, canEdit, view, empty }: ContentsListProps) {
+export function ContentsList({ parent, canEdit, view, empty, walk = false }: ContentsListProps) {
   const { t } = useLingui();
   const typeName = useTypeName();
   // Counts in the reader's digits (D143): "الأماكن، ٥", never "5" inside Arabic.
@@ -208,8 +214,6 @@ export function ContentsList({ parent, canEdit, view, empty }: ContentsListProps
   const placeCount = fmt.num(entries.filter((e) => e.kind === 'place').length);
   const hasPlaces = entries.some((e) => e.kind === 'place');
   const things = entries.flatMap((e) => (e.kind === 'thing' ? [e.thing] : []));
-  // The things heading's count (#139): what has loaded, with "+" while more pages wait.
-  const thingCount = `${fmt.num(things.length)}${query.hasNextPage ? '+' : ''}`;
 
   // ----- selection and moves -----
   const [selecting, setSelecting] = useState(false);
@@ -250,6 +254,17 @@ export function ContentsList({ parent, canEdit, view, empty }: ContentsListProps
   // "Set a field…" (#366): staged, then "Save N changes", as the spreadsheet does.
   const [settingField, setSettingField] = useState(false);
   const [stagedIds, setStagedIds] = useState<ReadonlySet<string>>(new Set());
+
+  // The cards, while the list is as it opens: any of its tools shows the plain list they work on.
+  const asOpened = Object.keys(common).length === 0 && !thingFilter;
+  const canWalk = walk && isPlace && !grid && !selecting && stagedIds.size === 0 && asOpened;
+  const walked = useWalk(parent, canWalk, query);
+  const shown = walked.data?.pages.flatMap((pg) => pg.items) ?? [];
+  const walking = canWalk && shown.some(isCard);
+  // The things heading's count (#139): what has loaded, with "+" while more pages wait. A box that
+  // is a card isn't under that heading.
+  const underThings = walking ? shown.filter((e) => !isCard(e)) : things;
+  const thingCount = `${fmt.num(underThings.length)}${query.hasNextPage ? '+' : ''}`;
 
   // Dragging (#545, thing-drag.tsx): a row alone, or with Select on, a ticked row takes every
   // ticked thing. The drop is the picker's move, with its Undo.
@@ -311,10 +326,23 @@ export function ContentsList({ parent, canEdit, view, empty }: ContentsListProps
           {...drop.props({ kind: 'place', place: e.place, locationId: parent.locationId })}
           className={DROP_TARGET}
         >
-          <PlaceRowView place={e.place} />
+          {walking ? (
+            <WalkCard entry={e} holds={holdsOf(tree.data?.places ?? [], e.place.id)} />
+          ) : (
+            <PlaceRowView place={e.place} />
+          )}
         </div>
       );
     const thing = e.thing;
+    if (walking && isCard(e))
+      return (
+        // A box is a thing: a long press on its card starts selecting it, as on its row.
+        <SelectableRow {...selectable(thing.id)}>
+          <div {...dragProps(thing)}>
+            <WalkCard entry={e} things={boxCounts.get(thing.id)} />
+          </div>
+        </SelectableRow>
+      );
     const checkbox = selecting ? (
       <label className="grid size-11 shrink-0 cursor-pointer place-items-center ps-2">
         <input
@@ -544,7 +572,17 @@ export function ContentsList({ parent, canEdit, view, empty }: ContentsListProps
                     : []),
                 ],
               })}
-        tiles={grid && size}
+        tiles={walking || (grid && size)}
+        {...(walking
+          ? {
+              // Two cards a row, as tall as each other; a loose thing's row takes the whole width.
+              tileClass: (e: Entry) =>
+                cn(
+                  'content-stretch overflow-hidden border border-line bg-surface',
+                  !isCard(e) && 'col-span-full',
+                ),
+            }
+          : {})}
         {...(grid
           ? {
               sizes: [
@@ -555,37 +593,39 @@ export function ContentsList({ parent, canEdit, view, empty }: ContentsListProps
               defaultSize: 'medium',
             }
           : {})}
-        query={query}
+        query={walked}
         getKey={(e) => (e.kind === 'place' ? `p:${e.place.id}` : `t:${e.thing.id}`)}
         renderRow={renderRow}
         // Places, then Things, each a section that folds away (1.1), in List and Grid alike
         // (#139): a location with 200 things stays navigable. Things get a heading only below
-        // places.
+        // places. Cards need no heading; the loose things under them do.
         sections={(e) =>
-          e.kind === 'place'
-            ? {
-                key: '__places',
-                label: (
-                  <Trans>
-                    Places, <span className="tabular-nums">{placeCount}</span>
-                  </Trans>
-                ),
-              }
-            : hasPlaces
+          walking && isCard(e)
+            ? null
+            : e.kind === 'place'
               ? {
-                  key: '__things',
-                  label:
-                    parent.kind === 'location' ? (
-                      <Trans>
-                        Things, <span className="tabular-nums">{thingCount}</span>
-                      </Trans>
-                    ) : (
-                      <Trans>
-                        Things here, <span className="tabular-nums">{thingCount}</span>
-                      </Trans>
-                    ),
+                  key: '__places',
+                  label: (
+                    <Trans>
+                      Places, <span className="tabular-nums">{placeCount}</span>
+                    </Trans>
+                  ),
                 }
-              : null
+              : hasPlaces || walking
+                ? {
+                    key: '__things',
+                    label:
+                      parent.kind === 'location' ? (
+                        <Trans>
+                          Things, <span className="tabular-nums">{thingCount}</span>
+                        </Trans>
+                      ) : (
+                        <Trans>
+                          Things here, <span className="tabular-nums">{thingCount}</span>
+                        </Trans>
+                      ),
+                  }
+                : null
         }
         collapsible="contents"
         groupOf={(e, group) =>

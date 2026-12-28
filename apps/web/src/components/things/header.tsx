@@ -16,6 +16,7 @@ import { ChevronDownIcon, ChevronEndIcon, ClockIcon } from '@/components/icons';
 import { IdChip } from '@/components/id-chip';
 import { useLoanText } from '@/components/lending/loan-text';
 import { Pill, useBodyTitle } from '@/components/page';
+import { ONE_LINE_NAV, PathSteps } from '@/components/places/breadcrumb';
 import { usePlaceName } from '@/components/places/labels';
 import { StatusPill } from '@/components/status-pill';
 import { TypeIcon } from '@/components/type-icon';
@@ -30,17 +31,31 @@ import { useLifecycleLabels } from './labels';
 import { useTypeName } from './names';
 import { PhotoCarousel } from './photos';
 
-export function ThingPath({ path, usually = false }: { path: PathStep[]; usually?: boolean }) {
-  const { location } = useThingCtx();
+export function ThingPath({
+  path,
+  usually = false,
+  oneLine = false,
+}: {
+  path: PathStep[];
+  usually?: boolean;
+  /** On a phone's box-first pages: one line that scrolls sideways, as a place's breadcrumb, with a
+   * box itself as its last step. */
+  oneLine?: boolean;
+}) {
+  const { thing, location } = useThingCtx();
   const { t } = useLingui();
   const locationName = useLocationName();
   const placeName = usePlaceName();
   return (
     <nav
       aria-label={usually ? t`Where it usually is` : t`Where it is`}
-      className="text-small text-ink-2"
+      className={cn('text-small text-ink-2', oneLine && ONE_LINE_NAV)}
     >
-      <ol className="m-0 flex list-none flex-wrap items-center gap-1 p-0">
+      <PathSteps
+        key={path.map((s) => s.id).join()}
+        oneLine={oneLine}
+        className="m-0 flex list-none flex-wrap items-center gap-1 p-0"
+      >
         {/* Lent or in repair, the place is where it lives, not where it is. */}
         {usually ? (
           <li className="text-ink-3">
@@ -77,7 +92,17 @@ export function ThingPath({ path, usually = false }: { path: PathStep[]; usually
             </li>
           </Fragment>
         ))}
-      </ol>
+        {oneLine && thing.isContainer ? (
+          <>
+            <li aria-hidden="true" className="text-ink-3">
+              <ChevronEndIcon className="size-3.5" />
+            </li>
+            <li aria-current="page" className="font-semibold text-ink">
+              <bdi>{thing.name ?? t`Untitled`}</bdi>
+            </li>
+          </>
+        ) : null}
+      </PathSteps>
     </nav>
   );
 }
@@ -85,10 +110,12 @@ export function ThingPath({ path, usually = false }: { path: PathStep[]; usually
 export function ThingHeader({
   onType,
   hideEmptyPhoto = false,
+  pathOnOneLine = false,
 }: {
   onType?: (() => void) | undefined;
   /** With no photos, no placeholder here: a box on a phone has it in its Details instead. */
   hideEmptyPhoto?: boolean;
+  pathOnOneLine?: boolean;
 }) {
   const { thing, location, can, moduleOn } = useThingCtx();
   const { t } = useLingui();
@@ -154,6 +181,7 @@ export function ThingHeader({
           </div>
           <ThingPath
             path={thing.path}
+            oneLine={pathOnOneLine}
             usually={
               thing.derivedState.includes('lent') || thing.derivedState.includes('in_repair')
             }
