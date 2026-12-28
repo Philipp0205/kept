@@ -12166,6 +12166,7 @@ msgid "For <0>{what}</0>"
 msgstr "Dla: <0>{what}</0>"
 
 #: src/components/labels/sheet-editor.tsx
+#: src/components/labels/stock-picker.tsx
 msgid "for 20 L Euroboxes"
 msgstr "na pojemniki Euro 20 L"
 

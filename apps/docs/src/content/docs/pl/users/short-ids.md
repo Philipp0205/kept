@@ -40,6 +40,7 @@ etykiety arkusza Letter mają 2,63 × 1 in; wydruk jest w obu przypadkach taki s
 |---|---|---|
 | Arkusz A4, 24 etykiety | 70 × 37 mm, 3 × 8 | Kod QR, krótki identyfikator, nazwa i miejsce |
 | Arkusz A4, 65 etykiet | 38 × 21 mm, 5 × 13 | Kod QR i krótki identyfikator |
+| Arkusz A4, 8 etykiet, na pojemniki Euro 20 L | 105 × 74,2 mm, 2 × 4 | Kod QR, krótki identyfikator, nazwa i miejsce |
 | Arkusz Letter, 30 etykiet (układ Avery 5160) | 67 × 25 mm, 3 × 10 | Kod QR, krótki identyfikator, nazwa i miejsce |
 | Rolki do drukarek etykiet | 50 × 30, 40 × 30 i 62 × 29 mm | Kod QR, krótki identyfikator, nazwa i miejsce |
 | Taśma do drukarek etykiet, 9 i 12 mm (Brother TZe i podobne) | długość 40 i 50 mm | Krótki identyfikator dużą czcionką i nazwa. Bez kodu QR |

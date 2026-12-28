@@ -24,6 +24,7 @@ Các loại giấy nhãn (khi **Đơn vị đo** là **Hệ Anh** trong Cài đ�
 |---|---|---|
 | Trang A4, 24 nhãn | 70 × 37 mm, 3 × 8 | Mã QR, ID ngắn, tên và vị trí |
 | Trang A4, 65 nhãn | 38 × 21 mm, 5 × 13 | Mã QR và ID ngắn |
+| Trang A4, 8 nhãn, cho thùng Euro 20 L | 105 × 74,2 mm, 2 × 4 | Mã QR, ID ngắn, tên và vị trí |
 | Trang Letter, 30 nhãn (bố cục Avery 5160) | 67 × 25 mm, 3 × 10 | Mã QR, ID ngắn, tên và vị trí |
 | Cuộn máy in nhãn | 50 × 30, 40 × 30 và 62 × 29 mm | Mã QR, ID ngắn, tên và vị trí |
 | Dây nhãn máy dán, 9 và 12 mm (Brother TZe và tương tự) | 40 và 50 mm dài | ID ngắn chữ to, và tên. Không có mã QR |

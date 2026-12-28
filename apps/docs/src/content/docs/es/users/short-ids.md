@@ -19,6 +19,7 @@ Los stocks de etiqueta (con **Unidades** en **Imperial** en Configuración → Y
 |---|---|---|
 | Hoja A4, 24 etiquetas | 70 × 37 mm, 3 × 8 | Código QR, ID corto, nombre y lugar |
 | Hoja A4, 65 etiquetas | 38 × 21 mm, 5 × 13 | Código QR e ID corto |
+| Hoja A4, 8 etiquetas, para Eurobox de 20 L | 105 × 74,2 mm, 2 × 4 | Código QR, ID corto, nombre y lugar |
 | Hoja Letter, 30 etiquetas (diseño Avery 5160) | 67 × 25 mm, 3 × 10 | Código QR, ID corto, nombre y lugar |
 | Rollos de impresora de etiquetas | 50 × 30, 40 × 30 y 62 × 29 mm | Código QR, ID corto, nombre y lugar |
 | Cinta de etiquetadora, 9 y 12 mm (Brother TZe y similares) | 40 y 50 mm de largo | ID corto en tipo grande, y el nombre. Sin código QR |

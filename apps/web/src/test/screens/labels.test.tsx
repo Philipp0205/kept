@@ -292,6 +292,29 @@ describe('the stock picker', () => {
     expect(screen.getByText('Label preview')).toBeInTheDocument();
   });
 
+  it('lists the sheet for 20 L Euroboxes; picking it is remembered, one sheet being 8 labels', async () => {
+    const detail = '2 × 4, each 105 × 74 mm, any office printer, for 20 L Euroboxes';
+    const { user, unmount } = await renderApp(`/labels?loc=${IDS.home}&blank=24`);
+    await user.click(await screen.findByRole('button', { name: 'Change' }));
+    const sheet = screen.getByRole('radio', { name: /A4 sheet, 8 labels/ });
+    expect(screen.getByText(detail)).toBeInTheDocument();
+    await user.click(sheet);
+    expect(localStorage.getItem('kept.labels.stock')).toBe('a4_8_105x74');
+    // Collapsed again: the summary says what the sheet is for too.
+    expect(screen.queryByRole('radiogroup', { name: 'Label stock' })).toBeNull();
+    expect(screen.getByText('A4 sheet, 8 labels')).toBeInTheDocument();
+    expect(screen.getByText(detail)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Print 8 labels' })).toBeInTheDocument();
+
+    // A new page on this browser starts on it, and prints the name and the place.
+    unmount();
+    await renderApp(path);
+    expect(await screen.findByText('A4 sheet, 8 labels')).toBeInTheDocument();
+    expect(
+      await screen.findByText('Each label: QR code, name, where it is and short ID'),
+    ).toBeInTheDocument();
+  });
+
   it('Done collapses without changing the stock', async () => {
     const { user } = await renderApp(path);
     await user.click(await screen.findByRole('button', { name: 'Change' }));

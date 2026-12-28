@@ -1,5 +1,33 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
+exports[`placeLabels per stock > a4_8_105x74: the first page, cell by cell 1`] = `
+{
+  "cells": 8,
+  "first": {
+    "cell": 0,
+    "col": 0,
+    "row": 0,
+    "x": 0,
+    "y": 0.1,
+  },
+  "last": {
+    "cell": 7,
+    "col": 1,
+    "row": 3,
+    "x": 105,
+    "y": 222.7,
+  },
+  "page": "@page { size: A4; margin: 0; }",
+  "second": {
+    "cell": 1,
+    "col": 1,
+    "row": 0,
+    "x": 105,
+    "y": 0.1,
+  },
+}
+`;
+
 exports[`placeLabels per stock > a4_24_70x37: the first page, cell by cell 1`] = `
 {
   "cells": 24,

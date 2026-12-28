@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { cellsFor, hasQr, isSheet, isTape, LABEL_STOCKS, labelStock } from './label-stocks.js';
 
 describe('LABEL_STOCKS', () => {
-  it('has the ten stocks, in order', () => {
+  it('has the eleven stocks, in order', () => {
     expect(LABEL_STOCKS.map((s) => s.key)).toEqual([
       'thermal_50x30',
       'thermal_40x30',
@@ -13,8 +13,27 @@ describe('LABEL_STOCKS', () => {
       'tape_24',
       'a4_24_70x37',
       'a4_65_38x21',
+      'a4_8_105x74',
       'letter_30_67x25',
     ]);
+  });
+
+  it('has the sheet for 20 L Euroboxes, with the figures of Avery Zweckform 3427', () => {
+    const stock = labelStock('a4_8_105x74');
+    expect(LABEL_STOCKS.filter((s) => s.eurobox)).toEqual([stock]);
+    expect(stock).toMatchObject({
+      page: { w: 210, h: 297 },
+      cols: 2,
+      rows: 4,
+      cell: { w: 105, h: 74.2 },
+      gap: { x: 0, y: 0 },
+      margin: { top: 0.1, left: 0 }, // logical-css-ignore: the paper's own sides
+      content: 'full',
+    });
+    expect(isSheet(stock)).toBe(true);
+    // The same margin at the bottom as at the top makes the page.
+    expect(stock.margin.left * 2 + stock.cols * stock.cell.w).toBeCloseTo(210, 6);
+    expect(stock.margin.top * 2 + stock.rows * stock.cell.h).toBeCloseTo(297, 6);
   });
 
   it('has label-maker tape 9, 12, 18 and 24 mm wide: one label per thing, a QR from 18 mm', () => {
