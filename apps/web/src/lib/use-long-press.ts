@@ -3,11 +3,12 @@
  *
  *   const { props, pressing } = useLongPress(() => select(id), { enabled: canEdit });
  *
- * Moving, letting go or leaving first cancels it, so a scroll, a tap and a drag stay what they
- * were. Once it fires, the rest of that press is swallowed: the click on release (a row is a
- * link), the browser's own long-press menu, a drag and a text selection. That is done on the
- * window, because the callback may take the pressed element off the page (a Grid's tile gives way
- * to a row) or move another one under the pointer.
+ * Moving (more than a finger drifts while holding), letting go or leaving first cancels it, so a
+ * scroll, a tap and a drag stay what they were. While enabled, a touch never opens the browser's
+ * own long-press menu here; a mouse's right-click still does. Once it fires, the rest of that press
+ * is swallowed: the click on release (a row is a link), the context menu, a drag and a text
+ * selection. That is done on the window, because the callback may take the pressed element off the
+ * page (a Grid's tile gives way to a row) or move another one under the pointer.
  */
 import {
   type DragEvent,
@@ -39,11 +40,13 @@ type Press = {
 
 export function useLongPress(
   onLongPress: () => void,
-  { delay = 450, moveThreshold = 10, enabled = true }: LongPressOptions = {},
+  { delay = 450, moveThreshold = 16, enabled = true }: LongPressOptions = {},
 ) {
   const [pressing, setPressing] = useState(false);
   /** The press waiting to become a long one. */
   const pending = useRef<Press | null>(null);
+  /** Whether the last pointer down here was a touch: not every browser's contextmenu event says. */
+  const lastTouch = useRef(false);
 
   const cancel = () => {
     if (!pending.current) return;
@@ -65,6 +68,7 @@ export function useLongPress(
 
   const props = {
     onPointerDown: (e: PointerEvent) => {
+      lastTouch.current = e.pointerType === 'touch';
       // Ctrl-click is a Mac's right-click.
       if (!enabled || !e.isPrimary || e.button !== 0 || e.ctrlKey) return;
       cancel();
@@ -93,7 +97,7 @@ export function useLongPress(
     // A mouse let go outside the element never tells it so.
     onPointerLeave: cancelOwn,
     onContextMenu: (e: MouseEvent) => {
-      if (pending.current) e.preventDefault();
+      if (pending.current || (enabled && lastTouch.current)) e.preventDefault();
     },
     onDragStartCapture: (e: DragEvent) => {
       if (!pending.current) return;

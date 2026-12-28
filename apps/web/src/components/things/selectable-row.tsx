@@ -26,7 +26,7 @@ export function SelectableRow({
   className?: string | undefined;
   children: ReactNode;
 }) {
-  const { props, pressing } = useLongPress(onStart, { enabled: canSelect && !selecting });
+  const { props } = useLongPress(onStart, { enabled: canSelect && !selecting });
   const tap = {
     onClickCapture: (e: MouseEvent) => {
       // No click count is the keyboard's; the checkbox (and its label) ticks by itself.
@@ -44,7 +44,8 @@ export function SelectableRow({
     <div
       {...props}
       {...(canSelect && selecting ? tap : {})}
-      className={cn(pressing && 'select-none [-webkit-touch-callout:none]', className)}
+      // Before any press: iOS starts its link callout or text selection too early to stop it then.
+      className={cn(canSelect && 'select-none [-webkit-touch-callout:none]', className)}
     >
       {children}
     </div>

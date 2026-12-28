@@ -54,6 +54,28 @@ describe('a long press on a thing', () => {
     expect(router.state.location.pathname).toBe(HOME_ADDRESS);
   });
 
+  it('with a finger that drifts 12 px while holding', async () => {
+    const { router } = await renderApp(HOME);
+    const row = await link(/Galaxy S23/);
+    fireEvent.pointerDown(row, { ...at, clientX: 50, clientY: 50 });
+    fireEvent.pointerMove(row, { ...at, clientX: 50, clientY: 62 });
+    await new Promise((r) => setTimeout(r, 550));
+    await waitFor(() => expect(box('Select Galaxy S23')).toBeChecked());
+    release(await link(/Galaxy S23/));
+    expect(ticked()).toEqual([box('Select Galaxy S23')]);
+    expect(router.state.location.pathname).toBe(HOME_ADDRESS);
+  });
+
+  it("keeps the browser's own long-press menu, callout and text selection off the row", async () => {
+    await renderApp(HOME);
+    const row = await link(/Galaxy S23/);
+    // There before the press: iOS decides on its callout as the finger lands.
+    expect(row.closest('.select-none.\\[-webkit-touch-callout\\:none\\]')).not.toBeNull();
+    fireEvent.pointerDown(row, at);
+    fireEvent.pointerCancel(row, at);
+    expect(fireEvent.contextMenu(row)).toBe(false);
+  });
+
   it('on the Grid too, which goes back to rows', async () => {
     const { router } = await renderApp(`${HOME}?view=grid`);
     await waitFor(async () => expect(await list()).toHaveAttribute('data-tile-size'));
@@ -100,6 +122,22 @@ describe('what stays as it was', () => {
     const { user, router } = await renderApp(HOME);
     await user.click(await link(/Galaxy S23/));
     await waitFor(() => expect(router.state.location.pathname).toMatch(/^\/t\//));
+  });
+
+  it.each([
+    [
+      'moving 20 px',
+      (el: HTMLElement) => fireEvent.pointerMove(el, { ...at, clientX: 50, clientY: 70 }),
+    ],
+    ['a scroll (pointercancel)', (el: HTMLElement) => fireEvent.pointerCancel(el, at)],
+  ])('%s selects nothing', async (_, happens) => {
+    await renderApp(HOME);
+    const row = await link(/Galaxy S23/);
+    fireEvent.pointerDown(row, { ...at, clientX: 50, clientY: 50 });
+    happens(row);
+    await new Promise((r) => setTimeout(r, 550));
+    expect(screen.queryByRole('toolbar', { name: 'Selection' })).toBeNull();
+    expect(ticked()).toHaveLength(0);
   });
 
   it('the Select button starts with nothing ticked; Shift-click on a row takes the range', async () => {
