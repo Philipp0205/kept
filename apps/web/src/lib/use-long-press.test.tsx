@@ -66,7 +66,6 @@ describe('firing', () => {
 
   it.each([
     ["a mouse's second button", { button: 2, pointerType: 'mouse' }],
-    ['a second finger', { isPrimary: false, pointerId: 2 }],
     ["a Mac's Ctrl-click", { ctrlKey: true, pointerType: 'mouse' }],
   ])('not for %s, whose menu still opens', (_, init) => {
     render(<Row />);
@@ -76,9 +75,18 @@ describe('firing', () => {
     expect(onLongPress).not.toHaveBeenCalled();
   });
 
-  it('not when disabled', () => {
+  it('not for a second finger', () => {
+    render(<Row />);
+    down({ isPrimary: false, pointerId: 2 });
+    expect(fireEvent.contextMenu(target())).toBe(false);
+    wait(1000);
+    expect(onLongPress).not.toHaveBeenCalled();
+  });
+
+  it('not when disabled, and the menu opens', () => {
     render(<Row enabled={false} />);
     down();
+    expect(fireEvent.contextMenu(target())).toBe(true);
     wait(1000);
     expect(onLongPress).not.toHaveBeenCalled();
   });
@@ -96,16 +104,16 @@ describe('cancelling', () => {
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 
-  it('moving more than 10 px cancels; drifting less does not', () => {
+  it('moving more than 16 px cancels; drifting less does not', () => {
     render(<Row />);
     down();
-    fireEvent.pointerMove(target(), { ...at, clientY: 61 });
+    fireEvent.pointerMove(target(), { ...at, clientY: 67 });
     wait(1000);
     expect(onLongPress).not.toHaveBeenCalled();
     fireEvent.pointerUp(target(), at);
 
     down();
-    fireEvent.pointerMove(target(), { ...at, clientY: 59 });
+    fireEvent.pointerMove(target(), { ...at, clientY: 65 });
     wait(450);
     expect(onLongPress).toHaveBeenCalledTimes(1);
   });
@@ -184,6 +192,15 @@ describe('the rest of a long press', () => {
     wait(500);
     click();
     expect(onClick).toHaveBeenCalledTimes(3);
+  });
+
+  it("keeps a touch's context menu away even with no press pending, not the mouse's", () => {
+    render(<Row />);
+    down();
+    fireEvent.pointerCancel(target(), at);
+    expect(fireEvent.contextMenu(target())).toBe(false);
+    down({ button: 2, pointerType: 'mouse' });
+    expect(fireEvent.contextMenu(target())).toBe(true);
   });
 
   it('keeps the context menu and a drag away during the press, not after it', () => {
