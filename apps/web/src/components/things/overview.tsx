@@ -26,6 +26,7 @@ import { Button } from '@/components/ui/button';
 import { isolate } from '@/lib/bidi';
 import { sep, useFormat } from '@/lib/format';
 import { useBoxFirst } from '@/lib/prefs';
+import { notesAsContents } from './contents';
 import { useThingCtx } from './context';
 import { EditForm, type ThingEditor } from './edit-form';
 import { editableFields } from './form-model';
@@ -66,8 +67,10 @@ export function Overview({
       <div className="grid items-start gap-5 lg:@min-[40rem]:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
         <div className="grid min-w-0 gap-5">
           {/* The owner's own words lead (#671), in Markdown (#613). Only a note with something in
-              it: a blank one leaves no section and no gap. The form has the notes while editing. */}
-          {thing.notes?.trim() && !editing ? (
+              it: a blank one leaves no section and no gap. The form has the notes while editing.
+              On a phone, a box whose notes are its contents already shows them above, under
+              Contents; from md that is another tab, so they stay here. */}
+          {thing.notes?.trim() && !editing && (wide || !notesAsContents(thing)) ? (
             <Section title={t`Notes`}>
               <Markdown
                 text={thing.notes}

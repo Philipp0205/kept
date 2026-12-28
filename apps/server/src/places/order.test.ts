@@ -60,7 +60,13 @@ type Node = {
   createdAt: string;
   boxCount: number;
 };
-type Box = { id: string; placeId: string; name: string; contentCount: number };
+type Box = {
+  id: string;
+  placeId: string;
+  name: string;
+  contentCount: number;
+  notes: string | null;
+};
 const tree = () => get<{ places: Node[]; boxes: Box[] }>(`/api/v1/locations/${home.id}/places`);
 
 describe('sibling places', () => {
@@ -286,6 +292,24 @@ describe('boxes in the tree', () => {
     expect(here[0]).toMatchObject({ id: shelf, name: 'Crate 0', contentCount: 3 });
     expect(boxes.some((b) => b.id === inner.id || b.id === gone.id)).toBe(false);
     expect(boxes.some((b) => b.name === 'Ladder')).toBe(false);
+  });
+
+  it('carry their notes, for a box whose contents are only written down', async () => {
+    const attic = await newPlace('Attic');
+    const typeId = await builtinType(db, 'box_bin');
+    const noted = await createThing(t, louis, home, {
+      name: 'Cables',
+      placeId: attic,
+      typeId,
+      notes: 'HDMI and USB-C',
+    });
+    const plain = await createThing(t, louis, home, { name: 'Polos', placeId: attic, typeId });
+    const { boxes } = await tree();
+    expect(boxes.find((b) => b.id === noted.id)).toMatchObject({
+      contentCount: 0,
+      notes: 'HDMI and USB-C',
+    });
+    expect(boxes.find((b) => b.id === plain.id)?.notes).toBeNull();
   });
 });
 

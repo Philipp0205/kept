@@ -404,6 +404,7 @@ export function boxNodesOf(inv: InventoryState, locationId: string): BoxNode[] {
           icon: null,
           shortCode: t.shortCode,
           contentCount: contentsOf(inv, t.id).filter((c) => !c.deletedAt).length,
+          notes: t.notes,
         })),
     );
 }

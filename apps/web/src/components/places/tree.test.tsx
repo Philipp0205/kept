@@ -311,6 +311,37 @@ describe('the docked places panel folds each place', () => {
   });
 });
 
+describe('a box in the outline', () => {
+  const link = async (over: Partial<BoxNode>) => {
+    stubFolds();
+    const boxes = [{ ...box('box-1', 'under-bed', 'Cables'), ...over }];
+    await mount(<PlacesPanel places={PLACES} boxes={boxes} location={{ id: LOC, name: 'Home' }} />);
+    return screen.getByRole('link', { name: /^Cables/ });
+  };
+
+  it('with nothing tracked in it shows a line of its notes instead of "0 things"', async () => {
+    const row = await link({ contentCount: 0, notes: '- **HDMI**\n- USB-C' });
+    expect(within(row).getByText('HDMI USB-C')).toHaveTextContent(/^HDMI USB-C$/);
+    expect(row).not.toHaveTextContent('0 things');
+    expectLogicalOnly();
+  });
+
+  it.each([
+    ['no notes', null],
+    ['blank notes', ' \n '],
+    // The phone's copy and an older server send none.
+    ['notes left out', undefined],
+  ])('with %s still says "0 things"', async (_, notes) => {
+    const row = await link({ contentCount: 0, ...(notes === undefined ? {} : { notes }) });
+    expect(row).toHaveTextContent(/^Cables\s*0 things$/);
+  });
+
+  it('with tracked things says how many, not its notes', async () => {
+    const row = await link({ contentCount: 2, notes: 'HDMI' });
+    expect(row).toHaveTextContent(/^Cables\s*2 things$/);
+  });
+});
+
 describe('the collapsed outline folds the same way', () => {
   it('has the fold buttons, a Fold all, and 40 px tap targets', async () => {
     const server = stubFolds();
