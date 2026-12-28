@@ -17,6 +17,7 @@
  */
 
 import type { Names } from './builtin-types.js';
+import { SHEET_PRESETS } from './label-sheet-presets.js';
 
 export type LabelStock = {
   readonly key: string;
@@ -35,6 +36,8 @@ export type LabelStock = {
   readonly content: 'full' | 'compact' | 'tape' | 'code';
   /** False on tape too narrow for a QR, and on a `code` label; every other stock prints one. */
   readonly qr?: boolean;
+  /** Marks the sheet meant for labels on 20 L Euroboxes, as its preset does. */
+  readonly eurobox?: true;
 };
 
 const roll = (key: string, w: number, h: number, en: string, ar: string): LabelStock => ({
@@ -62,6 +65,22 @@ const tape = (width: number, length: number, qr: boolean): LabelStock => ({
   content: 'tape',
   qr,
 });
+
+/** The sheet for 20 L Euroboxes (Avery Zweckform 3427), with its preset's key and figures. */
+const EUROBOX_SHEETS = SHEET_PRESETS.filter((p) => p.eurobox).map(
+  ({ key, page, cols, rows, cell, gap, margin }): LabelStock => ({
+    key,
+    names: { en: 'A4, 8 labels (105 × 74.2 mm)', ar: 'A4، ‏8 ملصقات (105 × 74.2 مم)' },
+    page,
+    cols,
+    rows,
+    cell,
+    gap,
+    margin: { top: margin.top, left: margin.left }, // logical-css-ignore: the paper's own sides
+    content: 'full',
+    eurobox: true,
+  }),
+);
 
 export const LABEL_STOCKS: readonly LabelStock[] = Object.freeze([
   roll('thermal_50x30', 50, 30, 'Thermal 50 × 30 mm', 'حراري 50 × 30 مم'),
@@ -93,6 +112,7 @@ export const LABEL_STOCKS: readonly LabelStock[] = Object.freeze([
     margin: { top: 10.7, left: 4.75 },
     content: 'compact',
   },
+  ...EUROBOX_SHEETS,
   {
     key: 'letter_30_67x25',
     names: { en: 'Letter, 30 labels (Avery 5160)', ar: 'Letter، ‏30 ملصقًا (Avery 5160)' },

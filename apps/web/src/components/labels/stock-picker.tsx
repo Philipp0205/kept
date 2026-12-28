@@ -95,12 +95,13 @@ export function useStockText() {
     const paper = stock.key.startsWith('letter') ? 'Letter' : 'A4';
     const cols = fmt.num(stock.cols);
     const rows = fmt.num(stock.rows);
+    const detail =
+      stock.content === 'compact'
+        ? t`${cols} × ${rows}, each ${cell}, QR and code only`
+        : t`${cols} × ${rows}, each ${cell}, any office printer`;
     return {
       title: t`${paper} sheet, ${count}`,
-      detail:
-        stock.content === 'compact'
-          ? t`${cols} × ${rows}, each ${cell}, QR and code only`
-          : t`${cols} × ${rows}, each ${cell}, any office printer`,
+      detail: stock.eurobox ? [detail, t`for 20 L Euroboxes`].join(fmt.sep) : detail,
     };
   };
 }

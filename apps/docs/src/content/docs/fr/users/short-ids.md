@@ -35,6 +35,7 @@ Les supports d’étiquettes (avec **Unités** sur **Impérial** dans Paramètre
 |---|---|---|
 | Feuille A4, 24 étiquettes | 70 × 37 mm, 3 × 8 | QR code, identifiant court, nom et emplacement |
 | Feuille A4, 65 étiquettes | 38 × 21 mm, 5 × 13 | QR code et identifiant court |
+| Feuille A4, 8 étiquettes, pour les bacs Euro de 20 L | 105 × 74,2 mm, 2 × 4 | QR code, identifiant court, nom et emplacement |
 | Feuille Letter, 30 étiquettes (modèle Avery 5160) | 67 × 25 mm, 3 × 10 | QR code, identifiant court, nom et emplacement |
 | Rouleaux pour imprimante d’étiquettes | 50 × 30, 40 × 30 et 62 × 29 mm | QR code, identifiant court, nom et emplacement |
 | Ruban d’étiqueteuse, 9 et 12 mm (Brother TZe et équivalents) | 40 et 50 mm de long | Identifiant court en gros, et le nom. Pas de QR code |

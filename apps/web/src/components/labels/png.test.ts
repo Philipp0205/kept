@@ -130,6 +130,7 @@ describe('labelPixelSize', () => {
       tape_24: { width: 709, height: 283 },
       a4_24_70x37: { width: 827, height: 437 },
       a4_65_38x21: { width: 450, height: 250 },
+      a4_8_105x74: { width: 1240, height: 876 },
       letter_30_67x25: { width: 788, height: 300 },
     });
   });

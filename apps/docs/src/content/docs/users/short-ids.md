@@ -37,6 +37,7 @@ same either way):
 |---|---|---|
 | A4 sheet, 24 labels | 70 × 37 mm, 3 × 8 | QR code, short ID, name and place |
 | A4 sheet, 65 labels | 38 × 21 mm, 5 × 13 | QR code and short ID |
+| A4 sheet, 8 labels, for 20 L Euroboxes | 105 × 74.2 mm, 2 × 4 | QR code, short ID, name and place |
 | Letter sheet, 30 labels (Avery 5160 layout) | 67 × 25 mm, 3 × 10 | QR code, short ID, name and place |
 | Label printer rolls | 50 × 30, 40 × 30 and 62 × 29 mm | QR code, short ID, name and place |
 | Label-maker tape, 9 and 12 mm (Brother TZe and similar) | 40 and 50 mm long | Short ID in large type, and the name. No QR code |

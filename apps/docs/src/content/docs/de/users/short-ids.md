@@ -19,6 +19,7 @@ Die Etikettenmaterialien (mit **Einheiten** auf **Imperial** unter Einstellungen
 |---|---|---|
 | A4-Blatt, 24 Etiketten | 70 × 37 mm, 3 × 8 | QR-Code, kurze ID, Name und Ort |
 | A4-Blatt, 65 Etiketten | 38 × 21 mm, 5 × 13 | QR-Code und kurze ID |
+| A4-Blatt, 8 Etiketten, für 20-L-Euroboxen | 105 × 74,2 mm, 2 × 4 | QR-Code, kurze ID, Name und Ort |
 | Letter-Blatt, 30 Etiketten (Avery 5160 layout) | 67 × 25 mm, 3 × 10 | QR-Code, kurze ID, Name und Ort |
 | Etikettendrucker-Rollen | 50 × 30, 40 × 30 und 62 × 29 mm | QR-Code, kurze ID, Name und Ort |
 | Etikettiererband, 9 und 12 mm (Brother TZe and similar) | 40 und 50 mm lang | Kurze ID in großer Schrift und der Name. Kein QR-Code |

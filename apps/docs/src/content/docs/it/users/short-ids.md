@@ -23,6 +23,7 @@ I tipi di etichetta (con **Unità** su **Imperiale** in Impostazioni → Profilo
 |---|---|---|
 | Foglio A4, 24 etichette | 70 × 37 mm, 3 × 8 | Codice QR, ID breve, nome e posto |
 | Foglio A4, 65 etichette | 38 × 21 mm, 5 × 13 | Codice QR e ID breve |
+| Foglio A4, 8 etichette, per contenitori Euro da 20 L | 105 × 74,2 mm, 2 × 4 | Codice QR, ID breve, nome e posto |
 | Foglio Letter, 30 etichette (layout Avery 5160) | 67 × 25 mm, 3 × 10 | Codice QR, ID breve, nome e posto |
 | Rotoli per stampante di etichette | 50 × 30, 40 × 30 e 62 × 29 mm | Codice QR, ID breve, nome e posto |
 | Nastro da etichettatrice, 9 e 12 mm (Brother TZe e simili) | 40 e 50 mm di lunghezza | ID breve in carattere grande, e il nome. Nessun codice QR |
