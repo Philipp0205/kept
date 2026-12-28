@@ -18,12 +18,14 @@ export function MarkdownField({
   value,
   onChange,
   errorMessage,
+  autoFocus = false,
 }: {
   id: string;
   label: string;
   value: string;
   onChange: (v: string) => void;
   errorMessage?: string;
+  autoFocus?: boolean;
 }) {
   const { t } = useLingui();
   const [mode, setMode] = useState<Mode>('write');
@@ -33,6 +35,7 @@ export function MarkdownField({
       value={value}
       onChange={onChange}
       isInvalid={!!errorMessage}
+      autoFocus={autoFocus}
       className="grid gap-1"
     >
       <Label>{label}</Label>

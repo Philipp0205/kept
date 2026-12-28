@@ -4343,6 +4343,10 @@ msgstr "Thêm các dòng mục hoặc một hóa đơn"
 msgid "Add more channels"
 msgstr "Thêm kênh khác"
 
+#: src/components/things/contents.tsx
+msgid "Add notes"
+msgstr "Thêm ghi chú"
+
 #: src/components/notifications/settings/channels.tsx
 msgid "Add ntfy"
 msgstr "Thêm ntfy"
@@ -5621,6 +5625,7 @@ msgstr "Ít nhất 8 ký tự. Một vài từ không liên quan nhau thì dễ 
 
 #: src/components/import/target-step.tsx
 #: src/components/sheet/labels.ts
+#: src/components/things/contents-notes.tsx
 #: src/components/things/edit-form.tsx
 msgid "At most {max} characters."
 msgstr "Tối đa {max} ký tự."
@@ -6710,6 +6715,7 @@ msgstr "Đô la Canada (CAD)"
 #: src/components/templates/place-template-list.tsx
 #: src/components/templates/template-sheet.tsx
 #: src/components/things/bulk-trash.tsx
+#: src/components/things/contents-notes.tsx
 #: src/components/things/create-sheet.tsx
 #: src/components/things/edit-form.tsx
 #: src/components/things/lifecycle-sheet.tsx
@@ -8833,6 +8839,7 @@ msgstr "Không thể hiển thị {label}"
 msgid "Couldn't revoke it"
 msgstr "Không thu hồi được"
 
+#: src/components/things/contents-notes.tsx
 #: src/components/things/edit-form.tsx
 msgid "Couldn't save"
 msgstr "Không thể lưu"
@@ -19840,6 +19847,7 @@ msgstr "Ghi chú (tùy chọn)"
 #: src/components/services/service-sheet.tsx
 #: src/components/sheet/labels.ts
 #: src/components/templates/template-sheet.tsx
+#: src/components/things/contents-notes.tsx
 #: src/components/things/edit-form.tsx
 #: src/components/things/lifecycle-sheet.tsx
 #: src/components/things/overview.tsx
@@ -24986,6 +24994,7 @@ msgstr "Chảo vệ tinh"
 #: src/components/templates/place-template-list.tsx
 #: src/components/templates/template-sheet.tsx
 #: src/components/things/conflict-sheet.tsx
+#: src/components/things/contents-notes.tsx
 #: src/components/things/edit-form.tsx
 #: src/components/things/lifecycle-sheet.tsx
 #: src/components/things/meters-section.tsx
@@ -25079,6 +25088,7 @@ msgstr "Lưu chế độ xem"
 #: src/components/notifications/settings/notification-settings.tsx
 #: src/components/places/place-fields.tsx
 #: src/components/scan/session/session-screen.tsx
+#: src/components/things/contents-notes.tsx
 #: src/components/things/edit-form.tsx
 #: src/routes/_app/admin.settings.tsx
 #: src/routes/_app/p.$id.tsx
