@@ -25,7 +25,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { MapAttentionKind } from '@/api/map/types';
 import { compartmentAt, compartmentBoxes } from '../compartments';
-import { declutter, LABEL_PRIORITY, type Rect } from '../declutter';
+import { declutter, LABEL_PRIORITY, type Rect, stagger } from '../declutter';
 import {
   ARROW_STEP,
   type Arrow,
@@ -1443,6 +1443,8 @@ export class MapEngine {
       at: THREE.Vector3;
       cls: string;
       center?: boolean;
+      /** The room's front edge, which its name may go under (the plan view). */
+      front?: THREE.Vector3 | undefined;
       priority: number;
     }[] = [];
     const focusIds = new Set(
@@ -1477,6 +1479,7 @@ export class MapEngine {
             r.z + (planView ? 0.3 : 0.1),
           ),
           cls: 'map-label',
+          front: planView ? new THREE.Vector3(r.x + r.w / 2, 0, r.z + r.d) : undefined,
           priority: LABEL_PRIORITY.room,
         });
       }
@@ -1517,8 +1520,9 @@ export class MapEngine {
     }
     const w = this.stage.clientWidth;
     const h = this.stage.clientHeight;
-    // Place and measure every label, then keep those that fit (declutter.ts): nothing is cut off
-    // and no text is written over other text or the map's controls.
+    // Place and measure every label, move room names that collide to another row, then keep those
+    // that fit (declutter.ts): nothing is cut off and no text is written over other text or the
+    // map's controls.
     const placed = want.map((l, i) => {
       let el = this.pool[i];
       if (!el) {
@@ -1539,19 +1543,27 @@ export class MapEngine {
       const x = Math.min(Math.max(((v.x + 1) / 2) * w, bw / 2 + 6), w - bw / 2 - 6);
       const y = ((1 - v.y) / 2) * h;
       const top = l.center ? y - bh / 2 : y - bh;
-      el.style.transform = `translate(${x}px, ${y}px) translate(-50%, ${l.center ? '-50%' : '-100%'})`;
+      const off = Math.abs(v.x) > 1.05 || Math.abs(v.y) > 1.05;
+      const front = off ? undefined : l.front?.clone().project(this.camera);
+      const below = front && ((1 - front.y) / 2) * h;
       return {
         el,
-        off: Math.abs(v.x) > 1.05 || Math.abs(v.y) > 1.05,
-        box: { x: x - bw / 2, y: top, w: bw, h: bh, priority: l.priority },
+        off,
+        at: { x, y, shift: l.center ? '-50%' : '-100%' },
+        box: { x: x - bw / 2, y: top, w: bw, h: bh, priority: l.priority, below },
       };
     });
-    const shown = declutter(
+    const obstacles = this.obstacles();
+    const boxes = stagger(
       placed.map((p) => p.box),
       { w, h },
-      this.obstacles(),
+      obstacles,
     );
+    const shown = declutter(boxes, { w, h }, obstacles);
     placed.forEach((p, i) => {
+      const { x, y, shift } = p.at;
+      const dy = (boxes[i]?.y ?? p.box.y) - p.box.y;
+      p.el.style.transform = `translate(${x}px, ${y + dy}px) translate(-50%, ${shift})`;
       p.el.hidden = p.off || !shown[i];
     });
     for (let i = want.length; i < this.pool.length; i++) {
