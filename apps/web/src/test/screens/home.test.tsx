@@ -6,7 +6,7 @@
  */
 import { KEPT_VERSION } from '@kept/shared';
 import { screen, waitFor, within } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { householdPaths as hp } from '@/api/household/paths';
 import { inventoryPaths as p } from '@/api/inventory/paths';
 import type { ChecklistKey, HomeResponse } from '@/api/inventory/types';
@@ -24,6 +24,7 @@ import type { LocationDetail } from '@/api/types';
 import { ensureVehiclesSeeded } from '@/api/vehicles/mock';
 import { assistantStore, setDraft, showThread } from '@/assistant/store';
 import { ATTENTION_ORDER } from '@/components/home/attention';
+import { setBoxFirst } from '@/lib/prefs';
 import { findHeading, pathOf, renderApp } from '@/test/app';
 import { expectLogicalOnly } from '@/test/render';
 
@@ -96,6 +97,20 @@ const homeIs =
   };
 
 const section = async (name: string) => (await findHeading(name)).closest('section') as HTMLElement;
+/** Each part with its order-* class, as one column shows them: by that order, and by place in the
+ *  page where two share one. */
+function shownOrder(parts: Record<string, Element>): [string, number][] {
+  const base = [0, 1, 2, 3, 4, 5, 6, 7, 8].map((n) => `.order-${n}`).join();
+  const order = (el: Element) =>
+    Number([...(el.closest(base)?.classList ?? [])].find((c) => /^order-\d$/.test(c))?.slice(6));
+  return Object.entries(parts)
+    .sort(
+      ([, a], [, b]) =>
+        order(a) - order(b) ||
+        (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1),
+    )
+    .map(([name, el]) => [name, order(el)]);
+}
 /** Get started, one line: its region, and its steps once the chevron opens them. */
 const startedRegion = () => screen.findByRole('region', { name: 'Get started' }, { timeout: 3000 });
 async function openSteps(user: { click: (el: Element) => Promise<void> }) {
@@ -150,6 +165,8 @@ describe('the signed-in gate', () => {
 });
 
 describe('Home', () => {
+  afterEach(() => setBoxFirst(true));
+
   it('loads with skeleton rows', async () => {
     await renderApp('/', { setup: (m) => m.hang('GET', paths.locations) });
     expect(
@@ -179,7 +196,8 @@ describe('Home', () => {
     ).toBeInTheDocument();
   });
 
-  it('today: every section, in the one-column order a phone shows', async () => {
+  it('today: every section, in the one-column order from 768 px up', async () => {
+    media(['(min-width: 768px)']);
     await renderApp('/');
     await section('Locations');
     for (const name of ['Needs you', 'Shortcuts', 'Recent activity', 'Insights'])
@@ -197,6 +215,109 @@ describe('Home', () => {
       ['Needs you', 'Shortcuts', 'Locations', 'Recent activity', 'Insights'].map(order),
     ).toEqual([3, 4, 5, 7, 8]);
     expectLogicalOnly();
+  });
+
+  it('from 768 px up the locations and their Invite cards keep their own order, with no phone override', async () => {
+    media(['(min-width: 768px)']);
+    await renderApp('/');
+    const orders = (el: Element | null | undefined) =>
+      [...(el?.classList ?? [])].filter((c) => /(^|:)order-/.test(c));
+    expect(orders(await section('Locations'))).toEqual(['order-5']);
+    expect(orders(screen.getByText('Invite people to Garage').closest('.order-6'))).toEqual([
+      'order-6',
+    ]);
+  });
+
+  it('on a phone the locations and their Invite cards come first, the rest in its order', async () => {
+    await renderApp('/');
+    await section('Insights');
+    const started = await startedRegion();
+    const sections = {
+      Locations: await section('Locations'),
+      Invite: screen.getByText('Invite people to Garage'),
+      'Get started': started,
+      Banners: started.nextElementSibling as Element,
+      'Needs you': await section('Needs you'),
+      Shortcuts: await section('Shortcuts'),
+      'Recent activity': await section('Recent activity'),
+      Insights: await section('Insights'),
+    };
+    expect(sections.Banners).toHaveClass('order-2', 'empty:hidden');
+    expect(shownOrder(sections)).toEqual([
+      ['Locations', 0],
+      ['Invite', 0],
+      ['Get started', 1],
+      ['Banners', 2],
+      ['Needs you', 3],
+      ['Shortcuts', 4],
+      ['Recent activity', 7],
+      ['Insights', 8],
+    ]);
+  });
+
+  it('on a phone the first run shows the Personal card before the welcome', async () => {
+    await renderApp('/', { state: firstRunScenario() });
+    expect(
+      shownOrder({
+        Welcome: await section('Welcome, Ibrahim'),
+        Locations: await section('Locations'),
+        Shortcuts: await section('Shortcuts'),
+        'Recent activity': await section('Recent activity'),
+      }),
+    ).toEqual([
+      ['Locations', 0],
+      ['Welcome', 1],
+      ['Shortcuts', 4],
+      ['Recent activity', 7],
+    ]);
+  });
+
+  it('with the box-first layout off, a phone keeps the one-column order', async () => {
+    media([]);
+    setBoxFirst(false);
+    await renderApp('/');
+    await section('Insights');
+    const started = await startedRegion();
+    expect(
+      shownOrder({
+        Locations: await section('Locations'),
+        Invite: screen.getByText('Invite people to Garage'),
+        'Get started': started,
+        Banners: started.nextElementSibling as Element,
+        'Needs you': await section('Needs you'),
+        Shortcuts: await section('Shortcuts'),
+        'Recent activity': await section('Recent activity'),
+        Insights: await section('Insights'),
+      }),
+    ).toEqual([
+      ['Get started', 1],
+      ['Banners', 2],
+      ['Needs you', 3],
+      ['Shortcuts', 4],
+      ['Locations', 5],
+      ['Invite', 6],
+      ['Recent activity', 7],
+      ['Insights', 8],
+    ]);
+  });
+
+  it('with the box-first layout off, a phone’s first run shows the welcome before the Personal card', async () => {
+    media([]);
+    setBoxFirst(false);
+    await renderApp('/', { state: firstRunScenario() });
+    expect(
+      shownOrder({
+        Locations: await section('Locations'),
+        Welcome: await section('Welcome, Ibrahim'),
+        Shortcuts: await section('Shortcuts'),
+        'Recent activity': await section('Recent activity'),
+      }),
+    ).toEqual([
+      ['Welcome', 1],
+      ['Shortcuts', 4],
+      ['Locations', 5],
+      ['Recent activity', 7],
+    ]);
   });
 
   it('day one: the welcome, the steps after it, the Personal card, three shortcuts and an empty Recent', async () => {
@@ -850,7 +971,12 @@ describe('Home: recent activity', () => {
 });
 
 describe('the frame', () => {
+  afterEach(() => setBoxFirst(true));
+
   it('has the phone tabs and the sidebar entries', async () => {
+    // The five tabs are the phone's without the box-first layout; its own bar is in
+    // phone-chrome.test.tsx.
+    setBoxFirst(false);
     await renderApp('/');
     await findHeading('Home');
     const navs = screen.getAllByRole('navigation', { name: 'Main' });

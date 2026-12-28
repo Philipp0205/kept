@@ -17,6 +17,8 @@ const css = read('./index.css');
 const tokens = read('./tokens.css');
 const pageSource = read('../components/page.tsx');
 const labelsSource = read('../routes/_print/labels.$batchId.tsx');
+const labelTestSource = read('../routes/_print/label-test.tsx');
+const thingSource = read('../components/things/thing-screen.tsx');
 
 /** `--paper` in tokens.css's first block (light) and its `[data-theme="dark"]` block. */
 function paperOf(block: string): string {
@@ -39,7 +41,8 @@ describe('the status bar and the page header', () => {
     );
     // The pre-paint script points both metas at the stored theme, with the same two colours.
     expect(html).toContain(`theme === 'dark' ? '${dark}' : '${light}'`);
-    expect(JSON.parse(manifestText).theme_color).toBe(light);
+    // None in the manifest: Android would paint its navigation bar with it, in dark mode too.
+    expect(JSON.parse(manifestText)).not.toHaveProperty('theme_color');
   });
 
   it('keeps the default status bar: black-translucent shortens the installed viewport', () => {
@@ -62,11 +65,35 @@ describe('the status bar and the page header', () => {
   });
 
   it('draws the page and label-sheet headers opaque, in --paper, with nothing blurred through', () => {
-    for (const source of [pageSource, labelsSource]) {
+    for (const source of [pageSource, labelsSource, labelTestSource]) {
       const header = /<header className="([^"]+)"/.exec(source)?.[1] ?? '';
       expect(header).toContain('sticky top-0');
+      expect(header).toMatch(/(^|\s)top-bar(\s|$)/);
       expect(header).toMatch(/(^|\s)bg-paper(\s|$)/);
       expect(header).not.toMatch(/backdrop-blur|bg-\w+\/\d+|bg-surface/);
     }
+  });
+
+  it('pads the sticky headers below the status strip, standalone only', () => {
+    const standalone = css.slice(css.indexOf('@media (display-mode: standalone) {'));
+    expect(standalone).toMatch(
+      /\.top-bar \{[^}]*padding-block-start: calc\(0\.5rem \+ env\(safe-area-inset-top\)\);/,
+    );
+    // Not outside the media query: with no inset, or in a browser tab, nothing changes.
+    expect(css.slice(0, css.indexOf('@media (display-mode: standalone) {'))).not.toMatch(
+      /\.top-bar[\w-]* \{/,
+    );
+  });
+
+  it("sticks the thing page's tabs and anchors below the taller standalone header", () => {
+    const standalone = css.slice(css.indexOf('@media (display-mode: standalone) {'));
+    expect(standalone).toMatch(
+      /\.top-bar-tabs \{[^}]*top: calc\(3\.5rem \+ env\(safe-area-inset-top\)\);/,
+    );
+    expect(standalone).toMatch(
+      /\.top-bar-anchor \{[^}]*scroll-margin-top: calc\(7rem \+ env\(safe-area-inset-top\)\);/,
+    );
+    expect(thingSource).toMatch(/className="top-bar-tabs sticky top-14 /);
+    expect(thingSource).toContain('className="top-bar-anchor scroll-mt-28"');
   });
 });

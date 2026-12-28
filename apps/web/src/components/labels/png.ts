@@ -13,6 +13,7 @@ import { printedCode } from '@kept/shared';
 import type { LabelCellContent } from '@/api/capture/types';
 import { canShareFiles, downloadsWork, saveFile, shareFiles } from '@/lib/files';
 import { FIT_LINE_HEIGHT, fitLabel, loadLabelFaces, type TextMeasure } from './fit';
+import { currentLabelLook, type LabelLook } from './label-look';
 import {
   CODE_TRACKING,
   cellMetrics,
@@ -66,12 +67,15 @@ export function drawLabel(
   matrix: readonly (readonly boolean[])[],
   /** "Print the place" (print-place.ts). */
   place = true,
+  /** "What the label shows" (label-look.ts). */
+  look: LabelLook = 'standard',
 ) {
   const { width, height } = labelPixelSize(stock);
   const m = cellMetrics(stock);
   const pad = pxOf(m.pad);
   ctx.fillStyle = '#FFFFFF';
   ctx.fillRect(0, 0, width, height);
+  if (look === 'blank') return;
 
   // The QR on whole pixels per module, centred in its square, so no module blurs. Narrow tape has
   // none: the code takes its place, in a column of its own.
@@ -87,6 +91,7 @@ export function drawLabel(
         if (on) ctx.fillRect(qx + x * unit, qy + y * unit, unit, unit);
       });
     });
+    if (look === 'qr') return;
   }
 
   const beside = m.codeColumn > 0;
@@ -117,6 +122,8 @@ export function drawLabel(
     ctx.direction = 'ltr';
     ctx.textAlign = 'left';
     fillCode(ctx, printedCode(label.code), pad, Math.round((height - code) / 2), code);
+    // No QR on this stock: the code stands in for it, alone.
+    if (look === 'qr') return;
   } else blocks.push(codeBlock);
   // The same lines and sizes as the HTML label (fit.ts), measured on this canvas.
   const measure: TextMeasure = (text, size, weight = 600) => {
@@ -170,13 +177,14 @@ export async function labelPngs(
   const files: File[] = [];
   const content = currentQrContent();
   const place = currentPrintPlace();
+  const look = currentLabelLook();
   for (const label of labels) {
     const canvas = document.createElement('canvas');
     canvas.width = width;
     canvas.height = height;
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('no 2d canvas');
-    drawLabel(ctx, stock, label, qrMatrix(encode, qrValue(label, content)), place);
+    drawLabel(ctx, stock, label, qrMatrix(encode, qrValue(label, content)), place, look);
     const blob = await new Promise<Blob | null>((ok) => canvas.toBlob(ok, 'image/png'));
     if (!blob) throw new Error('canvas.toBlob gave nothing');
     files.push(new File([blob], `kept-${label.code}.png`, { type: 'image/png' }));

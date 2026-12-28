@@ -8,7 +8,8 @@
  * shapes Arabic (D97). A compact stock prints the QR and code only; tape prints the code large and
  * the name, with a QR only where the tape is wide enough, the code in a column of its own where it
  * isn't (#303). The place prints only while the person's "Print the place" is on (#695), or
- * where a label webhook will print it (`printPlace`).
+ * where a label webhook will print it (`printPlace`). "What the label shows" (label-look.ts) can
+ * leave only the QR, or nothing, on the white label.
  *
  * The name and place are never cut: fit.ts wraps them into lines and steps the font down to the
  * readable minimum, and each line is set as its own block, so the preview, the print and the
@@ -21,6 +22,7 @@ import { type LabelStock, printedCode } from '@kept/shared';
 import { useMemo } from 'react';
 import type { LabelCellContent } from '@/api/capture/types';
 import { FIT_LINE_HEIGHT, type FittedText, fitLabel, type TextMeasure } from './fit';
+import { type LabelLook, useLabelLook } from './label-look';
 import { CODE_TRACKING, cellMetrics, LABEL_MONO, LABEL_SANS, mm, PLACE_INK } from './layout';
 import { usePrintPlace } from './print-place';
 import { type Encode, qrMatrix, qrPath, qrValue, useQrContent } from './qr';
@@ -31,6 +33,7 @@ export function LabelCell({
   encode,
   measure,
   printPlace,
+  look,
 }: {
   label: LabelCellContent;
   stock: LabelStock;
@@ -40,7 +43,11 @@ export function LabelCell({
   measure: TextMeasure;
   /** Whether the place prints, when not the person's "Print the place" (a label webhook always sends it). */
   printPlace?: boolean;
+  /** What the label shows, when not the person's choice (a label webhook prints its own template). */
+  look?: LabelLook;
 }) {
+  const chosenLook = useLabelLook();
+  const shows = look ?? chosenLook;
   const m = cellMetrics(stock);
   const value = qrValue(label, useQrContent());
   // "Print the place" (print-place.ts): off, the name has the column to itself.
@@ -70,6 +77,33 @@ export function LabelCell({
       {printedCode(label.code)}
     </bdi>
   );
+  const square =
+    m.qr > 0 ? (
+      <svg
+        aria-hidden="true"
+        data-slot="label-qr"
+        viewBox={qr ? `0 0 ${qr.n} ${qr.n}` : '0 0 1 1'}
+        width={mm(m.qr)}
+        height={mm(m.qr)}
+        shapeRendering="crispEdges"
+        className="shrink-0"
+      >
+        <rect width="100%" height="100%" fill="#FFFFFF" />
+        {qr ? <path d={qr.d} fill="#000000" /> : null}
+      </svg>
+    ) : null;
+  // The QR alone (the code alone on a stock with no QR), or nothing: the rest is white paper.
+  if (shows !== 'standard')
+    return (
+      <div
+        dir="ltr"
+        data-slot="label"
+        className="flex size-full items-center overflow-hidden bg-white text-black"
+        style={{ padding: mm(m.pad) }}
+      >
+        {shows === 'qr' ? (square ?? code) : null}
+      </div>
+    );
   return (
     <div
       dir="ltr"
@@ -78,20 +112,7 @@ export function LabelCell({
       className="flex size-full items-center overflow-hidden bg-white text-black"
       style={{ padding: mm(m.pad), columnGap: mm(m.pad) }}
     >
-      {m.qr > 0 ? (
-        <svg
-          aria-hidden="true"
-          data-slot="label-qr"
-          viewBox={qr ? `0 0 ${qr.n} ${qr.n}` : '0 0 1 1'}
-          width={mm(m.qr)}
-          height={mm(m.qr)}
-          shapeRendering="crispEdges"
-          className="shrink-0"
-        >
-          <rect width="100%" height="100%" fill="#FFFFFF" />
-          {qr ? <path d={qr.d} fill="#000000" /> : null}
-        </svg>
-      ) : null}
+      {square}
       {m.codeColumn > 0 ? (
         // Narrow tape: the code in a column of its own, as large as the tape allows.
         <div className="shrink-0" style={{ inlineSize: mm(m.codeColumn) }}>

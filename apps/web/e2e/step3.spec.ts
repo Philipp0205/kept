@@ -38,6 +38,7 @@ import { CAPTURE_INSTANCE, fakeCameraArgs, fixtureFile, fixtureVideo } from './c
 import { writeCodeVideo } from './code-video';
 import { stateDirOf, urlOf } from './instances';
 import { sheetLeftHistory } from './sheets';
+import { closeStockList, openStockList } from './stock-picker';
 
 const BASE = urlOf(CAPTURE_INSTANCE);
 const PASSWORD = 'kept-seed-password';
@@ -129,8 +130,15 @@ async function controlled(page: Page) {
     .toBe(true);
 }
 
-const nav = (page: Page, name: string) =>
-  page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name, exact: true });
+/** The phone's bottom bar (the box-first layout, on by default): Find, Scan and More. */
+const bar = (page: Page) => page.getByRole('navigation', { name: 'Main' });
+const find = (page: Page) => bar(page).getByRole('link', { name: 'Find', exact: true });
+
+/** Somewhere the bar keeps behind More, in its sheet. */
+async function fromMore(page: Page, name: 'Home' | 'Capture') {
+  await bar(page).getByRole('button', { name: 'More', exact: true }).click();
+  await page.getByRole('dialog', { name: 'More' }).getByRole('link', { name, exact: true }).click();
+}
 
 /** A seeded location's id, by its name, from the locations list. */
 async function locationId(page: Page, name: string): Promise<string> {
@@ -209,7 +217,7 @@ test('offline capture: three things into Garage › Shelf A, found offline, name
     timeout: 30_000,
   });
 
-  await nav(page, 'Capture').click();
+  await fromMore(page, 'Capture');
   await page.getByRole('button', { name: /^Capturing into / }).click();
   await page
     .getByRole('dialog', { name: 'Capture into' })
@@ -233,14 +241,14 @@ test('offline capture: three things into Garage › Shelf A, found offline, name
   await page.getByRole('button', { name: 'Done', exact: true }).click();
 
   // Findable offline: the Search screen searches the phone, the capture still "ID pending".
-  await nav(page, 'Search').click();
+  await find(page).click();
   await page.getByRole('searchbox', { name: 'Search everything' }).fill('orbital sander');
   const found = page.getByRole('link', { name: /E2E orbital sander/ }).first();
   await expect(found).toBeVisible({ timeout: 15_000 });
   await expect(found.getByText('ID pending')).toBeVisible();
   await expect(page.getByText(/^On this phone, as of last sync, /)).toBeVisible();
   await axe(page, 'Search (offline)');
-  await nav(page, 'Home').click();
+  await fromMore(page, 'Home');
 
   // Back online: the queue syncs, the mock names the two photos, and the Inbox groups the batch.
   await context.setOffline(false);
@@ -297,7 +305,7 @@ test('a cold reload while offline opens the signed-in app from the phone', async
   await expect(page.getByText(/^Offline, as of last sync, /).first()).toBeVisible();
   await expect(page.getByText("Couldn't load this")).toHaveCount(0);
   // The frame is whole: the main navigation, and the locations from the last sync.
-  await expect(nav(page, 'Search')).toBeVisible();
+  await expect(find(page)).toBeVisible();
   await expect(page.getByRole('link', { name: /^Garage/ }).first()).toBeVisible();
   await axe(page, 'Home (cold start offline)');
 
@@ -320,7 +328,7 @@ test('offline, the Search screen finds things kept on the phone', async ({ brows
   await expect(page.getByText(/^Offline, as of last sync, /).first()).toBeVisible({
     timeout: 30_000,
   });
-  await nav(page, 'Search').click();
+  await find(page).click();
   await page.getByRole('searchbox', { name: 'Search everything' }).fill('bosch drill');
   const drill = page.getByRole('link', { name: new RegExp(DRILL.name) }).first();
   await expect(drill).toBeVisible({ timeout: 15_000 });
@@ -592,12 +600,11 @@ test('labels: three things on an A4 sheet from cell 5, printed to PDF at the she
     .click();
   await expect(page.getByRole('heading', { name: 'Print labels', level: 1 })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Printing 3' })).toBeVisible();
-  await page
-    .getByRole('radiogroup', { name: 'Label stock' })
-    .getByRole('radio', { name: /^A4 sheet, 24 labels/ })
-    .check({ force: true });
+  const stocks = await openStockList(page);
+  await stocks.getByRole('radio', { name: /^A4 sheet, 24 labels/ }).check({ force: true });
   await page.getByRole('radio', { name: 'Label 5, row 2, column 2' }).check({ force: true });
   await axe(page, 'Print labels');
+  await closeStockList(page);
   await page.getByRole('button', { name: 'Print 3 labels' }).click();
 
   // The print view: one sheet, the three labels in cells 5, 6 and 7.

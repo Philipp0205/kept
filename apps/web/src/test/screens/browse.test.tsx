@@ -12,9 +12,9 @@ import {
   Outlet,
   RouterProvider,
 } from '@tanstack/react-router';
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { INV_IDS } from '@/api/inventory/mock/fixtures';
 import { inventoryPaths } from '@/api/inventory/paths';
 import { IDS, type MockState, ownerScenario } from '@/api/mock/fixtures';
@@ -24,7 +24,7 @@ import { AppProviders } from '@/app-providers';
 import { ContentsList, contentsSearch } from '@/components/places/contents-list';
 import { PlaceIcon } from '@/components/places/place-icon';
 import { activateLocale } from '@/i18n/i18n';
-import { setPlaceTreeBeside, setSidebarPref } from '@/lib/prefs';
+import { setBoxFirst, setPlaceTreeBeside, setSidebarPref } from '@/lib/prefs';
 import { pageStore } from '@/pwa/page-store';
 import { findHeading, pathOf, renderApp } from '@/test/app';
 import { openFilters } from '@/test/filters';
@@ -1459,12 +1459,249 @@ describe('a location’s address (1.1)', () => {
   });
 });
 
+/** From `md` up; jsdom has no matchMedia, so a test opts in (test/app.tsx unstubs after each). */
+function desktop() {
+  vi.stubGlobal('matchMedia', (q: string) => ({
+    matches: q === '(min-width: 768px)',
+    media: q,
+    onchange: null,
+    addEventListener() {},
+    removeEventListener() {},
+    addListener() {},
+    removeListener() {},
+    dispatchEvent: () => false,
+  }));
+}
+
+describe('contents first on a phone', () => {
+  afterEach(() => setBoxFirst(true));
+
+  /** Each element comes before the next one in the document. */
+  const expectInOrder = (blocks: Record<string, Element>) => {
+    const names = Object.keys(blocks);
+    const sorted = [...names].sort((a, b) =>
+      (blocks[a] as Element).compareDocumentPosition(blocks[b] as Element) &
+      Node.DOCUMENT_POSITION_FOLLOWING
+        ? -1
+        : 1,
+    );
+    expect(sorted).toEqual(names);
+  };
+  const outline = () =>
+    screen.findByText((_, el) => el?.tagName === 'SUMMARY' && el.textContent === 'All places');
+  const layout = () => screen.getByRole('radiogroup', { name: 'Layout' });
+  const addHere = () => screen.getByRole('region', { name: 'Add here' });
+
+  const locationBlocks = async () => ({
+    contents: await list('Contents of Home'),
+    outline: await outline(),
+    layout: layout(),
+    unplaced: screen.getByRole('link', { name: /Captured into Home/ }),
+    addHere: addHere(),
+    print: screen.getByRole('button', { name: 'Print inventory' }),
+    labels: screen.getByRole('link', { name: 'Print labels' }),
+    insurance: screen.getByRole('link', { name: 'Insurance report' }),
+    incidents: within(screen.getByRole('main')).getByRole('link', { name: 'Incidents' }),
+    counts: within(screen.getByRole('main')).getByRole('link', { name: 'Counts' }),
+    conditions: screen.getByRole('link', { name: 'Condition reports' }),
+    settings: screen.getByRole('heading', { name: 'Settings' }),
+  });
+  const placeBlocks = async () => ({
+    path: screen.getByRole('navigation', { name: 'Path' }),
+    contents: await list('Contents of Office'),
+    outline: await outline(),
+    layout: layout(),
+    cover: screen.getByRole('button', { name: 'Add a cover photo' }),
+    addHere: addHere(),
+    photos: screen.getByRole('link', { name: 'Fill from photos' }),
+    count: screen.getByRole('button', { name: /^Count here/ }),
+    past: screen.getByRole('button', { name: /^Past counts/ }),
+    manage: screen.getByRole('heading', { name: 'Manage' }),
+  });
+
+  it.each(['list', 'grid'])(
+    'a location in %s: its places, then the reports and Add here',
+    async (view) => {
+      await renderApp(`/loc/${IDS.home}?view=${view}`);
+      await findHeading('Home');
+      const b = await locationBlocks();
+      expectInOrder({
+        layout: b.layout,
+        unplaced: b.unplaced,
+        contents: b.contents,
+        outline: b.outline,
+        settings: b.settings,
+        addHere: b.addHere,
+        print: b.print,
+        labels: b.labels,
+        insurance: b.insurance,
+        incidents: b.incidents,
+        counts: b.counts,
+        conditions: b.conditions,
+      });
+    },
+  );
+
+  it('a location on desktop keeps its order: the reports and Add here, then its places', async () => {
+    desktop();
+    await renderApp(`/loc/${IDS.home}`);
+    await findHeading('Home');
+    const b = await locationBlocks();
+    expectInOrder({
+      print: b.print,
+      labels: b.labels,
+      insurance: b.insurance,
+      incidents: b.incidents,
+      counts: b.counts,
+      conditions: b.conditions,
+      layout: b.layout,
+      addHere: b.addHere,
+      unplaced: b.unplaced,
+      contents: b.contents,
+      outline: b.outline,
+      settings: b.settings,
+    });
+  });
+
+  it.each(['list', 'grid'])(
+    'a place in %s: what is in it, then its controls, and no Back to',
+    async (view) => {
+      await renderApp(`/p/${P.office}?view=${view}`);
+      await findHeading('Office');
+      const b = await placeBlocks();
+      expect(within(b.contents).getByRole('link', { name: /Desk drawer/ })).toBeInTheDocument();
+      expectInOrder({
+        path: b.path,
+        layout: b.layout,
+        contents: b.contents,
+        cover: b.cover,
+        outline: b.outline,
+        addHere: b.addHere,
+        photos: b.photos,
+        count: b.count,
+        past: b.past,
+        manage: b.manage,
+      });
+      expect(screen.queryByRole('link', { name: /Back to/ })).toBeNull();
+      // The path is the way back, by name.
+      expect(within(b.path).getByRole('link', { name: 'Home' })).toBeInTheDocument();
+    },
+  );
+
+  it('a place on desktop keeps its order: Back to and the controls, then what is in it', async () => {
+    desktop();
+    await renderApp(`/p/${P.office}`);
+    await findHeading('Office');
+    const b = await placeBlocks();
+    expectInOrder({
+      back: screen.getByRole('link', { name: /Back to/ }),
+      path: b.path,
+      cover: b.cover,
+      layout: b.layout,
+      outline: b.outline,
+      addHere: b.addHere,
+      photos: b.photos,
+      count: b.count,
+      past: b.past,
+      contents: b.contents,
+      manage: b.manage,
+    });
+  });
+
+  it.each(['list', 'grid'])(
+    'turned off, a location in %s on a phone has its old order: the reports and Add here first',
+    async (view) => {
+      setBoxFirst(false);
+      await renderApp(`/loc/${IDS.home}?view=${view}`);
+      await findHeading('Home');
+      const b = await locationBlocks();
+      expectInOrder({
+        print: b.print,
+        labels: b.labels,
+        insurance: b.insurance,
+        incidents: b.incidents,
+        counts: b.counts,
+        conditions: b.conditions,
+        layout: b.layout,
+        addHere: b.addHere,
+        unplaced: b.unplaced,
+        contents: b.contents,
+        outline: b.outline,
+        settings: b.settings,
+      });
+    },
+  );
+
+  it.each(['list', 'grid'])(
+    'turned off, a place in %s on a phone has its old order: Back to and the controls first',
+    async (view) => {
+      setBoxFirst(false);
+      await renderApp(`/p/${P.office}?view=${view}`);
+      await findHeading('Office');
+      const b = await placeBlocks();
+      expectInOrder({
+        back: screen.getByRole('link', { name: /Back to/ }),
+        path: b.path,
+        cover: b.cover,
+        layout: b.layout,
+        outline: b.outline,
+        addHere: b.addHere,
+        photos: b.photos,
+        count: b.count,
+        past: b.past,
+        contents: b.contents,
+        manage: b.manage,
+      });
+    },
+  );
+
+  it('Unplaced keeps Sort them above its things, whose Select it points at', async () => {
+    await renderApp(`/p/${P.homeUnplaced}`);
+    await findHeading('Unplaced');
+    expectInOrder({
+      sort: screen.getByRole('button', { name: 'Sort them' }),
+      select: await screen.findByRole('button', { name: 'Select' }),
+      contents: await list('Contents of Unplaced'),
+      addHere: addHere(),
+    });
+  });
+
+  it('turning the phone to a wider layout keeps what is selected in the list', async () => {
+    let wide = false;
+    const changed = new Set<() => void>();
+    vi.stubGlobal('matchMedia', (q: string) => ({
+      get matches() {
+        return wide && q === '(min-width: 768px)';
+      },
+      media: q,
+      onchange: null,
+      addEventListener: (_: string, sync: () => void) => changed.add(sync),
+      removeEventListener: (_: string, sync: () => void) => changed.delete(sync),
+      addListener() {},
+      removeListener() {},
+      dispatchEvent: () => false,
+    }));
+    const { user } = await renderApp(`/p/${P.kitchen}`);
+    await findHeading('Kitchen');
+    await user.click(await screen.findByRole('button', { name: 'Select' }));
+    await user.click(screen.getAllByRole('checkbox', { name: /^Select / })[0] as HTMLElement);
+    act(() => {
+      wide = true;
+      for (const sync of [...changed]) sync();
+    });
+    expect(await screen.findByRole('link', { name: /Back to/ })).toBeInTheDocument();
+    expect(screen.getAllByRole('checkbox', { name: /^Select / })[0]).toBeChecked();
+  });
+});
+
 describe('inside a location', () => {
   it('a place page links back to its parent and outlines the location around it', async () => {
+    // On a phone the breadcrumb is the way back ("contents first on a phone").
+    desktop();
     await renderApp(`/p/${P.deskDrawer}`);
     await findHeading('Desk drawer');
-    // Explicit, labelled, at every width: the phone's arrow is icon-only. jsdom applies no CSS,
-    // so check that nothing around the link hides it at some width (it was `hidden md:block`).
+    // Explicit and labelled. jsdom applies no CSS, so check that nothing around the link hides it
+    // at some width (it was `hidden md:block`).
     const back = screen.getByRole('link', { name: /Back to/ });
     expect(back).toHaveAttribute('href', '/p/R00M4K');
     expect(back.closest('[class*="hidden"]')).toBeNull();
@@ -1634,6 +1871,7 @@ describe('inside a location', () => {
   });
 
   it('a top-level place links back to the location', async () => {
+    desktop();
     await renderApp(`/p/${P.office}`);
     await findHeading('Office');
     expect(screen.getByRole('link', { name: /Back to/ })).toHaveAttribute(

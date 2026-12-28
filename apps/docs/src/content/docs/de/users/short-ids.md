@@ -11,6 +11,8 @@ Listen, Suchergebnisse und die ⌘K-Palette zeigen einen Gegenstand bei seinem N
 
 **Drucken** (Etiketten im Menü, oder **Etikett** auf einem Gegenstand): wähle, was zu drucken ist (eine Auswahl, **Alles etikettieren, was noch kein gedrucktes Etikett hat** an einem Ort oder Platz, oder ein **leeres Blatt**), wähle das **Etikettenmaterial**, lege fest, wo auf einem teilweise benutzten Blatt gestartet wird, und drucke aus dem Browser. Die **Bogenvorschau** ist der Druck selbst, nur kleiner: dieselben QR-Codes, Namen und Orte, auf dieselben Zeilen umbrochen. Ein Name wird nie abgeschnitten: ein langer bricht um und seine Schrift wird kleiner, und einer, der immer noch nicht passt, wird vor dem Druck aufgelistet, mit einem Link zum Umbenennen. Die Seite ist auf das Papier des Blatts ohne Ränder eingestellt, sodass die Standardeinstellungen des Druckdialogs (Skalierung 100 %) jedes Etikett in seine Zelle setzen.
 
+Vor dem Drucken ist jeder Gegenstand oder Platz in der Liste angehakt: entferne den Haken, um sein Etikett wegzulassen. Bei Gegenständen bietet **Welche Gegenstände** die Wahl **Alle** oder **Kisten und lose Gegenstände**; letzteres entfernt die Haken von allem, was in einer Kiste liegt, und behält die Kisten. Diese Wahl merkt sich dieser Browser für das nächste „Alles Ungedruckte beschriften“; eine selbst getroffene Auswahl beginnt mit allen Haken. Von Hand geänderte Haken merkt er sich nicht. Wenn du etwas weglässt, können höchstens 500 angehakt bleiben.
+
 Die Etikettenmaterialien (mit **Einheiten** auf **Imperial** unter Einstellungen → Profil → Anzeige zeigt die Auswahl diese Größen in Zoll, auf zwei Dezimalstellen: die Etiketten des Letter-Blatts sind 2,63 × 1 in; gedruckt wird so oder so gleich):
 
 | Material | Größe | Jedes Etikett |
@@ -36,8 +38,9 @@ Ein Bogen, der nicht in der Liste steht, bekommt eine eigene Vorlage: Einstellun
 **Etiketten** → **Neue Bogenvorlage** (oder **Eigene Bögen und Drucker** unter dem
 Etikettenmaterial). Trag Seitengröße, Spalten und Zeilen, Breite und Höhe des Etiketts, die
 Abstände quer und längs und die vier Ränder ein, von der Packung oder der Vorlage des Herstellers;
-**Ausgehen von** übernimmt die Maße eines eingebauten Bogens zum Anpassen. Links und rechts sind in
-jeder Sprache die Seiten des Papiers selbst. Die Maße folgen den **Einheiten**: mm oder Zoll.
+**Ausgehen von** übernimmt die Maße eines gängigen A4-Etikettenbogens (8 bis 65 Etiketten, darunter
+24 mit 70 × 37,1 mm und 8 mit 105 × 74,2 mm für 20-L-Euroboxen) oder des Letter-Bogens, und jedes Maß
+lässt sich weiterhin ändern. Links und rechts sind in jeder Sprache die Seiten des Papiers selbst. Die Maße folgen den **Einheiten**: mm oder Zoll.
 
 Die Maße sagen mehr, als ein Layout braucht (linker Rand + Etiketten + Abstände + rechter Rand ist
 die Breite der Seite). Kept prüft beim Tippen, ob sie aufgehen, und sagt, um wie viel nicht, quer

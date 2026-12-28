@@ -12,11 +12,14 @@
  * List, Grid, Map as on its location's page (#190), remembered for this place: Map is the
  * location's map opened on this place, in place of the list. Not on the Unplaced area, which the
  * map doesn't draw.
+ *
+ * On a phone what's in it comes first, right under the breadcrumb and the layout switch; the
+ * cover photo, "Add here", the fields and the counts follow it.
  */
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useMutation } from '@tanstack/react-query';
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
-import { type FormEvent, useCallback, useState } from 'react';
+import { type FormEvent, Fragment, useCallback, useState } from 'react';
 import { inventoryApi, usePlace } from '@/api/inventory/queries';
 import type { BuiltinPlaceKind, PlaceView } from '@/api/inventory/types';
 import { useLocation } from '@/api/queries';
@@ -102,6 +105,8 @@ import { addressOf, locationAddress, useAddress, useCanonicalAddress } from '@/l
 import { isolate } from '@/lib/bidi';
 import { sep } from '@/lib/format';
 import { useLocationName } from '@/lib/labels';
+import { useMediaQuery, WIDE } from '@/lib/media';
+import { useBoxFirst } from '@/lib/prefs';
 import { LocationMapLazy } from '@/map/lazy';
 import { LayoutSwitch, useRememberedLayout } from '@/map/remembered';
 
@@ -202,6 +207,12 @@ function PlaceBody({ place, location }: { place: PlaceView; location: LocationDe
   const map = !place.isUnplaced && remembered === 'map';
   // #207: the graph, focused on this place.
   const graph = !place.isUnplaced && remembered === 'graph';
+  // On a phone the list or grid comes first, as you open a cupboard and look inside; a map or a
+  // graph is what's here already, so its page keeps its order. Off in Settings → Me → Display, a
+  // phone keeps the desktop's order.
+  const wide = useMediaQuery(WIDE);
+  const boxFirst = useBoxFirst();
+  const contentsFirst = boxFirst && !wide && !map && !graph;
   // #484: a rack opened at a unit by its address (`RACK1-U12`).
   const unit = Route.useSearch({
     select: (s) => (typeof s.u === 'number' ? Math.floor(s.u) : undefined),
@@ -218,144 +229,96 @@ function PlaceBody({ place, location }: { place: PlaceView; location: LocationDe
     [navigate],
   );
 
-  return (
-    <Page
-      title={name}
-      back={back}
-      eyebrow={<bdi>{locationName}</bdi>}
-      wide
-      {...(panel && tree.data?.places
-        ? {
-            aside: (
-              <PlacesPanel
-                places={tree.data.places}
-                boxes={tree.data.boxes ?? []}
-                currentId={place.id}
-                location={{
-                  id: location.id,
-                  name: locationName,
-                  address: locationAddress(location),
-                }}
-              />
-            ),
-          }
-        : {})}
-    >
-      <div className="grid gap-2">
-        {/* At every width: on a phone the header's back arrow is icon-only, and this says where
-            it goes (the maintainer couldn't tell how to get back to a thing's place). */}
-        <div>
-          <LinkButton size="small" variant="ghost" {...back}>
-            <ChevronStartIcon className="size-4" />
-            <Trans>Back to {isolate(backName)}</Trans>
-          </LinkButton>
-        </div>
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
-          {/* Its printed label leads, as the tape; a code with no label waits quietly below. */}
-          {place.labelPrinted ? <IdChip code={place.shortCode} size="large" /> : null}
-          <Breadcrumb
-            location={{ id: location.id, name: locationName, address: locationAddress(location) }}
-            path={place.path.slice(0, -1)}
-            current={name}
-          />
-        </div>
-        <div className="flex flex-wrap items-center gap-2 text-small text-ink-2">
-          <PlaceIcon place={place} className="size-4 text-ink-3" />
-          {place.isUnplaced ? (
-            <Trans>Things captured with no place yet</Trans>
-          ) : (
-            <>
-              {kindName(place.kindKey)}
-              {sep()}
-              <PlaceCounts
-                place={{ thingCount: place.counts.things, childCount: place.counts.places }}
-              />
-            </>
-          )}
-          {place.labelPrinted ? null : <IdChip code={place.shortCode} variant="quiet" />}
-        </div>
-      </div>
-
-      <PlaceCover place={place} role={role} startOpen={coverAsked} onStarted={coverStarted} />
-
-      {place.isUnplaced ? null : (
-        <div className="flex justify-end">
-          <LayoutSwitch table={false} />
-        </div>
-      )}
-
-      {map ? (
-        <LocationMapLazy
-          locationId={location.id}
-          name={locationName}
-          scope={{
-            placeId: place.id,
-            path: place.path.map((s) => s.id),
-            name,
-            locationAddress: locationAddress(location),
-          }}
-        />
-      ) : null}
-
-      {graph ? (
-        <LocationGraphLazy
-          locationId={location.id}
-          name={locationName}
-          icon={location.icon}
-          address={locationAddress(location)}
-          focusId={place.id}
-        />
-      ) : null}
-
-      {!panel && !map && !graph && tree.data?.places ? (
-        <PlaceTree
-          places={tree.data.places}
-          boxes={tree.data.boxes ?? []}
-          currentId={place.id}
-          locationId={location.id}
-        />
-      ) : null}
-
-      {canEdit ? (
-        <AddHere
-          locationId={location.id}
-          thingTarget={{ placeId: place.id }}
-          {...(place.isUnplaced ? {} : { placeParentId: place.id })}
-          hereName={name}
-          onFloor={place.kindKey === 'floor' && place.parentId === null && !place.isUnplaced}
-        />
-      ) : null}
-      {canEdit && !place.isUnplaced ? (
-        // #194: photos of this room, every object in them listed by AI into the inbox.
-        <div>
-          <LinkButton
-            size="small"
-            variant="secondary"
-            to="/capture"
-            search={captureRoomSearch(place.id)}
-          >
-            <CameraIcon className="size-4" />
-            <Trans>Fill from photos</Trans>
-          </LinkButton>
-        </div>
-      ) : null}
-
-      {place.isUnplaced && canEdit && place.counts.things > 0 ? (
-        <Notice
-          tone="info"
-          title={<Trans>Give these a place</Trans>}
-          action={
-            <Button size="small" variant="secondary" onPress={() => setOpen('sort')}>
-              <Trans>Sort them</Trans>
-            </Button>
-          }
+  const cover = (
+    <PlaceCover
+      key="cover"
+      place={place}
+      role={role}
+      startOpen={coverAsked}
+      onStarted={coverStarted}
+    />
+  );
+  const layoutSwitch = place.isUnplaced ? null : (
+    <div key="layout" className="flex justify-end">
+      <LayoutSwitch table={false} />
+    </div>
+  );
+  const drawn = map ? (
+    <LocationMapLazy
+      key="map"
+      locationId={location.id}
+      name={locationName}
+      scope={{
+        placeId: place.id,
+        path: place.path.map((s) => s.id),
+        name,
+        locationAddress: locationAddress(location),
+      }}
+    />
+  ) : graph ? (
+    <LocationGraphLazy
+      key="graph"
+      locationId={location.id}
+      name={locationName}
+      icon={location.icon}
+      address={locationAddress(location)}
+      focusId={place.id}
+    />
+  ) : null;
+  const outline =
+    !panel && !map && !graph && tree.data?.places ? (
+      <PlaceTree
+        key="outline"
+        places={tree.data.places}
+        boxes={tree.data.boxes ?? []}
+        currentId={place.id}
+        locationId={location.id}
+      />
+    ) : null;
+  const addHere = canEdit ? (
+    <AddHere
+      key="add"
+      locationId={location.id}
+      thingTarget={{ placeId: place.id }}
+      {...(place.isUnplaced ? {} : { placeParentId: place.id })}
+      hereName={name}
+      onFloor={place.kindKey === 'floor' && place.parentId === null && !place.isUnplaced}
+    />
+  ) : null;
+  const fromPhotos =
+    canEdit && !place.isUnplaced ? (
+      // #194: photos of this room, every object in them listed by AI into the inbox.
+      <div key="photos">
+        <LinkButton
+          size="small"
+          variant="secondary"
+          to="/capture"
+          search={captureRoomSearch(place.id)}
         >
-          <Trans>
-            One at a time with the move picker, or use Select below to move several at once.
-          </Trans>
-        </Notice>
-      ) : null}
-
+          <CameraIcon className="size-4" />
+          <Trans>Fill from photos</Trans>
+        </LinkButton>
+      </div>
+    ) : null;
+  const sortNotice =
+    place.isUnplaced && canEdit && place.counts.things > 0 ? (
+      <Notice
+        key="sort"
+        tone="info"
+        title={<Trans>Give these a place</Trans>}
+        action={
+          <Button size="small" variant="secondary" onPress={() => setOpen('sort')}>
+            <Trans>Sort them</Trans>
+          </Button>
+        }
+      >
+        <Trans>
+          One at a time with the move picker, or use Select below to move several at once.
+        </Trans>
+      </Notice>
+    ) : null;
+  const details = (
+    <Fragment key="details">
       <PlaceFields place={place} canEdit={canEdit} />
       {/* #484: its inside, and furniture's outside. */}
       <PlaceSize place={place} canEdit={canEdit} />
@@ -412,22 +375,94 @@ function PlaceBody({ place, location }: { place: PlaceView; location: LocationDe
       )}
       {/* #484: drawn on the map as a rack shape, not set up yet. */}
       {map || graph || !canEdit ? null : <RackSetup place={place} />}
+    </Fragment>
+  );
+  const contents =
+    map || graph ? null : (
+      <ContentsList
+        key="contents"
+        parent={{ kind: 'place', id: place.id, locationId: location.id, name }}
+        canEdit={canEdit}
+        empty={
+          <EmptyState icon={<BoxIcon />} title={<Trans>Nothing here yet</Trans>}>
+            {canEdit ? (
+              <Trans>
+                Use Add here to put the first thing in <bdi>{name}</bdi>.
+              </Trans>
+            ) : null}
+          </EmptyState>
+        }
+      />
+    );
+  // Keyed, so turning a phone to a wider layout moves the blocks and keeps what is open in them.
+  // The switch stays above the list: below it, Map would open out of sight. So does Sort them,
+  // which points at the Select under it.
+  const blocks = contentsFirst
+    ? [layoutSwitch, sortNotice, contents, cover, outline, addHere, fromPhotos, details]
+    : [cover, layoutSwitch, drawn, outline, addHere, fromPhotos, sortNotice, details, contents];
 
-      {map || graph ? null : (
-        <ContentsList
-          parent={{ kind: 'place', id: place.id, locationId: location.id, name }}
-          canEdit={canEdit}
-          empty={
-            <EmptyState icon={<BoxIcon />} title={<Trans>Nothing here yet</Trans>}>
-              {canEdit ? (
-                <Trans>
-                  Use Add here to put the first thing in <bdi>{name}</bdi>.
-                </Trans>
-              ) : null}
-            </EmptyState>
+  return (
+    <Page
+      title={name}
+      back={back}
+      eyebrow={<bdi>{locationName}</bdi>}
+      wide
+      {...(panel && tree.data?.places
+        ? {
+            aside: (
+              <PlacesPanel
+                places={tree.data.places}
+                boxes={tree.data.boxes ?? []}
+                currentId={place.id}
+                location={{
+                  id: location.id,
+                  name: locationName,
+                  address: locationAddress(location),
+                }}
+              />
+            ),
           }
-        />
-      )}
+        : {})}
+    >
+      <div className="grid gap-2">
+        {/* On a phone the header's back arrow is icon-only, and this says where it goes (the
+            maintainer couldn't tell how to get back to a thing's place). With the contents first,
+            the breadcrumb right below says it, so they come sooner. */}
+        {contentsFirst ? null : (
+          <div>
+            <LinkButton size="small" variant="ghost" {...back}>
+              <ChevronStartIcon className="size-4" />
+              <Trans>Back to {isolate(backName)}</Trans>
+            </LinkButton>
+          </div>
+        )}
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
+          {/* Its printed label leads, as the tape; a code with no label waits quietly below. */}
+          {place.labelPrinted ? <IdChip code={place.shortCode} size="large" /> : null}
+          <Breadcrumb
+            location={{ id: location.id, name: locationName, address: locationAddress(location) }}
+            path={place.path.slice(0, -1)}
+            current={name}
+          />
+        </div>
+        <div className="flex flex-wrap items-center gap-2 text-small text-ink-2">
+          <PlaceIcon place={place} className="size-4 text-ink-3" />
+          {place.isUnplaced ? (
+            <Trans>Things captured with no place yet</Trans>
+          ) : (
+            <>
+              {kindName(place.kindKey)}
+              {sep()}
+              <PlaceCounts
+                place={{ thingCount: place.counts.things, childCount: place.counts.places }}
+              />
+            </>
+          )}
+          {place.labelPrinted ? null : <IdChip code={place.shortCode} variant="quiet" />}
+        </div>
+      </div>
+
+      {blocks}
 
       {/* Its own codes, after what's in it: names and contents come first. */}
       {place.isUnplaced ? null : (

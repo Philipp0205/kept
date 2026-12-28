@@ -13,6 +13,7 @@ function fill(storage: Storage) {
     'kept.placeTree': 'collapsed',
     'kept.placeTreeWidth': '320',
     'kept.placeTreeBeside': 'always',
+    'kept.boxFirst': 'off',
     'kept.map.quality': 'low',
     'kept.getStarted.hidden': '1',
     'kept.recentPlaces': '[]',
@@ -28,6 +29,7 @@ describe('forgetHousehold', () => {
     fill(localStorage);
     forgetHousehold(localStorage);
     expect(Object.keys(localStorage).sort()).toEqual([
+      'kept.boxFirst',
       'kept.digits',
       'kept.locale',
       'kept.map.quality',

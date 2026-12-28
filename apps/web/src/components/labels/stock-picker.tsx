@@ -20,6 +20,8 @@ import {
 import { plural } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { Link } from '@tanstack/react-router';
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
 import { ChoiceCards } from '@/components/ui/segmented';
 import { TickBox } from '@/components/ui/tick-box';
 import { useFormat } from '@/lib/format';
@@ -118,20 +120,60 @@ export function StockPicker({
 }) {
   const { t } = useLingui();
   const text = useStockText();
+  const current = stocks.find((s) => s.key === value) ?? stocks[0];
+  // Collapsed to the stock in use: a household has one printer, so it rarely changes.
+  const [open, setOpen] = useState(false);
+  const expanded = open || !current;
+  const summary = current ? text(current) : null;
   return (
     <div className="grid gap-2">
-      <ChoiceCards
-        label={t`Label stock`}
-        value={value}
-        onChange={(key) => {
-          rememberStock(key);
-          onChange(key);
-        }}
-        options={stocks.map((s) => {
-          const { title, detail } = text(s);
-          return { id: s.key, title, body: detail };
-        })}
-      />
+      {expanded ? (
+        <>
+          <ChoiceCards
+            label={t`Label stock`}
+            value={value}
+            onChange={(key) => {
+              rememberStock(key);
+              onChange(key);
+              setOpen(false);
+            }}
+            options={stocks.map((s) => {
+              const { title, detail } = text(s);
+              return { id: s.key, title, body: detail };
+            })}
+          />
+          {current ? (
+            <Button
+              variant="secondary"
+              className="min-h-11 justify-self-start"
+              aria-expanded
+              onPress={() => setOpen(false)}
+            >
+              <Trans>Done</Trans>
+            </Button>
+          ) : null}
+        </>
+      ) : (
+        <div className="grid gap-2.5">
+          <span className="font-semibold text-[12px] leading-none tracking-[.02em] text-ink-3">
+            <Trans>Label stock</Trans>
+          </span>
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-line bg-surface p-3.5 text-ink">
+            <span className="grid min-w-40 flex-1 gap-1">
+              <span className="font-semibold text-[16px] leading-snug">{summary?.title}</span>
+              <span className="text-small text-ink-2">{summary?.detail}</span>
+            </span>
+            <Button
+              variant="secondary"
+              className="min-h-11 ms-auto"
+              aria-expanded={false}
+              onPress={() => setOpen(true)}
+            >
+              <Trans>Change</Trans>
+            </Button>
+          </div>
+        </div>
+      )}
       {accountId ? (
         <Link
           to="/settings/account/labels"
@@ -175,6 +217,26 @@ export function PrintPlaceChoice() {
       description={t`Leave it off for things that move around. Scanning the label shows where a thing is now.`}
     >
       <Trans>Print the place</Trans>
+    </TickBox>
+  );
+}
+
+/** "Print cut lines" (cut-lines.ts): a sheet's own choice, made in its template or when printing. */
+export function CutLinesChoice({
+  isSelected,
+  onChange,
+}: {
+  isSelected: boolean;
+  onChange: (on: boolean) => void;
+}) {
+  const { t } = useLingui();
+  return (
+    <TickBox
+      isSelected={isSelected}
+      onChange={onChange}
+      description={t`Light grey dotted lines around each label, to cut plain paper by hand. Remembered on this browser.`}
+    >
+      <Trans>Print cut lines</Trans>
     </TickBox>
   );
 }

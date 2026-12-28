@@ -1,11 +1,12 @@
 /**
- * Language, theme, digits, region, date format, content width and where the place tree goes
- * (#505): device preferences kept in localStorage (lib/prefs.ts), applied before first paint by
- * index.html (region and date format when React draws dates, #362; the place tree when React
- * draws the page). Used on Settings → Me → Display (D203, D204), the sign-in pages
- * (language only) and the gallery. Signed in, Units too (#385): metric or imperial, kept on the
- * account rather than the device, so every device and the PDFs follow it; and the region (#500),
- * on the device and the account, so mail, reminders and PDFs write dates and numbers its way.
+ * Language, theme, digits, region, date format, content width, where the place tree goes (#505)
+ * and the box-first layout on phones: device preferences kept in localStorage (lib/prefs.ts),
+ * applied before first paint by index.html (region and date format when React draws dates, #362;
+ * the place tree and the phone layout when React draws the page). Used on Settings → Me → Display
+ * (D203, D204), the sign-in pages (language only) and the gallery. Signed in, Units too (#385):
+ * metric or imperial, kept on the account rather than the device, so every device and the PDFs
+ * follow it; and the region (#500), on the device and the account, so mail, reminders and PDFs
+ * write dates and numbers its way.
  */
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useQueryClient } from '@tanstack/react-query';
@@ -15,6 +16,7 @@ import type { Me } from '@/api/types';
 import { LANGUAGE_NAMES, LanguageSelect } from '@/components/languages';
 import { AUTOMATIC, type RegionChoice, RegionSelect } from '@/components/regions';
 import { Segmented } from '@/components/ui/segmented';
+import { Switch } from '@/components/ui/switch';
 import { toast } from '@/components/ui/toast';
 import { activateLocale } from '@/i18n/i18n';
 import { makeFormatter } from '@/lib/format';
@@ -28,6 +30,7 @@ import {
   markLocaleSent,
   numberLocale,
   type PlaceTreeBesidePref,
+  setBoxFirst,
   setDateFormat,
   setDigits,
   setLocale,
@@ -79,8 +82,17 @@ export function LanguageToggle() {
 /** `signedIn`: a language chosen here is also kept on the account, which mail goes by. */
 export function DisplayPrefs({ signedIn = false }: { signedIn?: boolean }) {
   const { t } = useLingui();
-  const { theme, locale, digits, region, regionChoice, dateFormat, width, placeTreeBeside } =
-    usePrefs();
+  const {
+    theme,
+    locale,
+    digits,
+    region,
+    regionChoice,
+    dateFormat,
+    width,
+    placeTreeBeside,
+    boxFirst,
+  } = usePrefs();
   const qc = useQueryClient();
   const change = useSwitchLocale(digits);
   const choose = async (next: Locale) => {
@@ -223,6 +235,17 @@ export function DisplayPrefs({ signedIn = false }: { signedIn?: boolean }) {
           { id: 'always', label: t`Always beside` },
         ]}
       />
+      {/* At every width: it is a phone's layout, so a phone has to show the choice. */}
+      <div className="grid gap-1">
+        <Switch isSelected={boxFirst} onChange={setBoxFirst}>
+          <Trans>Box-first layout on phones</Trans>
+        </Switch>
+        <p className="m-0 text-small text-ink-2">
+          <Trans>
+            Rooms, shelves and boxes come first; buttons and reports follow further down.
+          </Trans>
+        </p>
+      </div>
     </div>
   );
 }

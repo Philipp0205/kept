@@ -8,17 +8,21 @@
  * nobody else yet (D194); recent activity with its chips and Photos to review; and the Insights
  * teaser where Money is on (D234).
  *
- * Layout: one column on a phone, in that order, nothing cut off. On a wide Home (the `home`
- * container, 860 px and up) Get started and Needs you span the page; the locations, invites and
- * recent activity fill the main column; Shortcuts and Insights the side column.
+ * Layout: one column up to a wide Home, in that order, nothing cut off. On a phone (below 768 px)
+ * the locations and their Invite cards come first, right after the date; the rest follows in the
+ * same order, and a location whose map has arranged rooms shows its floor plan instead of its card
+ * (components/home/floor-plan.tsx). On a wide Home (the `home` container, 860 px and up) Get
+ * started and Needs you span the page; the locations, invites and recent activity fill the main
+ * column; Shortcuts and Insights the side column.
  *
  * First run (only the Personal location): the welcome with "Create your first home" and the steps
- * after it, the Personal card, the shortcuts that already work and an empty Recent that says what
- * will show there; no checklist, since its first step would repeat the main button, and no Needs
- * you or Insights until there is something to count.
+ * after it, the Personal card (above the welcome on a phone), the shortcuts that already work and
+ * an empty Recent that says what will show there; no checklist, since its first step would repeat
+ * the main button, and no Needs you or Insights until there is something to count.
  *
  * Reads: `/home` (the shell's, shared), `/home/overview` (Home's own), the activity feed, and the
- * inbox's first four items only while some wait.
+ * inbox's first four items only while some wait. On a phone also each location's map, and the place
+ * tree of those with a floor plan.
  */
 import { Trans, useLingui } from '@lingui/react/macro';
 import { createFileRoute, Link } from '@tanstack/react-router';
@@ -37,6 +41,7 @@ import {
   useChecklistSync,
   useHomeNetwork,
 } from '@/components/home/checklist';
+import { LocationPlan } from '@/components/home/floor-plan';
 import { InsightsTeaser } from '@/components/home/insights-teaser';
 import {
   LocationCard,
@@ -53,7 +58,9 @@ import { TwoFactorHiddenCard, useTwoFactorHidden } from '@/components/two-factor
 import { toast } from '@/components/ui/toast';
 import { sep, useFormat } from '@/lib/format';
 import { servedOverHttp } from '@/lib/https';
+import { useMediaQuery, WIDE } from '@/lib/media';
 import { usePersonalName } from '@/lib/personal-name';
+import { useBoxFirst } from '@/lib/prefs';
 import { cn } from '@/lib/utils';
 
 export const Route = createFileRoute('/_app/')({
@@ -79,6 +86,12 @@ function Home() {
   const f = useFormat();
   const hidden = useTwoFactorHidden();
   useChecklistSync(home.data);
+  // On a phone the places come first, as you'd go to the room before the box: level with the date
+  // (order-0), which stays above them because it comes first in the page. With the box-first layout
+  // off in Settings, a phone keeps the one-column order.
+  const wide = useMediaQuery(WIDE);
+  const boxFirst = useBoxFirst();
+  const placesFirst = boxFirst && !wide;
 
   if (locations.isPending || !me.data) {
     return (
@@ -130,20 +143,20 @@ function Home() {
           <Trans>New location</Trans>
         </SectionLink>
       }
-      className="order-5"
+      className={placesFirst ? 'order-0' : 'order-5'}
     >
+      {/* scroll-mt-2: the tour's "Your locations" step scrolls a grid taller than a phone's screen to
+          its start, which would land a fraction of a pixel above the top without it. */}
       <div
-        className="grid grid-cols-[minmax(0,1fr)] gap-2.5 @min-[600px]/home:grid-cols-2"
+        className="grid scroll-mt-2 grid-cols-[minmax(0,1fr)] gap-2.5 @min-[600px]/home:grid-cols-2"
         data-tour="home-locations"
       >
-        {all.map((l) => (
-          <LocationCard
-            key={l.id}
-            location={l}
-            counts={counts.get(l.id)}
-            overview={cards.get(l.id)}
-          />
-        ))}
+        {all.map((l) => {
+          const Card = placesFirst && l.kind !== 'personal' ? LocationPlan : LocationCard;
+          return (
+            <Card key={l.id} location={l} counts={counts.get(l.id)} overview={cards.get(l.id)} />
+          );
+        })}
         {hidden.map((h) => (
           <TwoFactorHiddenCard key={h.locationId} location={h} />
         ))}
@@ -218,7 +231,12 @@ function Home() {
               <div className={COLUMN}>
                 {locationsSection}
                 {inviteFor.length > 0 ? (
-                  <div className="order-6 grid content-start gap-2.5">
+                  <div
+                    className={cn(
+                      'grid content-start gap-2.5',
+                      placesFirst ? 'order-0' : 'order-6',
+                    )}
+                  >
                     {inviteFor.map((l) => (
                       <InviteCard key={l.id} location={l} />
                     ))}

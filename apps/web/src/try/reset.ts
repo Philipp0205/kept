@@ -4,9 +4,10 @@
  * card hidden, recent places and searches, the last capture target, folded groups, the label
  * stock) goes too, at every start and on Reset, so each visit starts from the same household.
  * The display preferences stay (theme, language, digits, width, the sidebar, the place tree, the
- * map's detailed models): they are the visitor's, not the household's.
+ * phone layout, the map's detailed models): they are the visitor's, not the household's.
  */
 import {
+  BOX_FIRST_KEY,
   DIGITS_KEY,
   LOCALE_KEY,
   PLACE_TREE_BESIDE_KEY,
@@ -27,6 +28,7 @@ const KEEP = new Set([
   PLACE_TREE_KEY,
   PLACE_TREE_WIDTH_KEY,
   PLACE_TREE_BESIDE_KEY,
+  BOX_FIRST_KEY,
   'kept.map.quality',
 ]);
 

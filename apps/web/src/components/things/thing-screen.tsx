@@ -20,7 +20,7 @@ import { useInvalidateThing } from '@/api/inventory/thing-api';
 import type { ThingView } from '@/api/inventory/types';
 import { useLocation, useMe } from '@/api/queries';
 import { HistoryTimeline } from '@/components/history/timeline';
-import { ChevronStartIcon, LinkIcon, PencilIcon } from '@/components/icons';
+import { ChevronStartIcon, LinkIcon, PencilIcon, PlusIcon, QrIcon } from '@/components/icons';
 import { ErrorState, LinkButton, LoadingRows, Page, Pill } from '@/components/page';
 import { usePlaceTreeBeside } from '@/components/page-aside';
 import { usePlaceTree } from '@/components/places/api';
@@ -45,10 +45,12 @@ import { hashHref } from '@/lib/base-path';
 import { isolate } from '@/lib/bidi';
 import { useFormat } from '@/lib/format';
 import { useLocationName } from '@/lib/labels';
+import { useBoxFirst } from '@/lib/prefs';
 import { cn } from '@/lib/utils';
 import { ActionMenu, type SheetName, useCopyLink, useRunAction } from './action-menu';
 import { ContentsSection } from './contents';
 import { makeCtx, ThingProvider, useThingCtx } from './context';
+import { CreateThingSheet } from './create-sheet';
 import { ThingDropZone } from './drop-files';
 import { useThingEditor } from './edit-form';
 import { ThingHeader } from './header';
@@ -218,6 +220,12 @@ function Loaded({
   const fmt = useFormat();
   const navigate = useNavigate();
   const wide = useWide();
+  // A box on a phone puts its contents first: the top bar's arrow and the path are the way back.
+  // Unless this device turned that off (Settings → Me → Display).
+  const boxFirst = useBoxFirst();
+  const boxPhone = boxFirst && thing.isContainer && !wide;
+  const canLabel = can('labels.use') && moduleOn('labels');
+  const [addingToBox, setAddingToBox] = useState(false);
   const session = useThingEditor();
   // #550: the things of the same place or container, for Previous and Next.
   const steps = useThingSteps(thing);
@@ -312,7 +320,7 @@ function Loaded({
   const panel = (x: ThingTab): ReactNode => {
     switch (x) {
       case 'contents':
-        return <ContentsSection />;
+        return <ContentsSection hideAddButton={boxPhone} />;
       case 'parts':
         return <KitSection />;
       case 'overview':
@@ -441,23 +449,52 @@ function Loaded({
         }
       >
         {/* #366: the type chip opens the type picker, for whoever edits things. */}
-        <ThingHeader onType={can('things.edit') ? () => openSheet('retype') : undefined} />
+        <ThingHeader
+          onType={can('things.edit') ? () => openSheet('retype') : undefined}
+          hideEmptyPhoto={boxPhone}
+        />
+        {boxPhone && (can('things.edit') || canLabel) ? (
+          <div className="flex gap-2">
+            {can('things.edit') ? (
+              <Button size="small" className="flex-1" onPress={() => setAddingToBox(true)}>
+                <PlusIcon className="size-4" />
+                <Trans>Add a thing</Trans>
+              </Button>
+            ) : null}
+            {canLabel ? (
+              <Button
+                size="small"
+                variant="secondary"
+                className="flex-1"
+                onPress={() => openSheet('label')}
+              >
+                <QrIcon className="size-4" />
+                <Trans>Label</Trans>
+              </Button>
+            ) : null}
+          </div>
+        ) : null}
         {/* At every width: on a phone the header's back arrow is icon-only, and this says where
-            it goes (the maintainer couldn't tell how to get back to a thing's place). */}
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <LinkButton size="small" variant="ghost" data-tour="thing-where" {...back}>
-            <ChevronStartIcon className="size-4" />
-            <Trans>Back to {isolate(backName)}</Trans>
-          </LinkButton>
-          {steps ? (
-            <ThingStepper
-              steps={steps}
-              onStep={(to) => stepTo(to)}
-              isDisabled={editor.session !== null}
-            />
-          ) : null}
-        </div>
-        {tree.data?.places ? (
+            it goes (the maintainer couldn't tell how to get back to a thing's place). A box on a
+            phone leaves that to its path, so its contents come sooner. */}
+        {steps || !boxPhone ? (
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            {boxPhone ? null : (
+              <LinkButton size="small" variant="ghost" data-tour="thing-where" {...back}>
+                <ChevronStartIcon className="size-4" />
+                <Trans>Back to {isolate(backName)}</Trans>
+              </LinkButton>
+            )}
+            {steps ? (
+              <ThingStepper
+                steps={steps}
+                onStep={(to) => stepTo(to)}
+                isDisabled={editor.session !== null}
+              />
+            ) : null}
+          </div>
+        ) : null}
+        {tree.data?.places && !boxPhone ? (
           !placesPanel ? (
             <PlaceTree
               places={tree.data.places}
@@ -510,7 +547,7 @@ function Loaded({
             <nav
               aria-label={t`Sections`}
               data-tour="thing-tabs"
-              className="sticky top-14 z-10 -mx-3.5 flex gap-1.5 overflow-x-auto overscroll-x-contain bg-paper px-3.5 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              className="top-bar-tabs sticky top-14 z-10 -mx-3.5 flex gap-1.5 overflow-x-auto overscroll-x-contain bg-paper px-3.5 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             >
               {tabs.map((x) => (
                 <a
@@ -526,7 +563,7 @@ function Loaded({
               ))}
             </nav>
             {tabs.map((x) => (
-              <div key={x} id={`thing-${x}`} className="scroll-mt-28">
+              <div key={x} id={`thing-${x}`} className="top-bar-anchor scroll-mt-28">
                 {/* A vehicle's Overview is cards (h3) with no section heading of its own. */}
                 {asVehicle && x === 'overview' ? <h2 className="sr-only">{titles[x]}</h2> : null}
                 {panel(x)}
@@ -537,6 +574,16 @@ function Loaded({
 
         {can('things.edit') ? (
           <>
+            {/* Still there if the phone turns to a wider layout while the form is open. */}
+            {boxPhone || addingToBox ? (
+              <CreateThingSheet
+                isOpen={addingToBox}
+                onClose={() => setAddingToBox(false)}
+                locationId={thing.locationId}
+                target={{ containerId: thing.id }}
+                openAfter={false}
+              />
+            ) : null}
             <MoveSheet isOpen={sheet === 'move'} onClose={closeSheet} />
             {thing.quantity > 1 ? (
               <SplitSheet isOpen={sheet === 'split'} onClose={closeSheet} />

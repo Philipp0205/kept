@@ -152,6 +152,8 @@ msgid "{0, plural, one {# box still to unpack} other {# boxes still to unpack}}"
 msgstr "{0, plural, one {Còn # thùng chưa dỡ} other {Còn # thùng chưa dỡ}}"
 
 #. placeholder {0}: c.total
+#. placeholder {0}: holds.boxes
+#: src/components/home/floor-plan.tsx
 #: src/components/moving/moves-screen.tsx
 msgid "{0, plural, one {# box} other {# boxes}}"
 msgstr "{0, plural, one {# thùng} other {# thùng}}"
@@ -452,6 +454,7 @@ msgstr "{0, plural, one {# đồ vật dùng nó} other {# đồ vật dùng nó
 #. placeholder {0}: c.found
 #. placeholder {0}: c.things
 #: src/components/device/keep-offline.tsx
+#: src/components/home/floor-plan.tsx
 #: src/components/import/enrich-offer.tsx
 #: src/components/incidents/incident-sheet.tsx
 #: src/components/incidents/incidents-screen.tsx
@@ -1195,10 +1198,12 @@ msgstr "Đã dùng {0}%"
 msgid "{0}× {1}"
 msgstr "{0}× {1}"
 
+#: src/components/labels/sheet-editor.tsx
 #: src/components/labels/stock-picker.tsx
 msgid "{a} × {b} in"
 msgstr "{a} × {b} inch"
 
+#: src/components/labels/sheet-editor.tsx
 #: src/components/labels/stock-picker.tsx
 msgid "{a} × {b} mm"
 msgstr "{a} × {b} mm"
@@ -1915,6 +1920,7 @@ msgid "{n, plural, one {# captured} other {# captured}}"
 msgstr "{n, plural, one {# đã chụp} other {# đã chụp}}"
 
 #: src/components/labels/batch-summary.ts
+#: src/components/labels/sheet-editor.tsx
 #: src/components/labels/stock-picker.tsx
 msgid "{n, plural, one {# label} other {# labels}}"
 msgstr "{n, plural, one {# nhãn} other {# nhãn}}"
@@ -2987,6 +2993,10 @@ msgstr "1 dòng cần liên kết"
 msgid "1 or more calls (each tool it uses adds one)"
 msgstr "1 cuộc gọi trở lên (mỗi công cụ nó dùng cộng thêm một)"
 
+#: src/components/labels/batch-builder.tsx
+msgid "1 sheet ({sheetText})"
+msgstr "1 tờ ({sheetText})"
+
 #. placeholder {0}: RACK_LIMITS.units
 #: src/components/places/rack.tsx
 msgid "1 to {0}."
@@ -2995,6 +3005,10 @@ msgstr "Từ 1 đến {0}."
 #: src/components/schedules/snooze-sheet.tsx
 msgid "10% of the interval past the due reading, unless you change it."
 msgstr "10% của chu kỳ, tính sau chỉ số đến hạn, trừ khi bạn thay đổi."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "20 L Euroboxes (A4, {count})"
+msgstr "Thùng Euro 20 L (A4, {count})"
 
 #: src/graph/graph-view.tsx
 msgid "2D or 3D"
@@ -3066,10 +3080,6 @@ msgstr "Quét một hộp sẽ kiểm kê những gì bên trong nó"
 msgid "a brand"
 msgstr "một thương hiệu"
 
-#: src/components/labels/sheet-editor.tsx
-msgid "A built-in sheet's figures, to adjust to yours."
-msgstr "Số đo của một tờ có sẵn, để chỉnh cho khớp tờ của bạn."
-
 #: src/components/ai/labels.ts
 msgid "a cap or budget was reached"
 msgstr "đã chạm giới hạn hoặc ngân sách"
@@ -3110,6 +3120,10 @@ msgstr "Gói hồ sơ bồi thường mang theo giá và tài liệu, vì vậy 
 #: src/components/codes/code-settings.tsx
 msgid "A code that doesn't match is refused when it's added or imported. Changing the rule never changes the codes you have."
 msgstr "Mã không khớp sẽ bị từ chối khi được thêm hoặc nhập. Thay đổi quy tắc không bao giờ làm thay đổi các mã bạn đã có."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "A common sheet's figures, to adjust to yours."
+msgstr "Số đo của một tờ phổ biến, để chỉnh theo tờ của bạn."
 
 #: src/components/places/furniture.tsx
 msgid "A compartment can't have compartments of its own: add them to the furniture or to a place inside it."
@@ -3292,6 +3306,10 @@ msgstr "Một bộ nhớ những gì nên có trong nó: lấy một bộ phận
 #: src/components/hints/hint-copy.ts
 msgid "A kit remembers what should be in it. Its parts say where each one is: in the kit, elsewhere, or with someone."
 msgstr "Một bộ nhớ những gì nên có trong nó. Các bộ phận của nó cho biết mỗi bộ phận đang ở đâu: trong bộ, ở nơi khác, hoặc ở chỗ ai đó."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "A label is at least {least} wide and high."
+msgstr "Mỗi nhãn rộng và cao ít nhất {least}."
 
 #: src/components/home/checklist.tsx
 msgid "A link or a QR code; nobody needs email."
@@ -3878,8 +3896,13 @@ msgid "A ZIP for your insurer: the insurance report, every receipt and invoice a
 msgstr "Một tệp ZIP cho công ty bảo hiểm của bạn: báo cáo bảo hiểm, mọi biên lai và hóa đơn như bạn đã tải lên, các ảnh, và danh sách số sê-ri. Bạn chia sẻ nó bằng một liên kết có thời hạn."
 
 #: src/components/labels/label-setup.tsx
+#: src/components/labels/sheet-editor.tsx
 msgid "A4"
 msgstr "A4"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "A4, {count}, {size}"
+msgstr "A4, {count}, {size}"
 
 #: src/assistant/panel.tsx
 msgid "About"
@@ -4211,6 +4234,7 @@ msgstr "Thêm một thẻ"
 #: src/components/search/palette.tsx
 #: src/components/things/contents.tsx
 #: src/components/things/create-sheet.tsx
+#: src/components/things/thing-screen.tsx
 msgid "Add a thing"
 msgstr "Thêm một đồ vật"
 
@@ -4666,6 +4690,7 @@ msgid "Admins manage members, viewers and settings. Only the owner changes admin
 msgstr "Quản trị viên quản lý thành viên, người xem và cài đặt. Chỉ chủ sở hữu mới thay đổi quản trị viên."
 
 #: src/components/ai/advanced.tsx
+#: src/components/labels/sheet-editor.tsx
 msgid "Advanced"
 msgstr "Nâng cao"
 
@@ -4886,6 +4911,7 @@ msgstr "Tên gọi khác cho các đồ vật đã nhập"
 #: src/components/filters/views.tsx
 #: src/components/home/recent-activity.tsx
 #: src/components/inbox/inbox-list.tsx
+#: src/components/labels/batch-builder.tsx
 #: src/components/reports/print-sheet.tsx
 #: src/components/vehicles/overview.tsx
 #: src/graph/floors-3d.tsx
@@ -5365,6 +5391,10 @@ msgstr "Ghế bành"
 #: src/map/map-view.tsx
 msgid "Arrange"
 msgstr "Sắp xếp"
+
+#: src/components/home/floor-plan.tsx
+msgid "Arrange the map"
+msgstr "Sắp xếp bản đồ"
 
 #: src/map/map-view.tsx
 msgid "Arrange tool"
@@ -5978,6 +6008,10 @@ msgstr "Xe đạp"
 msgid "Bistro set"
 msgstr "Bộ bàn ghế bistro"
 
+#: src/components/labels/label-look-choice.tsx
+msgid "Blank"
+msgstr "Trống"
+
 #: src/components/capture/recognised.tsx
 #: src/components/scan/claim-sheet.tsx
 #: src/components/things/move-scan.tsx
@@ -6151,11 +6185,19 @@ msgstr "Hộp bên trong, chưa mở"
 msgid "Box unpacked"
 msgstr "Đã dỡ thùng"
 
+#: src/components/display-prefs.tsx
+msgid "Box-first layout on phones"
+msgstr "Bố cục ưu tiên hộp trên điện thoại"
+
 #: src/components/moving/move-screen.tsx
 #: src/graph/graph-view.tsx
 #: src/routes/gallery.tsx
 msgid "Boxes"
 msgstr "Các hộp"
+
+#: src/components/labels/batch-builder.tsx
+msgid "Boxes and loose things"
+msgstr "Hộp và đồ để rời"
 
 #: src/components/vehicles/starter-schedules.tsx
 msgid "Brake fluid"
@@ -6813,6 +6855,7 @@ msgstr "Căn giữa"
 
 #: src/assistant/confirm-card.tsx
 #: src/components/ai/caps.tsx
+#: src/components/labels/stock-picker.tsx
 #: src/components/moving/box-screen.tsx
 #: src/components/places/place-size.tsx
 #: src/components/places/rack.tsx
@@ -7365,6 +7408,10 @@ msgstr "Chọn mã PIN từ 6 đến 12 chữ số."
 msgid "Choose a place"
 msgstr "Chọn một vị trí"
 
+#: src/components/labels/sheet-editor.tsx
+msgid "Choose a preset"
+msgstr "Chọn mẫu có sẵn"
+
 #: src/components/moving/box-write.tsx
 msgid "Choose a room"
 msgstr "Chọn một phòng"
@@ -7406,6 +7453,10 @@ msgstr "Chọn nhà cung cấp khác"
 #: src/components/places/compartments.tsx
 msgid "Choose compartments side by side to merge them, or one merged compartment to split it again."
 msgstr "Chọn các ngăn nằm cạnh nhau để gộp, hoặc một ngăn đã gộp để tách lại."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Choose fewer columns or rows."
+msgstr "Chọn ít cột hoặc hàng hơn."
 
 #: src/components/hints/hint-copy.ts
 msgid "Choose how reminders reach you: in Kept, by email, push or a channel."
@@ -9689,6 +9740,7 @@ msgid "Destroyed"
 msgstr "Đã hủy"
 
 #: src/map/map-view.tsx
+#: src/map/phone.tsx
 msgid "Detailed models"
 msgstr "Mô hình chi tiết"
 
@@ -9927,6 +9979,7 @@ msgstr "Ổ đĩa"
 #: src/components/inbox/claim-item.tsx
 #: src/components/inbox/sync-drop-item.tsx
 #: src/components/sync-status.tsx
+#: src/map/phone.tsx
 #: src/pwa/insecure-banner.tsx
 msgid "Dismiss"
 msgstr "Đóng"
@@ -10047,6 +10100,7 @@ msgstr "Không nhập"
 #: src/components/import/archive-run.tsx
 #: src/components/import/stepper.tsx
 #: src/components/inbox/room-review.tsx
+#: src/components/labels/stock-picker.tsx
 #: src/components/moving/labels.ts
 #: src/components/moving/moves-screen.tsx
 #: src/components/notifications/notification-row.tsx
@@ -10227,6 +10281,10 @@ msgid "Drag a place, or move it up or down. Back to A to Z keeps this order for 
 msgstr "Kéo một vị trí, hoặc di chuyển nó lên hoặc xuống. Quay lại A đến Z sẽ giữ thứ tự này cho lần sau."
 
 #: src/map/map-view.tsx
+msgid "Drag a thing to move it. Tap a room, then drag it, or drag its amber corner to resize it."
+msgstr "Kéo một món đồ để di chuyển nó. Chạm vào một phòng rồi kéo, hoặc kéo góc màu hổ phách của phòng để đổi kích thước."
+
+#: src/map/map-view.tsx
 msgid "Drag anything to move it. Drop small things on a counter, desk, shelf or box; wall things go on the nearest wall. To move a room, hold its floor, then drag. Drag its amber corner to resize it."
 msgstr "Kéo bất cứ thứ gì để di chuyển nó. Thả đồ vật nhỏ lên mặt bếp, bàn, kệ hoặc hộp; đồ treo tường sẽ vào tường gần nhất. Để di chuyển một phòng, giữ sàn của nó rồi kéo. Kéo góc màu hổ phách để đổi kích thước."
 
@@ -10290,7 +10348,6 @@ msgstr "Giá đỡ đôi màn hình"
 #: src/components/schedules/labels.tsx
 #: src/components/vehicles/list.tsx
 #: src/map/card.tsx
-#: src/map/map-view.tsx
 #: src/routes/_app/lending.tsx
 #: src/routes/_app/schedules.tsx
 msgid "Due"
@@ -10452,6 +10509,18 @@ msgstr "Mỗi thứ giữ hồ sơ riêng. Thứ đã cho mượn hoặc đang s
 msgid "Each label or nameplate photo"
 msgstr "Mỗi ảnh nhãn hoặc tem thông số"
 
+#: src/components/labels/sheet-editor.tsx
+msgid "Each label: {each}, {margin} margin"
+msgstr "Mỗi nhãn: {each}, lề {margin}"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Each label: {each}, from your own figures"
+msgstr "Mỗi nhãn: {each}, theo số đo của bạn"
+
+#: src/components/labels/start-cell.tsx
+msgid "Each label: blank"
+msgstr "Mỗi nhãn: trống"
+
 #: src/components/labels/start-cell.tsx
 msgid "Each label: QR code and short ID"
 msgstr "Mỗi nhãn: mã QR và ID ngắn"
@@ -10461,8 +10530,16 @@ msgid "Each label: QR code and short ID. The codes are made when you print."
 msgstr "Mỗi nhãn: mã QR và ID ngắn. Các mã được tạo khi bạn in."
 
 #: src/components/labels/start-cell.tsx
+msgid "Each label: QR code only, the rest free for handwriting"
+msgstr "Mỗi nhãn: chỉ mã QR, phần còn lại để trống để viết tay"
+
+#: src/components/labels/start-cell.tsx
 msgid "Each label: QR code, name, where it is and short ID"
 msgstr "Mỗi nhãn: mã QR, tên, vị trí và ID ngắn"
+
+#: src/components/labels/start-cell.tsx
+msgid "Each label: short ID only, the rest free for handwriting"
+msgstr "Mỗi nhãn: chỉ ID ngắn, phần còn lại để trống để viết tay"
 
 #: src/components/admin/embeddings-source.tsx
 msgid "Each location's AI"
@@ -10823,6 +10900,10 @@ msgstr "Kết thúc vào"
 msgid "Enough"
 msgstr "Đủ"
 
+#: src/components/labels/sheet-editor.tsx
+msgid "Enter 1 or more."
+msgstr "Nhập 1 trở lên."
+
 #: src/routes/signin/two-factor.tsx
 msgid "Enter a backup code."
 msgstr "Nhập mã dự phòng."
@@ -10962,6 +11043,10 @@ msgstr "Nhập 6 chữ số."
 #: src/routes/signin/two-factor.tsx
 msgid "Enter the 6-digit code from your authenticator app."
 msgstr "Nhập mã 6 chữ số từ ứng dụng xác thực của bạn."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Enter the columns and rows to lay out the labels."
+msgstr "Nhập số cột và số hàng để bố trí nhãn."
 
 #: src/components/notifications/settings/channels.tsx
 #: src/components/webhooks/edit.tsx
@@ -11247,6 +11332,10 @@ msgstr "Của mọi người"
 #: src/components/inbox/inbox-list.tsx
 msgid "Everyone's, {0}"
 msgstr "Của mọi người, {0}"
+
+#: src/components/labels/label-look-choice.tsx
+msgid "Everything"
+msgstr "Tất cả"
 
 #: src/components/app-shell.tsx
 #: src/components/hints/hint-copy.ts
@@ -11733,6 +11822,7 @@ msgstr "Bộ lọc"
 msgid "Filters in use"
 msgstr "Các bộ lọc đang dùng"
 
+#: src/components/app-shell.tsx
 #: src/components/scan/manual-code.tsx
 msgid "Find"
 msgstr "Tìm"
@@ -11990,6 +12080,7 @@ msgstr "Sửa lỗi và cải tiến nhỏ"
 msgid "Flood"
 msgstr "Lũ lụt"
 
+#: src/components/home/floor-plan.tsx
 #: src/components/places/labels.ts
 #: src/graph/floors-3d.tsx
 #: src/lib/labels.ts
@@ -12068,6 +12159,10 @@ msgstr "Cho <0>{incidentName}</0>"
 #: src/components/reports/claim-pack.tsx
 msgid "For <0>{what}</0>"
 msgstr "Cho <0>{what}</0>"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "for 20 L Euroboxes"
+msgstr "cho thùng Euro 20 L"
 
 #: src/routes/_app/settings.location.$id.members.tsx
 msgid "For a child or a parent with no email: they sign in with a username. You can reset their password later; they can add an email to take it over."
@@ -12496,6 +12591,10 @@ msgstr "Đổ đầy"
 #: src/components/whats-new-card.tsx
 msgid "Full release notes"
 msgstr "Ghi chú phát hành đầy đủ"
+
+#: src/map/map-view.tsx
+msgid "Full screen"
+msgstr "Toàn màn hình"
 
 #: src/assistant/confirm-card.tsx
 #: src/components/fuel/log-fuel-sheet.tsx
@@ -15345,6 +15444,7 @@ msgstr "L"
 #: src/components/scan/label-link.tsx
 #: src/components/scan/outcome-sheet.tsx
 #: src/components/things/action-menu.tsx
+#: src/components/things/thing-screen.tsx
 #: src/routes/_app/p.$id.tsx
 msgid "Label"
 msgstr "Nhãn"
@@ -15745,6 +15845,10 @@ msgstr "Mới nhất:"
 msgid "Latitude"
 msgstr "Vĩ độ"
 
+#: src/components/labels/sheet-editor.tsx
+msgid "Lay out automatically"
+msgstr "Bố trí tự động"
+
 #: src/components/filters/display.tsx
 #: src/map/remembered.tsx
 msgid "Layout"
@@ -15781,6 +15885,10 @@ msgstr "Rời khỏi {name}?"
 #: src/components/connections/token-create.tsx
 msgid "Leave empty to keep it until you revoke it."
 msgstr "Để trống để giữ nó cho đến khi bạn thu hồi."
+
+#: src/map/map-view.tsx
+msgid "Leave full screen"
+msgstr "Thoát toàn màn hình"
 
 #: src/components/sheet/bulk.tsx
 msgid "Leave it empty to clear it."
@@ -15895,7 +16003,6 @@ msgid "Length"
 msgstr "Chiều dài"
 
 #: src/components/history/labels.ts
-#: src/map/map-view.tsx
 #: src/routes/gallery.tsx
 msgid "Lent"
 msgstr "Đã cho mượn"
@@ -15979,6 +16086,7 @@ msgid "Let anyone with the address create an account"
 msgstr "Cho phép bất kỳ ai có địa chỉ tạo tài khoản"
 
 #: src/components/labels/label-setup.tsx
+#: src/components/labels/sheet-editor.tsx
 msgid "Letter"
 msgstr "Letter"
 
@@ -16014,6 +16122,10 @@ msgstr "Trọn đời"
 #: src/components/display-prefs.tsx
 msgid "Light"
 msgstr "Sáng"
+
+#: src/components/labels/stock-picker.tsx
+msgid "Light grey dotted lines around each label, to cut plain paper by hand. Remembered on this browser."
+msgstr "Đường chấm màu xám nhạt quanh mỗi nhãn, để cắt giấy thường bằng tay. Được ghi nhớ trên trình duyệt này."
 
 #: src/components/registries/field-sheet.tsx
 msgid "Like a MAC address for Wi-Fi and one for Ethernet."
@@ -16707,7 +16819,6 @@ msgstr "Mất nhật ký? Cấp mã mới bằng <0>kept admin setup-code</0>."
 
 #: src/components/consumables/stock-list.tsx
 #: src/components/consumables/stock.household.tsx
-#: src/map/map-view.tsx
 msgid "Low"
 msgstr "Sắp hết"
 
@@ -17672,6 +17783,8 @@ msgstr "Số tháng dạng số nguyên, ví dụ 24."
 #: src/components/inbox/overflow-actions.tsx
 #: src/components/label-webhook/print-dialog.tsx
 #: src/components/labels/batch-builder.tsx
+#: src/map/map-view.tsx
+#: src/map/phone.tsx
 #: src/routes/_app/more.tsx
 msgid "More"
 msgstr "Thêm"
@@ -19554,6 +19667,7 @@ msgstr "Chưa đo"
 msgid "Not now"
 msgstr "Để sau"
 
+#: src/components/home/floor-plan.tsx
 #: src/map/map-view.tsx
 msgid "Not on a floor"
 msgstr "Không ở tầng nào"
@@ -19561,6 +19675,10 @@ msgstr "Không ở tầng nào"
 #: src/map/put-on.tsx
 msgid "Not on the map yet"
 msgstr "Chưa có trên bản đồ"
+
+#: src/components/home/floor-plan.tsx
+msgid "Not on the plan yet:"
+msgstr "Chưa có trên mặt bằng:"
 
 #: src/components/boxcheck/box-check-screen.tsx
 #: src/components/places/offline-pages.tsx
@@ -19913,6 +20031,10 @@ msgstr "Chưa có gì trên điện thoại này. Hãy mở Kept một lần khi
 #: src/components/ops/status-tiles.tsx
 msgid "Nothing on this server is backed up. Choose where backups go (another disk, an S3 bucket or an SFTP server) and a password in Backups."
 msgstr "Không có gì trên máy chủ này được sao lưu. Chọn nơi lưu bản sao lưu (một ổ đĩa khác, một bucket S3 hoặc một máy chủ SFTP) và mật khẩu trong Sao lưu."
+
+#: src/components/labels/label-look-choice.tsx
+msgid "Nothing printed: empty labels to fill in by hand."
+msgstr "Không in gì: nhãn trống để điền bằng tay."
 
 #: src/routes/_app/expiring.tsx
 msgid "Nothing runs out soon"
@@ -20686,6 +20808,10 @@ msgstr "Chỉ chủ sở hữu địa điểm nhà của {who}, hoặc người 
 msgid "Only the owner of a location sets its secret policies."
 msgstr "Chỉ chủ sở hữu của một địa điểm mới đặt chính sách cho các trường bí mật của nó."
 
+#: src/components/labels/label-look-choice.tsx
+msgid "Only the QR code; the rest stays free for handwriting."
+msgstr "Chỉ có mã QR; phần còn lại để trống để viết tay."
+
 #: src/components/vehicles/change-unit.tsx
 msgid "Only the unit's name changes. The readings stay as they are."
 msgstr "Chỉ tên đơn vị thay đổi. Các chỉ số giữ nguyên."
@@ -20908,6 +21034,7 @@ msgstr "Mở liên kết trên thiết bị này. Không nhận được gì? H�
 msgid "Open the location"
 msgstr "Mở địa điểm"
 
+#: src/components/home/floor-plan.tsx
 #: src/components/import/archive-run.tsx
 msgid "Open the map"
 msgstr "Mở bản đồ"
@@ -21146,6 +21273,10 @@ msgstr "hoặc đọc giấy đăng ký xe của nó ở chế độ NHÃN"
 msgid "Or search"
 msgstr "Hoặc tìm kiếm"
 
+#: src/components/labels/batch-builder.tsx
+msgid "Or tick them all to print them together."
+msgstr "Hoặc chọn tất cả để in cùng nhau."
+
 #: src/components/tags/palette.ts
 msgid "Orange"
 msgstr "Cam"
@@ -21219,6 +21350,7 @@ msgid "Other providers work as well: OpenAI, Anthropic, Google, OpenRouter, or y
 msgstr "Các nhà cung cấp khác cũng hoạt động: OpenAI, Anthropic, Google, OpenRouter, hoặc máy chủ tương thích OpenAI của riêng bạn. Dán khóa của họ, hoặc chọn một nhà cung cấp trong Nâng cao."
 
 #: src/components/labels/label-setup.tsx
+#: src/components/labels/sheet-editor.tsx
 msgid "Other size"
 msgstr "Khổ khác"
 
@@ -22157,6 +22289,7 @@ msgstr "Chế độ xem đã ghim"
 #: src/components/hints/hint-copy.ts
 #: src/graph/graph-view.tsx
 #: src/map/map-view.tsx
+#: src/map/phone.tsx
 msgid "Pins"
 msgstr "Ghim"
 
@@ -22519,6 +22652,10 @@ msgstr "In trang thử"
 #: src/routes/gallery.tsx
 msgid "Print again"
 msgstr "In lại"
+
+#: src/components/labels/stock-picker.tsx
+msgid "Print cut lines"
+msgstr "In đường cắt"
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Print goes back to the browser's print dialog for everyone here. The saved secret is deleted."
@@ -22958,6 +23095,10 @@ msgstr "Đặt chúng lại cùng với phần còn lại"
 msgid "QR code and short ID"
 msgstr "Mã QR và ID ngắn"
 
+#: src/components/labels/label-look-choice.tsx
+msgid "QR code and writing space"
+msgstr "Mã QR và chỗ để viết"
+
 #: src/routes/_app/settings.location.$id.invite.tsx
 msgid "QR code for the invite link"
 msgstr "Mã QR cho liên kết mời"
@@ -22970,6 +23111,10 @@ msgstr "Mã QR cho ứng dụng xác thực của bạn"
 #: src/components/labels/stock-picker.tsx
 msgid "QR code, short ID, name and place"
 msgstr "Mã QR, ID ngắn, tên và vị trí"
+
+#: src/components/labels/label-look-choice.tsx
+msgid "QR code, short ID, name and place, as usual."
+msgstr "Mã QR, ID ngắn, tên và vị trí, như thường lệ."
 
 #: src/components/reports/print-sheet.tsx
 msgid "QR codes"
@@ -24275,6 +24420,10 @@ msgstr "Đã giải quyết {0}"
 msgid "Resolved {resolvedAt}"
 msgstr "Đã giải quyết lúc {resolvedAt}"
 
+#: src/components/labels/batch-builder.tsx
+msgid "Rest of sheet ({remainingText})"
+msgstr "Phần còn lại của tờ ({remainingText})"
+
 #: src/components/import/archive-step.tsx
 msgid "Restart Homebox and export again: v0.26 exports once each time it starts. v0.27.0 doesn't have this limit."
 msgstr "Khởi động lại Homebox rồi xuất lại: v0.26 chỉ xuất một lần mỗi lần khởi động. v0.27.0 không có giới hạn này."
@@ -24621,6 +24770,10 @@ msgstr "Các phòng của {fromName}"
 #: src/graph/floors-3d.tsx
 msgid "Rooms on no floor"
 msgstr "Phòng không thuộc tầng nào"
+
+#: src/components/display-prefs.tsx
+msgid "Rooms, shelves and boxes come first; buttons and reports follow further down."
+msgstr "Phòng, kệ và hộp hiện trước; các nút và báo cáo nằm bên dưới."
 
 #: src/map/labels.ts
 msgid "Router"
@@ -25077,6 +25230,7 @@ msgstr "Lấy tỷ lệ từ thanh tỷ lệ của sơ đồ"
 msgid "Scaled {x} % across, {y} % down"
 msgstr "Tỉ lệ {x} % theo ngang, {y} % theo dọc"
 
+#: src/components/app-shell.tsx
 #: src/components/hints/hint-copy.ts
 #: src/components/scan-button.tsx
 #: src/components/scan/scan-screen.tsx
@@ -26368,6 +26522,10 @@ msgstr "Tờ {n} trên {total}"
 #: src/components/labels/start-cell.tsx
 msgid "Sheet preview"
 msgstr "Xem trước tờ"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Sheet size"
+msgstr "Khổ tờ nhãn"
 
 #: src/components/history/labels.ts
 msgid "Sheet template added"
@@ -28640,6 +28798,14 @@ msgstr "Nhãn như khi in: {0}"
 msgid "The label wasn't sent"
 msgstr "Nhãn chưa được gửi"
 
+#: src/components/labels/sheet-editor.tsx
+msgid "The labels don't fit the sheet"
+msgstr "Các nhãn không vừa với tờ"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "The labels don't fit the sheet. Choose fewer columns or rows."
+msgstr "Các nhãn không vừa với tờ. Chọn ít cột hoặc hàng hơn."
+
 #: src/components/mailin/mailbox-settings.tsx
 msgid "The last check failed"
 msgstr "Lần kiểm tra gần nhất đã thất bại"
@@ -30228,6 +30394,10 @@ msgstr "Để xác nhận: {list}"
 #: src/components/fuel/log-fuel-sheet.tsx
 msgid "To full"
 msgstr "Đổ đầy"
+
+#: src/components/labels/batch-builder.tsx
+msgid "To leave some out, tick at most {maxListed}"
+msgstr "Để bỏ bớt, hãy chọn tối đa {maxListed}"
 
 #: src/components/sign-in-methods.tsx
 msgid "To link one, go to <0/>: outside sign-ins come back to that address."
@@ -32391,6 +32561,10 @@ msgstr "Tệp có thể chứa gì"
 msgid "What the import will do"
 msgstr "Quá trình nhập sẽ làm gì"
 
+#: src/components/labels/label-look-choice.tsx
+msgid "What the label shows"
+msgstr "Nội dung trên nhãn"
+
 #: src/components/vehicles/change-unit.tsx
 msgid "What to change"
 msgstr "Thay đổi gì"
@@ -32688,6 +32862,10 @@ msgstr "Cái nào được giữ lại?"
 #: src/components/capture/room-grid.tsx
 msgid "Which room are you in?"
 msgstr "Bạn đang ở phòng nào?"
+
+#: src/components/labels/batch-builder.tsx
+msgid "Which things"
+msgstr "Những đồ vật nào"
 
 #: src/components/vehicles/starter-schedules.tsx
 msgid "Whichever comes first. These are common defaults, not your maker's advice: check the handbook and edit them to match."

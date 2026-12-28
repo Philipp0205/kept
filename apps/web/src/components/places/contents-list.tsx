@@ -17,8 +17,9 @@
  *   in tiles of the Display menu's Size (Small, Medium, Large, `size`, remembered per person on
  *   the device; #139).
  *
- * With `canEdit`, things can be selected (Shift-click or Shift+Space selects every row from the
- * one ticked last, #366) and moved together (D45), tagged, given one value for a field ("Set a
+ * With `canEdit`, things can be selected (with Select or a long press on one,
+ * things/selectable-row.tsx; Shift-click or Shift+Space selects every row from the one ticked
+ * last, #366) and moved together (D45), tagged, given one value for a field ("Set a
  * field…", staged behind "Save N changes" as the spreadsheet stages it, #366), picked up together
  * into the carrying tray (D175, design frame 7a: the tray is on this phone, so it works offline),
  * or sent to "Print labels", or moved to the Trash with one Undo (#294); an owner or admin can
@@ -47,13 +48,15 @@ import { BulkTrashLazy } from '@/components/things/bulk-trash-lazy';
 import { ListBulkLazy } from '@/components/things/list-bulk-lazy';
 import { useLocationAccountId } from '@/components/things/pickers';
 import { SelectAllButton } from '@/components/things/select-all-button';
+import { SelectableRow } from '@/components/things/selectable-row';
 import { SelectionBar } from '@/components/things/selection-bar';
 import { Button } from '@/components/ui/button';
 import { useFormat } from '@/lib/format';
 import { SHEET, useMediaQuery } from '@/lib/media';
 import { useOnline } from '@/lib/online';
-import { NO_SELECTION, pickRow, type RowSelection } from '@/lib/selection';
+import { NO_SELECTION, pickRow, type RowSelection, toggleRow } from '@/lib/selection';
 import { firstOf, useListState } from '@/lib/url-state';
+import { cn } from '@/lib/utils';
 import { useContentsQuery, usePlaceTree, useThingsQuery } from './api';
 import { useTypeName } from './labels';
 import { MoveThingsDialog, placeMatches } from './move-picker';
@@ -226,6 +229,15 @@ export function ContentsList({ parent, canEdit, view, empty }: ContentsListProps
   // Shift+Space on a box: the keyboard's Shift-click (the change event doesn't say it was held).
   const shiftSpace = useRef(false);
   const pick = (id: string, shift: boolean) => setSelection((s) => pickRow(s, order, id, shift));
+  const selectable = (id: string) => ({
+    canSelect: canEdit,
+    selecting,
+    onStart: () => {
+      setSelecting(true);
+      setSelection(toggleRow(NO_SELECTION, id));
+    },
+    onToggle: (shift: boolean) => pick(id, shift),
+  });
   const stopSelecting = () => {
     setSelecting(false);
     setSelection(NO_SELECTION);
@@ -289,7 +301,9 @@ export function ContentsList({ parent, canEdit, view, empty }: ContentsListProps
       return e.kind === 'place' ? (
         <PlaceTile place={e.place} size={size} />
       ) : (
-        <PhotoTile thing={e.thing} size={size} showPath={parent.kind === 'location'} />
+        <SelectableRow {...selectable(e.thing.id)}>
+          <PhotoTile thing={e.thing} size={size} showPath={parent.kind === 'location'} />
+        </SelectableRow>
       );
     if (e.kind === 'place')
       return (
@@ -328,23 +342,25 @@ export function ContentsList({ parent, canEdit, view, empty }: ContentsListProps
       </label>
     ) : undefined;
     return (
-      <div {...dragProps(thing)}>
-        <ThingRowView
-          thing={thing}
-          showPath={parent.kind === 'location'}
-          leading={checkbox}
-          contentCount={boxCounts.get(thing.id)}
-          {...(stagedIds.has(thing.id)
-            ? {
-                badge: (
-                  <Pill tone="warn">
-                    <Trans>Not saved yet</Trans>
-                  </Pill>
-                ),
-              }
-            : {})}
-        />
-      </div>
+      <SelectableRow {...selectable(thing.id)}>
+        <div {...dragProps(thing)}>
+          <ThingRowView
+            thing={thing}
+            showPath={parent.kind === 'location'}
+            leading={checkbox}
+            contentCount={boxCounts.get(thing.id)}
+            {...(stagedIds.has(thing.id)
+              ? {
+                  badge: (
+                    <Pill tone="warn">
+                      <Trans>Not saved yet</Trans>
+                    </Pill>
+                  ),
+                }
+              : {})}
+          />
+        </div>
+      </SelectableRow>
     );
   };
 
@@ -373,7 +389,15 @@ export function ContentsList({ parent, canEdit, view, empty }: ContentsListProps
           <ul className="m-0 grid list-none grid-cols-3 gap-2 p-0 md:grid-cols-5">
             {things.map((thing) => (
               <li key={thing.id}>
-                <PhotoTile thing={thing} />
+                {/* The photos stay while selecting, above the rows: a ring says which are ticked. */}
+                <SelectableRow
+                  {...selectable(thing.id)}
+                  className={cn(
+                    selection.ids.has(thing.id) && 'rounded-[10px] outline-2 outline-ink',
+                  )}
+                >
+                  <PhotoTile thing={thing} />
+                </SelectableRow>
               </li>
             ))}
           </ul>

@@ -27,6 +27,8 @@ wraps and its type gets smaller, and one that still doesn't fit is listed before
 a link to rename it. The page is set to the sheet's paper with no margins, so the print dialog's
 defaults (scale 100 %) put every label in its cell.
 
+Before printing, each thing or place in the list is ticked: untick one to leave its label out. For things, **Which things** offers **All** or **Boxes and loose things**, which unticks what is inside a box and keeps the boxes. That choice is remembered on this browser and used the next time you label everything unprinted; a selection you picked starts with all of it ticked. Ticks you change by hand are not remembered. To leave some out, at most 500 can stay ticked.
+
 The label stocks (with **Units** set to **Imperial** in Settings → Me → Display, the picker shows
 these sizes in inches, to two decimals: the Letter sheet's labels are 2.63 × 1 in; printing is the
 same either way):
@@ -67,9 +69,10 @@ to print it.
 A sheet that isn't in the list gets a template of its own: Settings → Account → **Labels** →
 **New sheet template** (or **Your own sheets and printers** under the stocks). Enter the page size,
 the columns and rows, the label's width and height, the gap across and down, and the four margins,
-from the packet or the maker's template; **Start from** fills them in from a built-in sheet to
-adjust. Left and right are the paper's own sides in every language. The sizes follow **Units**: mm,
-or inches.
+from the packet or the maker's template; **Start from** fills them in from a common A4 label sheet
+(8 to 65 labels, among them 24 of 70 × 37.1 mm and 8 of 105 × 74.2 mm for 20 L Euroboxes) or the
+Letter sheet, and you can still change every figure. Left and right are the paper's own sides in
+every language. The sizes follow **Units**: mm, or inches.
 
 The figures say more than a layout needs (left margin + labels + gaps + right margin is the page's
 width), so Kept checks that they add up as you type and says by how much they don't, across or

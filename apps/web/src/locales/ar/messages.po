@@ -152,6 +152,8 @@ msgid "{0, plural, one {# box still to unpack} other {# boxes still to unpack}}"
 msgstr "{0, plural, zero {لا صناديق باقية للتفريغ} one {صندوق واحد باقٍ للتفريغ} two {صندوقان باقيان للتفريغ} few {# صناديق باقية للتفريغ} many {# صندوقًا باقيًا للتفريغ} other {# صندوق باقٍ للتفريغ}}"
 
 #. placeholder {0}: c.total
+#. placeholder {0}: holds.boxes
+#: src/components/home/floor-plan.tsx
 #: src/components/moving/moves-screen.tsx
 msgid "{0, plural, one {# box} other {# boxes}}"
 msgstr "{0, plural, zero {لا صناديق} one {صندوق واحد} two {صندوقان} few {# صناديق} many {# صندوقًا} other {# صندوق}}"
@@ -452,6 +454,7 @@ msgstr "{0, plural, zero {لا يستخدمه أي شيء} one {يستخدمه �
 #. placeholder {0}: c.found
 #. placeholder {0}: c.things
 #: src/components/device/keep-offline.tsx
+#: src/components/home/floor-plan.tsx
 #: src/components/import/enrich-offer.tsx
 #: src/components/incidents/incident-sheet.tsx
 #: src/components/incidents/incidents-screen.tsx
@@ -1195,10 +1198,12 @@ msgstr "استُهلك {0}٪"
 msgid "{0}× {1}"
 msgstr "{0}× {1}"
 
+#: src/components/labels/sheet-editor.tsx
 #: src/components/labels/stock-picker.tsx
 msgid "{a} × {b} in"
 msgstr "{a} × {b} بوصة"
 
+#: src/components/labels/sheet-editor.tsx
 #: src/components/labels/stock-picker.tsx
 msgid "{a} × {b} mm"
 msgstr "{a} × {b} مم"
@@ -1915,6 +1920,7 @@ msgid "{n, plural, one {# captured} other {# captured}}"
 msgstr "{n, plural, zero {لم يُلتقط شيء} one {التُقط شيء واحد} two {التُقط شيئان} few {التُقطت # أشياء} many {التُقط # شيئًا} other {التُقط # شيء}}"
 
 #: src/components/labels/batch-summary.ts
+#: src/components/labels/sheet-editor.tsx
 #: src/components/labels/stock-picker.tsx
 msgid "{n, plural, one {# label} other {# labels}}"
 msgstr "{n, plural, zero {لا ملصقات} one {ملصق واحد} two {ملصقان} few {# ملصقات} many {# ملصقًا} other {# ملصق}}"
@@ -2987,6 +2993,10 @@ msgstr "سطر واحد للربط"
 msgid "1 or more calls (each tool it uses adds one)"
 msgstr "استدعاء أو أكثر (كل أداة يستخدمها تضيف استدعاءً)"
 
+#: src/components/labels/batch-builder.tsx
+msgid "1 sheet ({sheetText})"
+msgstr "ورقة واحدة ({sheetText})"
+
 #. placeholder {0}: RACK_LIMITS.units
 #: src/components/places/rack.tsx
 msgid "1 to {0}."
@@ -2995,6 +3005,10 @@ msgstr "من ١ إلى {0}."
 #: src/components/schedules/snooze-sheet.tsx
 msgid "10% of the interval past the due reading, unless you change it."
 msgstr "١٠٪ من المدة بعد القراءة المستحقة، ما لم تغيّرها."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "20 L Euroboxes (A4, {count})"
+msgstr "صناديق يورو 20 لتر (A4، {count})"
 
 #: src/graph/graph-view.tsx
 msgid "2D or 3D"
@@ -3066,10 +3080,6 @@ msgstr "الصندوق الذي تمسحه يحتسب ما بداخله"
 msgid "a brand"
 msgstr "علامة تجارية"
 
-#: src/components/labels/sheet-editor.tsx
-msgid "A built-in sheet's figures, to adjust to yours."
-msgstr "أرقام ورقة جاهزة، لتعدّلها على ورقتك."
-
 #: src/components/ai/labels.ts
 msgid "a cap or budget was reached"
 msgstr "بُلغ حدّ أو ميزانية"
@@ -3110,6 +3120,10 @@ msgstr "ملف المطالبة يحمل الأسعار والمستندات، �
 #: src/components/codes/code-settings.tsx
 msgid "A code that doesn't match is refused when it's added or imported. Changing the rule never changes the codes you have."
 msgstr "يُرفض الرمز الذي لا يطابقها عند إضافته أو استيراده. وتعديل القاعدة لا يغيّر الرموز الموجودة لديك."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "A common sheet's figures, to adjust to yours."
+msgstr "أرقام ورقة شائعة، لتعدّلها على ورقتك."
 
 #: src/components/places/furniture.tsx
 msgid "A compartment can't have compartments of its own: add them to the furniture or to a place inside it."
@@ -3292,6 +3306,10 @@ msgstr "الطقم يتذكر ما يجب أن يكون فيه: انقل جزء�
 #: src/components/hints/hint-copy.ts
 msgid "A kit remembers what should be in it. Its parts say where each one is: in the kit, elsewhere, or with someone."
 msgstr "الطقم يتذكر ما يجب أن يكون فيه. أجزاؤه تقول أين كل واحد: في الطقم، أو في مكان آخر، أو مع شخص ما."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "A label is at least {least} wide and high."
+msgstr "لا يقل عرض الملصق وارتفاعه عن {least}."
 
 #: src/components/home/checklist.tsx
 msgid "A link or a QR code; nobody needs email."
@@ -3878,8 +3896,13 @@ msgid "A ZIP for your insurer: the insurance report, every receipt and invoice a
 msgstr "ملف ZIP لشركة التأمين: تقرير التأمين، وكل إيصال وفاتورة كما رفعتها، والصور، وقائمة بالأرقام التسلسلية. تشاركه برابط تنتهي صلاحيته."
 
 #: src/components/labels/label-setup.tsx
+#: src/components/labels/sheet-editor.tsx
 msgid "A4"
 msgstr "A4"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "A4, {count}, {size}"
+msgstr "A4، {count}، {size}"
 
 #: src/assistant/panel.tsx
 msgid "About"
@@ -4211,6 +4234,7 @@ msgstr "أضف وسمًا"
 #: src/components/search/palette.tsx
 #: src/components/things/contents.tsx
 #: src/components/things/create-sheet.tsx
+#: src/components/things/thing-screen.tsx
 msgid "Add a thing"
 msgstr "أضف شيئًا"
 
@@ -4666,6 +4690,7 @@ msgid "Admins manage members, viewers and settings. Only the owner changes admin
 msgstr "يدير المشرفون الأعضاء والمشاهدين والإعدادات. المالك وحده يغيّر المشرفين."
 
 #: src/components/ai/advanced.tsx
+#: src/components/labels/sheet-editor.tsx
 msgid "Advanced"
 msgstr "متقدم"
 
@@ -4886,6 +4911,7 @@ msgstr "أسماء بديلة للأشياء المستوردة"
 #: src/components/filters/views.tsx
 #: src/components/home/recent-activity.tsx
 #: src/components/inbox/inbox-list.tsx
+#: src/components/labels/batch-builder.tsx
 #: src/components/reports/print-sheet.tsx
 #: src/components/vehicles/overview.tsx
 #: src/graph/floors-3d.tsx
@@ -5365,6 +5391,10 @@ msgstr "كرسي بذراعين"
 #: src/map/map-view.tsx
 msgid "Arrange"
 msgstr "ترتيب"
+
+#: src/components/home/floor-plan.tsx
+msgid "Arrange the map"
+msgstr "رتّب الخريطة"
 
 #: src/map/map-view.tsx
 msgid "Arrange tool"
@@ -5978,6 +6008,10 @@ msgstr "دراجة"
 msgid "Bistro set"
 msgstr "طقم طاولة وكراسي"
 
+#: src/components/labels/label-look-choice.tsx
+msgid "Blank"
+msgstr "فارغ"
+
 #: src/components/capture/recognised.tsx
 #: src/components/scan/claim-sheet.tsx
 #: src/components/things/move-scan.tsx
@@ -6151,11 +6185,19 @@ msgstr "صندوق داخله، لم يُفتح"
 msgid "Box unpacked"
 msgstr "فُرِّغ الصندوق"
 
+#: src/components/display-prefs.tsx
+msgid "Box-first layout on phones"
+msgstr "الصناديق أولًا على الهاتف"
+
 #: src/components/moving/move-screen.tsx
 #: src/graph/graph-view.tsx
 #: src/routes/gallery.tsx
 msgid "Boxes"
 msgstr "الصناديق"
+
+#: src/components/labels/batch-builder.tsx
+msgid "Boxes and loose things"
+msgstr "الصناديق والأشياء غير المعبأة"
 
 #: src/components/vehicles/starter-schedules.tsx
 msgid "Brake fluid"
@@ -6813,6 +6855,7 @@ msgstr "في المنتصف"
 
 #: src/assistant/confirm-card.tsx
 #: src/components/ai/caps.tsx
+#: src/components/labels/stock-picker.tsx
 #: src/components/moving/box-screen.tsx
 #: src/components/places/place-size.tsx
 #: src/components/places/rack.tsx
@@ -7365,6 +7408,10 @@ msgstr "اختر رمز PIN من ٦ إلى ١٢ رقمًا."
 msgid "Choose a place"
 msgstr "اختر مكانًا"
 
+#: src/components/labels/sheet-editor.tsx
+msgid "Choose a preset"
+msgstr "اختر قالبًا جاهزًا"
+
 #: src/components/moving/box-write.tsx
 msgid "Choose a room"
 msgstr "اختر غرفة"
@@ -7406,6 +7453,10 @@ msgstr "اختر مزوّدًا آخر"
 #: src/components/places/compartments.tsx
 msgid "Choose compartments side by side to merge them, or one merged compartment to split it again."
 msgstr "اختر خانات متجاورة لتدمجها، أو خانة مدموجة واحدة لتقسّمها من جديد."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Choose fewer columns or rows."
+msgstr "اختر عددًا أقل من الأعمدة أو الصفوف."
 
 #: src/components/hints/hint-copy.ts
 msgid "Choose how reminders reach you: in Kept, by email, push or a channel."
@@ -9689,6 +9740,7 @@ msgid "Destroyed"
 msgstr "أُتلف"
 
 #: src/map/map-view.tsx
+#: src/map/phone.tsx
 msgid "Detailed models"
 msgstr "نماذج مفصّلة"
 
@@ -9927,6 +9979,7 @@ msgstr "القرص"
 #: src/components/inbox/claim-item.tsx
 #: src/components/inbox/sync-drop-item.tsx
 #: src/components/sync-status.tsx
+#: src/map/phone.tsx
 #: src/pwa/insecure-banner.tsx
 msgid "Dismiss"
 msgstr "صرف"
@@ -10047,6 +10100,7 @@ msgstr "لا تستورد"
 #: src/components/import/archive-run.tsx
 #: src/components/import/stepper.tsx
 #: src/components/inbox/room-review.tsx
+#: src/components/labels/stock-picker.tsx
 #: src/components/moving/labels.ts
 #: src/components/moving/moves-screen.tsx
 #: src/components/notifications/notification-row.tsx
@@ -10227,6 +10281,10 @@ msgid "Drag a place, or move it up or down. Back to A to Z keeps this order for 
 msgstr "اسحب مكانًا، أو حرّكه إلى الأعلى أو الأسفل. العودة إلى من أ إلى ي تحفظ هذا الترتيب للمرة القادمة."
 
 #: src/map/map-view.tsx
+msgid "Drag a thing to move it. Tap a room, then drag it, or drag its amber corner to resize it."
+msgstr "اسحب أي شيء لنقله. المس غرفة ثم اسحبها، أو اسحب زاويتها الكهرمانية لتغيير حجمها."
+
+#: src/map/map-view.tsx
 msgid "Drag anything to move it. Drop small things on a counter, desk, shelf or box; wall things go on the nearest wall. To move a room, hold its floor, then drag. Drag its amber corner to resize it."
 msgstr "اسحب أي شيء لنقله. ضع الأشياء الصغيرة على سطح أو مكتب أو رف أو صندوق، وأشياء الحائط تُعلَّق على أقرب حائط. لنقل غرفة، اضغط مطولًا على أرضيتها ثم اسحب. اسحب زاويتها الكهرمانية لتغيير حجمها."
 
@@ -10290,7 +10348,6 @@ msgstr "ذراع لشاشتين"
 #: src/components/schedules/labels.tsx
 #: src/components/vehicles/list.tsx
 #: src/map/card.tsx
-#: src/map/map-view.tsx
 #: src/routes/_app/lending.tsx
 #: src/routes/_app/schedules.tsx
 msgid "Due"
@@ -10452,6 +10509,18 @@ msgstr "لكلٍّ سجله الخاص. ما هو مُعار أو قيد الإ�
 msgid "Each label or nameplate photo"
 msgstr "كل صورة ملصق أو لوحة بيانات"
 
+#: src/components/labels/sheet-editor.tsx
+msgid "Each label: {each}, {margin} margin"
+msgstr "كل ملصق: {each}، والهامش {margin}"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Each label: {each}, from your own figures"
+msgstr "كل ملصق: {each}، حسب أرقامك"
+
+#: src/components/labels/start-cell.tsx
+msgid "Each label: blank"
+msgstr "كل ملصق: فارغ"
+
 #: src/components/labels/start-cell.tsx
 msgid "Each label: QR code and short ID"
 msgstr "كل ملصق: رمز QR والمعرّف القصير"
@@ -10461,8 +10530,16 @@ msgid "Each label: QR code and short ID. The codes are made when you print."
 msgstr "كل ملصق: رمز QR والمعرّف القصير. تُنشأ الرموز عند الطباعة."
 
 #: src/components/labels/start-cell.tsx
+msgid "Each label: QR code only, the rest free for handwriting"
+msgstr "كل ملصق: رمز QR فقط، والباقي فارغ للكتابة بخط اليد"
+
+#: src/components/labels/start-cell.tsx
 msgid "Each label: QR code, name, where it is and short ID"
 msgstr "كل ملصق: رمز QR والاسم والمكان والمعرّف القصير"
+
+#: src/components/labels/start-cell.tsx
+msgid "Each label: short ID only, the rest free for handwriting"
+msgstr "كل ملصق: المعرّف القصير فقط، والباقي فارغ للكتابة بخط اليد"
 
 #: src/components/admin/embeddings-source.tsx
 msgid "Each location's AI"
@@ -10823,6 +10900,10 @@ msgstr "ينتهي في"
 msgid "Enough"
 msgstr "كافٍ"
 
+#: src/components/labels/sheet-editor.tsx
+msgid "Enter 1 or more."
+msgstr "أدخل 1 أو أكثر."
+
 #: src/routes/signin/two-factor.tsx
 msgid "Enter a backup code."
 msgstr "أدخل رمزًا احتياطيًا."
@@ -10962,6 +11043,10 @@ msgstr "أدخل الأرقام الستة."
 #: src/routes/signin/two-factor.tsx
 msgid "Enter the 6-digit code from your authenticator app."
 msgstr "أدخل الرمز المكوّن من ٦ أرقام من تطبيق المصادقة."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Enter the columns and rows to lay out the labels."
+msgstr "أدخل الأعمدة والصفوف لترتيب الملصقات."
 
 #: src/components/notifications/settings/channels.tsx
 #: src/components/webhooks/edit.tsx
@@ -11247,6 +11332,10 @@ msgstr "الجميع"
 #: src/components/inbox/inbox-list.tsx
 msgid "Everyone's, {0}"
 msgstr "الجميع، {0}"
+
+#: src/components/labels/label-look-choice.tsx
+msgid "Everything"
+msgstr "كل شيء"
 
 #: src/components/app-shell.tsx
 #: src/components/hints/hint-copy.ts
@@ -11733,6 +11822,7 @@ msgstr "عوامل التصفية"
 msgid "Filters in use"
 msgstr "عوامل التصفية المستخدمة"
 
+#: src/components/app-shell.tsx
 #: src/components/scan/manual-code.tsx
 msgid "Find"
 msgstr "ابحث"
@@ -11990,6 +12080,7 @@ msgstr "إصلاحات وتحسينات صغيرة"
 msgid "Flood"
 msgstr "فيضان"
 
+#: src/components/home/floor-plan.tsx
 #: src/components/places/labels.ts
 #: src/graph/floors-3d.tsx
 #: src/lib/labels.ts
@@ -12068,6 +12159,10 @@ msgstr "لـ<0>{incidentName}</0>"
 #: src/components/reports/claim-pack.tsx
 msgid "For <0>{what}</0>"
 msgstr "لـ<0>{what}</0>"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "for 20 L Euroboxes"
+msgstr "لصناديق يورو سعة 20 لترًا"
 
 #: src/routes/_app/settings.location.$id.members.tsx
 msgid "For a child or a parent with no email: they sign in with a username. You can reset their password later; they can add an email to take it over."
@@ -12496,6 +12591,10 @@ msgstr "تعبئة كاملة"
 #: src/components/whats-new-card.tsx
 msgid "Full release notes"
 msgstr "ملاحظات الإصدار كاملة"
+
+#: src/map/map-view.tsx
+msgid "Full screen"
+msgstr "ملء الشاشة"
 
 #: src/assistant/confirm-card.tsx
 #: src/components/fuel/log-fuel-sheet.tsx
@@ -15345,6 +15444,7 @@ msgstr "لتر"
 #: src/components/scan/label-link.tsx
 #: src/components/scan/outcome-sheet.tsx
 #: src/components/things/action-menu.tsx
+#: src/components/things/thing-screen.tsx
 #: src/routes/_app/p.$id.tsx
 msgid "Label"
 msgstr "الملصق"
@@ -15745,6 +15845,10 @@ msgstr "الأحدث:"
 msgid "Latitude"
 msgstr "خط العرض"
 
+#: src/components/labels/sheet-editor.tsx
+msgid "Lay out automatically"
+msgstr "رتّب تلقائيًا"
+
 #: src/components/filters/display.tsx
 #: src/map/remembered.tsx
 msgid "Layout"
@@ -15781,6 +15885,10 @@ msgstr "مغادرة «{name}»؟"
 #: src/components/connections/token-create.tsx
 msgid "Leave empty to keep it until you revoke it."
 msgstr "اتركه فارغًا لإبقائه حتى تلغيه."
+
+#: src/map/map-view.tsx
+msgid "Leave full screen"
+msgstr "الخروج من ملء الشاشة"
 
 #: src/components/sheet/bulk.tsx
 msgid "Leave it empty to clear it."
@@ -15895,7 +16003,6 @@ msgid "Length"
 msgstr "الطول"
 
 #: src/components/history/labels.ts
-#: src/map/map-view.tsx
 #: src/routes/gallery.tsx
 msgid "Lent"
 msgstr "مُعار"
@@ -15979,6 +16086,7 @@ msgid "Let anyone with the address create an account"
 msgstr "السماح لأي شخص لديه العنوان بإنشاء حساب"
 
 #: src/components/labels/label-setup.tsx
+#: src/components/labels/sheet-editor.tsx
 msgid "Letter"
 msgstr "Letter"
 
@@ -16014,6 +16122,10 @@ msgstr "مدى الحياة"
 #: src/components/display-prefs.tsx
 msgid "Light"
 msgstr "فاتح"
+
+#: src/components/labels/stock-picker.tsx
+msgid "Light grey dotted lines around each label, to cut plain paper by hand. Remembered on this browser."
+msgstr "خطوط منقّطة رمادية فاتحة حول كل ملصق، لقص الورق العادي يدويًا. يُحفظ الاختيار في هذا المتصفح."
 
 #: src/components/registries/field-sheet.tsx
 msgid "Like a MAC address for Wi-Fi and one for Ethernet."
@@ -16707,7 +16819,6 @@ msgstr "فقدت السجلات؟ أصدر رمزًا جديدًا بالأمر 
 
 #: src/components/consumables/stock-list.tsx
 #: src/components/consumables/stock.household.tsx
-#: src/map/map-view.tsx
 msgid "Low"
 msgstr "منخفض"
 
@@ -17672,6 +17783,8 @@ msgstr "عدد الأشهر كعدد صحيح، مثل ٢٤."
 #: src/components/inbox/overflow-actions.tsx
 #: src/components/label-webhook/print-dialog.tsx
 #: src/components/labels/batch-builder.tsx
+#: src/map/map-view.tsx
+#: src/map/phone.tsx
 #: src/routes/_app/more.tsx
 msgid "More"
 msgstr "المزيد"
@@ -19554,6 +19667,7 @@ msgstr "لم يُقَس بعد"
 msgid "Not now"
 msgstr "ليس الآن"
 
+#: src/components/home/floor-plan.tsx
 #: src/map/map-view.tsx
 msgid "Not on a floor"
 msgstr "ليست على طابق"
@@ -19561,6 +19675,10 @@ msgstr "ليست على طابق"
 #: src/map/put-on.tsx
 msgid "Not on the map yet"
 msgstr "ليست على الخريطة بعد"
+
+#: src/components/home/floor-plan.tsx
+msgid "Not on the plan yet:"
+msgstr "ليست على المخطط بعد:"
 
 #: src/components/boxcheck/box-check-screen.tsx
 #: src/components/places/offline-pages.tsx
@@ -19913,6 +20031,10 @@ msgstr "لا شيء على هذا الهاتف بعد. افتح Kept مرة وأ
 #: src/components/ops/status-tiles.tsx
 msgid "Nothing on this server is backed up. Choose where backups go (another disk, an S3 bucket or an SFTP server) and a password in Backups."
 msgstr "لا شيء على هذا الخادم منسوخ احتياطيًا. اختر وجهة النسخ (قرص آخر أو حاوية S3 أو خادم SFTP) وكلمة مرور في النسخ الاحتياطي."
+
+#: src/components/labels/label-look-choice.tsx
+msgid "Nothing printed: empty labels to fill in by hand."
+msgstr "لا يُطبع شيء: ملصقات فارغة تملؤها بخط اليد."
 
 #: src/routes/_app/expiring.tsx
 msgid "Nothing runs out soon"
@@ -20686,6 +20808,10 @@ msgstr "وحده مالك الموقع الأساسي لـ{who}، أو من أن
 msgid "Only the owner of a location sets its secret policies."
 msgstr "مالك الموقع وحده يضبط سياسات الحقول السرية فيه."
 
+#: src/components/labels/label-look-choice.tsx
+msgid "Only the QR code; the rest stays free for handwriting."
+msgstr "رمز QR فقط، ويبقى الباقي فارغًا للكتابة بخط اليد."
+
 #: src/components/vehicles/change-unit.tsx
 msgid "Only the unit's name changes. The readings stay as they are."
 msgstr "يتغيّر اسم الوحدة فقط. تبقى القراءات كما هي."
@@ -20908,6 +21034,7 @@ msgstr "افتح الرابط على هذا الجهاز. لم يصلك شيء؟
 msgid "Open the location"
 msgstr "افتح الموقع"
 
+#: src/components/home/floor-plan.tsx
 #: src/components/import/archive-run.tsx
 msgid "Open the map"
 msgstr "افتح الخريطة"
@@ -21146,6 +21273,10 @@ msgstr "أو اقرأ بطاقة تسجيلها في وضع الملصق"
 msgid "Or search"
 msgstr "أو ابحث"
 
+#: src/components/labels/batch-builder.tsx
+msgid "Or tick them all to print them together."
+msgstr "أو حددها كلها لطباعتها معًا."
+
 #: src/components/tags/palette.ts
 msgid "Orange"
 msgstr "برتقالي"
@@ -21219,6 +21350,7 @@ msgid "Other providers work as well: OpenAI, Anthropic, Google, OpenRouter, or y
 msgstr "تعمل مزوّدات أخرى أيضًا: OpenAI وAnthropic وGoogle وOpenRouter، أو خادمك المتوافق مع OpenAI. الصق مفتاحها، أو اختر واحدًا في «متقدم»."
 
 #: src/components/labels/label-setup.tsx
+#: src/components/labels/sheet-editor.tsx
 msgid "Other size"
 msgstr "مقاس آخر"
 
@@ -22157,6 +22289,7 @@ msgstr "العروض المثبّتة"
 #: src/components/hints/hint-copy.ts
 #: src/graph/graph-view.tsx
 #: src/map/map-view.tsx
+#: src/map/phone.tsx
 msgid "Pins"
 msgstr "الدبابيس"
 
@@ -22519,6 +22652,10 @@ msgstr "اطبع صفحة اختبار"
 #: src/routes/gallery.tsx
 msgid "Print again"
 msgstr "اطبع مرة أخرى"
+
+#: src/components/labels/stock-picker.tsx
+msgid "Print cut lines"
+msgstr "اطبع خطوط القص"
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Print goes back to the browser's print dialog for everyone here. The saved secret is deleted."
@@ -22958,6 +23095,10 @@ msgstr "أعِدها إلى البقية"
 msgid "QR code and short ID"
 msgstr "رمز QR والمعرّف القصير"
 
+#: src/components/labels/label-look-choice.tsx
+msgid "QR code and writing space"
+msgstr "رمز QR ومساحة للكتابة"
+
 #: src/routes/_app/settings.location.$id.invite.tsx
 msgid "QR code for the invite link"
 msgstr "رمز QR لرابط الدعوة"
@@ -22970,6 +23111,10 @@ msgstr "رمز QR لتطبيق المصادقة"
 #: src/components/labels/stock-picker.tsx
 msgid "QR code, short ID, name and place"
 msgstr "رمز QR والمعرّف القصير والاسم والمكان"
+
+#: src/components/labels/label-look-choice.tsx
+msgid "QR code, short ID, name and place, as usual."
+msgstr "رمز QR والمعرّف القصير والاسم والمكان، كالمعتاد."
 
 #: src/components/reports/print-sheet.tsx
 msgid "QR codes"
@@ -24275,6 +24420,10 @@ msgstr "حُلّت {0}"
 msgid "Resolved {resolvedAt}"
 msgstr "حُلّ {resolvedAt}"
 
+#: src/components/labels/batch-builder.tsx
+msgid "Rest of sheet ({remainingText})"
+msgstr "باقي الورقة ({remainingText})"
+
 #: src/components/import/archive-step.tsx
 msgid "Restart Homebox and export again: v0.26 exports once each time it starts. v0.27.0 doesn't have this limit."
 msgstr "أعد تشغيل Homebox وصدّر من جديد: الإصدار v0.26 يصدّر مرة واحدة في كل تشغيل. أما v0.27.0 فليس فيه هذا القيد."
@@ -24621,6 +24770,10 @@ msgstr "غرف {fromName}"
 #: src/graph/floors-3d.tsx
 msgid "Rooms on no floor"
 msgstr "غرف بلا طابق"
+
+#: src/components/display-prefs.tsx
+msgid "Rooms, shelves and boxes come first; buttons and reports follow further down."
+msgstr "تظهر الغرف والرفوف والصناديق أولًا، والأزرار والتقارير في الأسفل."
 
 #: src/map/labels.ts
 msgid "Router"
@@ -25077,6 +25230,7 @@ msgstr "المقياس من شريط مقياس المخطط"
 msgid "Scaled {x} % across, {y} % down"
 msgstr "بمقياس {x} % بالعرض، و{y} % بالطول"
 
+#: src/components/app-shell.tsx
 #: src/components/hints/hint-copy.ts
 #: src/components/scan-button.tsx
 #: src/components/scan/scan-screen.tsx
@@ -26368,6 +26522,10 @@ msgstr "الورقة {n} من {total}"
 #: src/components/labels/start-cell.tsx
 msgid "Sheet preview"
 msgstr "معاينة الورقة"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Sheet size"
+msgstr "مقاس الورقة"
 
 #: src/components/history/labels.ts
 msgid "Sheet template added"
@@ -28640,6 +28798,14 @@ msgstr "الملصق كما يُطبع: {0}"
 msgid "The label wasn't sent"
 msgstr "لم يُرسل الملصق"
 
+#: src/components/labels/sheet-editor.tsx
+msgid "The labels don't fit the sheet"
+msgstr "الملصقات لا تتسع في الورقة"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "The labels don't fit the sheet. Choose fewer columns or rows."
+msgstr "الملصقات لا تتسع في الورقة. اختر عددًا أقل من الأعمدة أو الصفوف."
+
 #: src/components/mailin/mailbox-settings.tsx
 msgid "The last check failed"
 msgstr "فشل آخر فحص"
@@ -30228,6 +30394,10 @@ msgstr "للتأكيد: {list}"
 #: src/components/fuel/log-fuel-sheet.tsx
 msgid "To full"
 msgstr "حتى الامتلاء"
+
+#: src/components/labels/batch-builder.tsx
+msgid "To leave some out, tick at most {maxListed}"
+msgstr "لترك بعضها، حدد {maxListed} على الأكثر"
 
 #: src/components/sign-in-methods.tsx
 msgid "To link one, go to <0/>: outside sign-ins come back to that address."
@@ -32391,6 +32561,10 @@ msgstr "ما يمكن أن يحويه الملف"
 msgid "What the import will do"
 msgstr "ما سيفعله الاستيراد"
 
+#: src/components/labels/label-look-choice.tsx
+msgid "What the label shows"
+msgstr "ما يظهر على الملصق"
+
 #: src/components/vehicles/change-unit.tsx
 msgid "What to change"
 msgstr "ما الذي يتغيّر"
@@ -32688,6 +32862,10 @@ msgstr "أيّهما يبقى؟"
 #: src/components/capture/room-grid.tsx
 msgid "Which room are you in?"
 msgstr "في أي غرفة أنت؟"
+
+#: src/components/labels/batch-builder.tsx
+msgid "Which things"
+msgstr "أي الأشياء"
 
 #: src/components/vehicles/starter-schedules.tsx
 msgid "Whichever comes first. These are common defaults, not your maker's advice: check the handbook and edit them to match."

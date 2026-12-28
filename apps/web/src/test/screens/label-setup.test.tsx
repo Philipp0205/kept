@@ -3,11 +3,13 @@
  * sub-tab each, on the list standard (search and filters in the URL); a new template's figures
  * checked as they are typed, and saved into the list.
  */
+import { customStockKey } from '@kept/shared';
 import { screen, waitFor, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import type { LabelTemplate, PrinterProfile } from '@/api/capture/types';
 import { INV_IDS } from '@/api/inventory/mock/fixtures';
 import { type MockState, ownerScenario } from '@/api/mock/fixtures';
+import { rememberedCutLines, resetCutLines } from '@/components/labels/cut-lines';
 import { renderApp } from '@/test/app';
 import { expectLogicalOnly } from '@/test/render';
 
@@ -67,6 +69,16 @@ const rows = (name: string) =>
     /Hall cupboard sheet|Tiny cupboard labels|Hall laser printer|Study inkjet/,
   );
 
+/** The saved template called `name`. */
+const savedSheet = (state: MockState, name: string) =>
+  (state.capture.labelTemplates ?? []).find((s) => s.name === name);
+
+/** The remembered "Print cut lines" of the template called `name`. */
+const cutLinesOfSheet = (state: MockState, name: string) =>
+  rememberedCutLines(customStockKey(savedSheet(state, name)?.id ?? ''));
+
+afterEach(resetCutLines);
+
 describe('Account → Labels', () => {
   it('lists the sheet templates, filtered by what their labels print, from the URL', async () => {
     await renderApp(`/settings/account/labels?account=${ACCOUNT}`, { state: withSetup() });
@@ -98,6 +110,7 @@ describe('Account → Labels', () => {
     const { user } = await renderApp(`/settings/account/labels?account=${ACCOUNT}`, { state });
     await user.click(await screen.findByRole('button', { name: 'New sheet template' }));
     await user.type(screen.getByRole('textbox', { name: 'Name' }), 'Garage shelf sheet');
+    await user.click(screen.getByRole('button', { name: 'Advanced' }));
     const fill = async (label: string, value: string) => {
       const field = screen.getByRole('textbox', { name: label });
       await user.clear(field);
@@ -123,5 +136,45 @@ describe('Account → Labels', () => {
     await user.click(screen.getByRole('button', { name: 'Save' }));
     await screen.findByText('Garage shelf sheet');
     expect(state.capture.labelTemplates).toHaveLength(3);
+    // A maker's figures: a sheet cut already.
+    expect(cutLinesOfSheet(state, 'Garage shelf sheet')).toBe(false);
+  });
+
+  it('a sheet laid out from its columns and rows remembers its cut lines, on until unticked', async () => {
+    const state = withSetup();
+    const { user } = await renderApp(`/settings/account/labels?account=${ACCOUNT}`, { state });
+    const box = () => screen.getByRole('checkbox', { name: /Print cut lines/ });
+    const edit = async (name: string) => {
+      const at = rowNames().indexOf(name);
+      await user.click(screen.getAllByRole('button', { name: 'Edit' })[at] as HTMLElement);
+    };
+    const rowNames = () => rows('Sheet templates').map((el) => el.textContent);
+
+    await user.click(await screen.findByRole('button', { name: 'New sheet template' }));
+    await user.type(screen.getByRole('textbox', { name: 'Name' }), 'Tiny cupboard labels, plain');
+    await user.type(screen.getByRole('textbox', { name: 'Columns' }), '3{Tab}');
+    await user.type(screen.getByRole('textbox', { name: 'Rows' }), '8{Tab}');
+    expect(box()).toBeChecked();
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await screen.findByText('Tiny cupboard labels, plain');
+    expect(cutLinesOfSheet(state, 'Tiny cupboard labels, plain')).toBe(true);
+
+    await edit('Tiny cupboard labels, plain');
+    expect(box()).toBeChecked();
+    await user.click(box());
+    expect(box()).not.toBeChecked();
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await screen.findByText('Tiny cupboard labels, plain');
+    expect(cutLinesOfSheet(state, 'Tiny cupboard labels, plain')).toBe(false);
+
+    // A sheet from before: off, and nothing about it changes on a save.
+    const before = savedSheet(state, 'Hall cupboard sheet');
+    const { page, cell, gap, margin } = before as LabelTemplate;
+    const figures = structuredClone({ page, cell, gap, margin });
+    await edit('Hall cupboard sheet');
+    expect(box()).not.toBeChecked();
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await screen.findByText('Hall cupboard sheet');
+    expect(savedSheet(state, 'Hall cupboard sheet')).toMatchObject(figures);
   });
 });

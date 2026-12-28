@@ -12,7 +12,12 @@ import { Button } from '@/components/ui/button';
 import { useThingCtx } from './context';
 import { CreateThingSheet } from './create-sheet';
 
-export function ContentsSection() {
+export function ContentsSection({
+  hideAddButton = false,
+}: {
+  /** On a phone the page's quick actions have "Add a thing", so the section doesn't repeat it. */
+  hideAddButton?: boolean;
+}) {
   const { thing, can } = useThingCtx();
   const { t } = useLingui();
   const [adding, setAdding] = useState(false);
@@ -22,7 +27,7 @@ export function ContentsSection() {
     <Section
       title={<Trans>Contents</Trans>}
       action={
-        canEdit ? (
+        canEdit && !hideAddButton ? (
           <Button size="small" onPress={() => setAdding(true)}>
             <PlusIcon className="size-4" />
             <Trans>Add a thing</Trans>

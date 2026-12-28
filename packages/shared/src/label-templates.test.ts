@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { cellsFor, hasQr, isSheet, labelStock } from './label-stocks.js';
 import {
+  autoLayoutSheet,
   CALIBRATION_LIMITS,
   calibratePoint,
   calibrationTransform,
@@ -78,6 +79,71 @@ describe('sheetCheck: the figures add up', () => {
   it('refuses a sheet past 200 labels, and cells that are not there', () => {
     expect(sheetCheck({ ...sheet, cols: 10, rows: 21 }).problems).toContain('cells');
     expect(sheetCheck({ ...sheet, cell: { w: 0, h: 21.2 } }).problems).toContain('size');
+  });
+});
+
+describe('autoLayoutSheet: a sheet from its size, columns and rows', () => {
+  const A4 = { w: 210, h: 297 };
+  const LETTER = { w: 215.9, h: 279.4 };
+  const check = (page: { w: number; h: number }, cols: number, rows: number) => {
+    const layout = autoLayoutSheet({ page, cols, rows });
+    if (!layout) throw new Error('no layout');
+    return sheetCheck({ ...layout, name: 'Auto' });
+  };
+
+  it('lays out A4, 3 × 8: 5 mm margins, no gaps, the rounding in the right and bottom ones', () => {
+    expect(autoLayoutSheet({ page: A4, cols: 3, rows: 8 })).toEqual({
+      page: A4,
+      cols: 3,
+      rows: 8,
+      cell: { w: 66.7, h: 35.9 },
+      gap: { x: 0, y: 0 },
+      margin: { top: 5, bottom: 4.8, left: 5, right: 4.9 },
+    });
+    expect(check(A4, 3, 8).problems).toEqual([]);
+  });
+
+  it('lays out Letter, 3 × 10', () => {
+    expect(autoLayoutSheet({ page: LETTER, cols: 3, rows: 10 })).toMatchObject({
+      cell: { w: 68.6, h: 26.9 },
+      margin: { top: 5, bottom: 5.4, left: 5, right: 5.1 },
+    });
+    expect(check(LETTER, 3, 10).problems).toEqual([]);
+  });
+
+  it('one label takes the page inside the margins', () => {
+    expect(autoLayoutSheet({ page: A4, cols: 1, rows: 1 })).toMatchObject({
+      cell: { w: 200, h: 287 },
+      margin: { top: 5, bottom: 5, left: 5, right: 5 },
+    });
+    expect(check(A4, 1, 1).ok).toBe(true);
+  });
+
+  it('makes the page exactly, never under 4.5 mm of margin, for every grid it allows', () => {
+    for (const page of [A4, LETTER]) {
+      for (let cols = 1; cols <= 50; cols++) {
+        for (let rows = 1; rows <= 100; rows++) {
+          const layout = autoLayoutSheet({ page, cols, rows });
+          if (!layout) throw new Error('no layout');
+          const result = sheetCheck({ ...layout, name: 'Auto' });
+          if (!result.ok) continue;
+          expect(Math.abs(result.across)).toBeLessThan(0.005);
+          expect(Math.abs(result.down)).toBeLessThan(0.005);
+          expect(Math.min(layout.margin.right, layout.margin.bottom)).toBeGreaterThanOrEqual(4.5);
+        }
+      }
+    }
+  });
+
+  it('leaves labels too small or too many for the check to refuse', () => {
+    expect(check(A4, 45, 1).problems).toEqual(['size']);
+    expect(check(A4, 10, 21).problems).toEqual(['cells']);
+  });
+
+  it('needs a whole number of columns and rows', () => {
+    expect(autoLayoutSheet({ page: A4, cols: 0, rows: 8 })).toBeNull();
+    expect(autoLayoutSheet({ page: A4, cols: 3, rows: 2.5 })).toBeNull();
+    expect(autoLayoutSheet({ page: A4, cols: Number.NaN, rows: 8 })).toBeNull();
   });
 });
 

@@ -6,7 +6,8 @@
  *
  * - Bedroom › Under bed holds Box 1 … Box 3. On the Office's page, "Contents of Under bed" folds the
  *   boxes away; after a reload it is still folded, as the server keeps it for the person;
- * - on Box 2's own page Under bed is open again (the path to the page stays open), Box 2 marked;
+ * - on Box 2's own page Under bed is open again (the path to the page stays open), Box 2 marked
+ *   (desktop; on a phone a box's page has its contents first and no outline);
  * - Fold all and Open all do every place, and the server agrees.
  *
  * Every state is checked with axe (nothing above "minor"). Runs twice per project
@@ -115,9 +116,19 @@ test('a place folds its boxes away, stays folded after a reload, and opens on it
     // A box's own page keeps the way to it open, and marks it.
     await page.goto(`/t/${box2.id}`);
     await expect(page.getByRole('heading', { name: 'Box 2', level: 1 })).toBeVisible();
-    tree = await placeTree(page, name);
-    await expect(fold()).toHaveAttribute('aria-expanded', 'true');
-    await expect(tree.locator('a[aria-current="page"]')).toContainText('Box 2');
+    if (test.info().project.name === 'desktop') {
+      tree = await placeTree(page, name);
+      await expect(fold()).toHaveAttribute('aria-expanded', 'true');
+      await expect(tree.locator('a[aria-current="page"]')).toContainText('Box 2');
+    } else {
+      // On a phone a box's page is its contents first, with no outline: its path is the way back.
+      await expect(
+        page
+          .getByRole('navigation', { name: 'Where it is' })
+          .getByRole('link', { name: 'Under bed' }),
+      ).toBeVisible();
+      await expect(page.locator('details').filter({ hasText: 'All places' })).toHaveCount(0);
+    }
 
     // Fold all, then Open all, from the tree's header.
     await page.goto(`/p/${office.id}`);

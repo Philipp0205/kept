@@ -72,6 +72,16 @@ function FlagPill({ tone, children }: { tone: MapPreviewTone; children: ReactNod
   );
 }
 
+/** "2 things need a place": how many wait in the location's Unplaced area. */
+export function UnplacedPill({ n: unplaced }: { n: number }) {
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-[color-mix(in_srgb,var(--warn)_40%,var(--line))] bg-[color-mix(in_srgb,var(--warn)_7%,var(--surface))] py-0.5 ps-[7px] pe-[9px] text-[12.5px] text-warn leading-[1.45] [&_svg]:size-3.5">
+      <BoxIcon />
+      <Plural value={unplaced} one="# thing needs a place" other="# things need a place" />
+    </span>
+  );
+}
+
 export function LocationCard({
   location,
   counts,
@@ -180,16 +190,7 @@ export function LocationCard({
         )}
         {unplaced > 0 || flags.length > 0 ? (
           <span className="flex flex-wrap gap-1.5">
-            {unplaced > 0 ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[color-mix(in_srgb,var(--warn)_40%,var(--line))] bg-[color-mix(in_srgb,var(--warn)_7%,var(--surface))] py-0.5 ps-[7px] pe-[9px] text-[12.5px] text-warn leading-[1.45] [&_svg]:size-3.5">
-                <BoxIcon />
-                <Plural
-                  value={unplaced}
-                  one="# thing needs a place"
-                  other="# things need a place"
-                />
-              </span>
-            ) : null}
+            {unplaced > 0 ? <UnplacedPill n={unplaced} /> : null}
             {flags.map(([k, tone]) => (
               <FlagPill key={k} tone={tone}>
                 {flagText[k](f.num(overview?.flags[k] ?? 0))}

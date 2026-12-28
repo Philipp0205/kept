@@ -12,8 +12,8 @@
  *   on a room fades everything else through the batches' faded copies.
  * - Arrange: drag things (onto counters, desks, shelves and boxes), move a room with everything
  *   in it by its floor (#301: hold it, or drag it once selected; a quick drag on a room still
- *   pans), drag a room's amber corner to resize it, draw a room on empty ground, turn a thing. Changes go into the plan; the React side saves the
- *   session.
+ *   pans), drag a room's amber corner to resize it (a finger, from near it: reach.ts), draw a room
+ *   on empty ground, turn a thing. Changes go into the plan; the React side saves the session.
  * - Walls (#138): a wall thing hangs on the wall its turn puts at its back, at its height; a
  *   wall stands behind it (on any side), tall enough, and drops with what hangs on it as the view
  *   turns (walls.ts). Dragged, it goes to the nearest wall. In the plan view it is a thin strip
@@ -72,6 +72,7 @@ import {
   rgeo,
 } from './draw';
 import { hasGlb, loadModel, modelStats, readyModel, wasRequested } from './models';
+import { type Corner, cornerNear } from './reach';
 
 export type Sel = { type: 'room' | 'item'; id: string };
 /** A floor plan's image under its proposals (D266): the map's metres, its middle and size, its
@@ -157,6 +158,9 @@ type Batches = { list: THREE.BatchedMesh[]; slots: Map<string, Slot[]> };
 const GAP = 5.4;
 /** How long a room's floor is held still before it is picked up to move (#301), ms. */
 const HOLD_MS = 350;
+/** A room's amber corner: its radius in metres, and the least it is drawn at on a touch screen, px. */
+const CORNER = 0.2;
+const CORNER_PX = 9;
 /** How deep a wall thing is drawn in the plan view, along its wall (metres): a strip. */
 const STRIP = 0.05;
 /** A room's walls, in the order they are built. */
@@ -282,7 +286,8 @@ export class MapEngine {
   private twisted = false;
   private drag:
     | { type: 'item'; id: string; off: THREE.Vector3 }
-    | { type: 'resize'; id: string }
+    /** `off`: a finger's, from where it went down to the corner, so the corner doesn't jump. */
+    | { type: 'resize'; id: string; off?: THREE.Vector3 }
     | { type: 'room'; id: string; off: THREE.Vector3; held?: boolean }
     | {
         type: 'draw';
@@ -301,6 +306,7 @@ export class MapEngine {
   private readonly underlayTextures = new Map<string, THREE.Texture>();
   private readonly ray = new THREE.Raycaster();
   private readonly plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+  private readonly coarse = matchMedia('(pointer: coarse)').matches;
   private readonly cleanup: (() => void)[] = [];
   private disposed = false;
 
@@ -614,7 +620,7 @@ export class MapEngine {
     grid.userData.grid = true;
     grid.visible = this.s.arranging || this.s.planView;
     g.add(grid);
-    const h = new THREE.Mesh(new THREE.SphereGeometry(0.2, 16, 12), this.handleMat);
+    const h = new THREE.Mesh(new THREE.SphereGeometry(CORNER, 16, 12), this.handleMat);
     h.position.set(r.w, 0.22, r.d);
     h.visible = this.s.arranging && !r.locked;
     h.userData.pick = { type: 'handle', id: r.id } satisfies Pick;
@@ -674,7 +680,7 @@ export class MapEngine {
     grid.userData.grid = true;
     grid.visible = this.s.arranging || this.s.planView;
     g.add(grid);
-    const h = new THREE.Mesh(new THREE.SphereGeometry(0.2, 16, 12), this.handleMat);
+    const h = new THREE.Mesh(new THREE.SphereGeometry(CORNER, 16, 12), this.handleMat);
     h.position.set(r.w, 0.22, r.d);
     h.visible = this.s.arranging;
     h.userData.pick = { type: 'handle', id: r.id } satisfies Pick;
@@ -1176,6 +1182,10 @@ export class MapEngine {
     camera.top = half;
     camera.bottom = -half;
     camera.updateProjectionMatrix();
+    if (this.coarse) {
+      const k = Math.max(1, (CORNER_PX * 2 * half) / (h * CORNER));
+      for (const c of this.handles.values()) c.scale.setScalar(k);
+    }
     sun.position.set(view.target.x + 16, view.target.y + 40, view.target.z + 24);
     sun.target.position.copy(view.target);
     const s = Math.max(16, half * aspect * 1.5);
@@ -1309,6 +1319,46 @@ export class MapEngine {
     const rot = screensFacing(this.plan.items, roomId);
     const want = readTurn(roomId) ?? (rot === null ? null : facingAz(rot));
     return want === null ? undefined : nearestTurn(this.view.az, want);
+  }
+
+  /** The map's box changed (full screen on a phone, or out of it): framed again in the new one. */
+  refit(): void {
+    const f = this.roomOf(this.s.focused);
+    if (f) this.fitTo(this.boundsOfRooms([f]), false);
+    else this.fitAll(false);
+  }
+
+  /** On a phone the card opens over the map's lower part: moves the view so the selected room or
+   * thing stands clear of it, above `bottom` (the card's top edge, in the page's pixels). */
+  reveal(bottom: number): void {
+    const sel = this.s.selected;
+    if (!sel || this.s.allFloors || this.drag || this.pts.size) return;
+    const at = sel.type === 'item' ? this.itemGroups.get(sel.id)?.position : undefined;
+    const r = this.roomOf(sel.id);
+    const points = at
+      ? [at]
+      : r
+        ? [
+            [r.x, r.z],
+            [r.x + r.w, r.z],
+            [r.x, r.z + r.d],
+            [r.x + r.w, r.z + r.d],
+          ].map(([x = 0, z = 0]) => new THREE.Vector3(x, 0, z))
+        : [];
+    if (!points.length) return;
+    const box = this.canvas.getBoundingClientRect();
+    const px = points.map((p) => this.onCanvas(p));
+    const high = box.top + Math.min(...px.map((p) => p.y));
+    const low = box.top + Math.max(...px.map((p) => p.y));
+    const from = box.top + this.reserved().top;
+    const to = bottom - 24;
+    if (high >= from && low <= to) return;
+    // Into the middle of what is left; a room taller than that keeps its amber corner in view.
+    const by = Math.min((from + to) / 2 - (high + low) / 2, to - low);
+    this.plane.constant = 0;
+    const a = this.groundAt(box.left, low);
+    const b = this.groundAt(box.left, low + by);
+    if (a && b) this.tween({ target: this.view.target.clone().add(a.sub(b)) });
   }
 
   /** Home: out of a room, else the whole floor. */
@@ -1809,6 +1859,41 @@ export class MapEngine {
     return null;
   }
 
+  /** Where a point of the map is on the canvas, in its pixels. */
+  private onCanvas(p: THREE.Vector3): { x: number; y: number } {
+    const v = p.clone().project(this.camera);
+    return {
+      x: ((v.x + 1) / 2) * this.canvas.clientWidth,
+      y: ((1 - v.y) / 2) * this.canvas.clientHeight,
+    };
+  }
+
+  /** The room whose amber corner a finger is on or near (reach.ts), over what it `hit`. */
+  private cornerAt(x: number, y: number, hit: Pick | null): string | null {
+    if (hit?.type === 'handle') return hit.id;
+    const corners: Corner[] = [];
+    for (const [id, h] of this.handles) {
+      const r = this.roomOf(id);
+      if (!r || !h.visible || r.levelKey !== this.s.levelKey) continue;
+      if (this.s.focused && this.s.focused !== id) continue;
+      const at = this.onCanvas(new THREE.Vector3(r.x + r.w, h.position.y, r.z + r.d));
+      const a = this.onCanvas(new THREE.Vector3(r.x, h.position.y, r.z + r.d));
+      const b = this.onCanvas(new THREE.Vector3(r.x + r.w, h.position.y, r.z));
+      corners.push({
+        id,
+        ...at,
+        side: Math.min(Math.hypot(at.x - a.x, at.y - a.y), Math.hypot(at.x - b.x, at.y - b.y)),
+        selected: same(this.s.selected, { type: 'room', id }),
+      });
+    }
+    const c = this.canvas.getBoundingClientRect();
+    return cornerNear(
+      { x: x - c.left, y: y - c.top },
+      corners,
+      hit ? { type: hit.type, roomId: this.roomIdOf(hit) } : null,
+    );
+  }
+
   /** A wall holder (#138) the pointer is on that can take `it`, and where on it (the map's own
    * coordinates): high up, it isn't over the floor point the pointer is over. */
   private wallHostAt(x: number, y: number, it: Item): { host: Item; at: THREE.Vector3 } | null {
@@ -1941,6 +2026,17 @@ export class MapEngine {
       return;
     }
     const p = this.pick(e.clientX, e.clientY);
+    const corner = e.pointerType === 'touch' ? this.cornerAt(e.clientX, e.clientY, p) : null;
+    const cornered = this.roomOf(corner);
+    if (cornered) {
+      const off = new THREE.Vector3(
+        cornered.x + cornered.w - g.x,
+        0,
+        cornered.z + cornered.d - g.z,
+      );
+      this.drag = { type: 'resize', id: cornered.id, off };
+      return;
+    }
     // A room already on the map stands still while a plan is checked, and so does what is in it.
     if (this.reviewing && (p?.type === 'item' || this.roomOf(p?.id)?.locked)) return;
     if (p?.type === 'handle') this.drag = { type: 'resize', id: p.id };
@@ -2114,8 +2210,11 @@ export class MapEngine {
       const short = Math.abs(want.x - r.x) > 0.5 || Math.abs(want.z - r.z) > 0.5;
       this.events.onHint(short ? 'blocked' : this.s.tool);
     } else if (drag.type === 'resize') {
+      // A finger near the corner may be tapping the room: it waits for a real drag.
+      if (drag.off && this.gesture.moved < 6) return;
       const r = this.roomOf(drag.id);
       if (!r) return;
+      if (drag.off) g.add(drag.off);
       // D267: to the 10 cm, at least MIN_ROOM a side (50 cm, #372), never over a neighbour.
       if (!resizeRoom(this.plan.rooms, r, { x: g.x, z: g.z })) return;
       keepInside(this.plan.items, r);
@@ -2176,7 +2275,7 @@ export class MapEngine {
         // Picked up by a hold: now it is put down, its card opens.
         if (d.held) this.letGo();
       }
-      if (d.type === 'resize' || gesture.moved >= 6) {
+      if ((d.type === 'resize' && !d.off) || gesture.moved >= 6) {
         const keep = this.s.selected;
         this.rebuild();
         if (keep) this.select(keep, false);
@@ -2194,7 +2293,9 @@ export class MapEngine {
       if (this.s.focused) writeTurn(this.s.focused, this.view.az);
     }
     if (performance.now() - gesture.start < 350 && gesture.moved < 8) {
-      const p = this.pick(e.clientX, e.clientY);
+      let p = this.pick(e.clientX, e.clientY);
+      // A finger's tap on a corner is a tap on its room.
+      if (p?.type === 'handle' && e.pointerType === 'touch') p = { type: 'room', id: p.id };
       if (this.s.allFloors) {
         const lvl =
           p &&

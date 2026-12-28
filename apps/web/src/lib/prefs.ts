@@ -1,5 +1,6 @@
 /**
- * Theme, language, digits, region, date format, content width, sidebar and place tree preferences.
+ * Theme, language, digits, region, date format, content width, sidebar, place tree and phone
+ * layout preferences.
  * The pre-paint script in index.html applies the stored values before React loads; this module
  * owns changing them afterwards. Keep the keys in step.
  * localStorage may throw (private mode, blocked storage): every access is guarded, and the app
@@ -90,6 +91,13 @@ export const PLACE_TREE_MAX = 512;
  */
 export type PlaceTreeBesidePref = 'wide' | 'always';
 export const PLACE_TREE_BESIDE_KEY = 'kept.placeTreeBeside';
+
+/**
+ * On a phone, a location's, place's or box's page with what's in it first and a bottom bar of Find,
+ * Scan and ⋯ (the default), or `off`: its buttons and reports first, and the five tabs. Remembered
+ * per device; React decides, so no pre-paint step.
+ */
+export const BOX_FIRST_KEY = 'kept.boxFirst';
 
 /** A width within the bounds. `limit` is what fits this page now; it never beats the minimum. */
 export function clampPlaceTreeWidth(px: number, limit: number = PLACE_TREE_MAX): number {
@@ -268,6 +276,10 @@ export function storedPlaceTreeBeside(): PlaceTreeBesidePref {
   return read(PLACE_TREE_BESIDE_KEY) === 'always' ? 'always' : 'wide';
 }
 
+export function storedBoxFirst(): boolean {
+  return read(BOX_FIRST_KEY) !== 'off';
+}
+
 export function storedPlaceTreeWidth(): number {
   return parsePlaceTreeWidth(read(PLACE_TREE_WIDTH_KEY));
 }
@@ -307,6 +319,7 @@ type State = {
   placeTreeCollapsed: boolean;
   placeTreeWidth: number;
   placeTreeBeside: PlaceTreeBesidePref;
+  boxFirst: boolean;
 };
 
 let state: State = {
@@ -325,6 +338,7 @@ let state: State = {
   placeTreeCollapsed: storedPlaceTreeCollapsed(),
   placeTreeWidth: storedPlaceTreeWidth(),
   placeTreeBeside: storedPlaceTreeBeside(),
+  boxFirst: storedBoxFirst(),
 };
 state = {
   ...state,
@@ -486,6 +500,12 @@ export function setPlaceTreeBeside(placeTreeBeside: PlaceTreeBesidePref): void {
   set({ placeTreeBeside });
 }
 
+/** The box-first layout on phones; on is the default, so it forgets the choice. */
+export function setBoxFirst(boxFirst: boolean): void {
+  write(BOX_FIRST_KEY, boxFirst ? null : 'off');
+  set({ boxFirst });
+}
+
 /**
  * The column's width, on the root as the pre-paint script sets it, and nothing else: a drag calls
  * this on every move, and setPlaceTreeWidth once at its end. Going through `set` on each move
@@ -549,4 +569,9 @@ function subscribe(l: () => void): () => void {
 
 export function usePrefs(): State {
   return useSyncExternalStore(subscribe, () => state);
+}
+
+/** Whether phones get the box-first layout. The caller checks that it is a phone. */
+export function useBoxFirst(): boolean {
+  return usePrefs().boxFirst;
 }

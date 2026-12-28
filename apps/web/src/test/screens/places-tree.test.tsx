@@ -35,7 +35,11 @@ describe('the place tree', () => {
     await findHeading('Desk drawer');
     const box = await screen.findByRole('link', { name: /^Cable box\s*1 thing$/ });
     expect(box).toHaveAttribute('href', expect.stringMatching(/^\/t\//));
-    const links = screen
+    // In the tree itself: on a phone the page's own list, with the box in it, comes before it.
+    const tree = screen
+      .getByText((_, el) => el?.tagName === 'SUMMARY' && el.textContent === 'All places')
+      .closest('details') as HTMLElement;
+    const links = within(tree)
       .getAllByRole('link')
       .map((l) => l.textContent ?? '')
       .filter((n) => /^(Office|Desk drawer|Cable box)/.test(n));

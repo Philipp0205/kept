@@ -106,7 +106,10 @@ describe('label stock sizes in either setting', () => {
     ['metric', '70 × 37 mm', '67 × 25 mm'],
     ['imperial', '2.76 × 1.46 in', '2.63 × 1 in'],
   ] as const)('in %s: A4 %s, US Letter %s', async (units, a4, letter) => {
-    await renderApp(`/labels?loc=${IDS.home}&blank=24`, { state: scenario(units) });
+    const { user } = await renderApp(`/labels?loc=${IDS.home}&blank=24`, {
+      state: scenario(units),
+    });
+    await user.click(await screen.findByRole('button', { name: 'Change' }));
     const a4Card = await screen.findByRole('radio', { name: /A4 sheet.*24 labels/ });
     expect(a4Card.closest('label')).toHaveTextContent(a4);
     const letterCard = screen.getByRole('radio', { name: /Letter sheet/ });

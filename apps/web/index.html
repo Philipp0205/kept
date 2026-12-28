@@ -18,7 +18,13 @@
     <!-- The installed app (D139, D140). The browser chrome takes the page's
       paper colour: the media queries follow the OS, and the pre-paint script below points
       both at the stored theme when there is one. Keep the colours in step with tokens.css
-      (--paper) and src/lib/prefs.ts (THEME_COLOR). -->
+      (--paper) and src/lib/prefs.ts (THEME_COLOR).
+      The manifest has no theme_color on purpose: an installed Android Chrome app paints the
+      system navigation bar under the app with it, and one colour can't follow light and dark, so
+      the light one left a light bar under the dark app. Without it Chrome uses its own light or
+      dark bar colour, which follows the phone (not a theme pinned in Kept); the theme-color metas
+      below keep colouring the status bar. An installed Android app picks this up only after
+      Chrome updates it, or a reinstall. -->
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="theme-color" content="#F2F1EC" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#151412" media="(prefers-color-scheme: dark)" />
@@ -109,7 +115,7 @@
       then Safari tints that edge with the box's colour instead. The strips are that box, in the
       page header's colour (--paper, the theme-color above), and a matching one under the phone's
       tab bar (--surface) for the bottom edge. Standalone only (styles/index.css); the browser
-      never shows them. The same fix as in the maintainer's other installed web apps.
+      never shows them; the sticky headers (.top-bar) pad below the top one. The same fix as in the maintainer's other installed web apps.
     -->
     <div class="status-strip" aria-hidden="true"></div>
     <div class="status-strip status-strip-bottom" aria-hidden="true"></div>

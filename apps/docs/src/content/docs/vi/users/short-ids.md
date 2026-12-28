@@ -16,6 +16,8 @@ mã QR, tên và vị trí, ngắt dòng cùng chỗ. Một tên không bao gi�
 xuống dòng và chữ nhỏ lại, và cái vẫn không vừa được liệt kê trước khi bạn in, với
 liên kết để đổi tên. Trang được đặt theo kích thước giấy của trang với lề bằng không, nên mặc định của hộp thoại in (tỷ lệ 100 %) đặt mọi nhãn vào ô của nó.
 
+Trước khi in, mỗi đồ vật hoặc vị trí trong danh sách đều được chọn: bỏ chọn một mục để không in nhãn của nó. Với đồ vật, **Những đồ vật nào** có **Tất cả** hoặc **Hộp và đồ để rời**, tùy chọn sau bỏ chọn những gì nằm trong hộp và giữ lại các hộp. Lựa chọn này được ghi nhớ trên trình duyệt này và được dùng vào lần tới khi bạn dán nhãn mọi thứ chưa in; một lựa chọn bạn tự chọn bắt đầu với tất cả được chọn. Các dấu chọn bạn đổi bằng tay thì không được ghi nhớ. Khi bỏ bớt, chỉ có thể chọn tối đa 500 mục.
+
 Các loại giấy nhãn (khi **Đơn vị đo** là **Hệ Anh** trong Cài đặt → Tôi → Hiển thị, bộ chọn hiển thị các kích thước này bằng inch, đến hai chữ số thập phân: nhãn của trang Letter là 2,63 × 1 inch; bản in vẫn như nhau):
 
 | Loại | Kích thước | Mỗi nhãn |
@@ -40,7 +42,9 @@ Một địa điểm có thể gửi từng nhãn đến một dịch vụ riên
 Một tờ không có trong danh sách sẽ có mẫu riêng: Cài đặt → Tài khoản → **Nhãn** → **Mẫu tờ nhãn
 mới** (hoặc **Tờ nhãn và máy in của bạn** bên dưới loại nhãn). Nhập khổ trang, số cột và hàng,
 chiều rộng và chiều cao nhãn, khoảng cách ngang và dọc, và bốn lề, theo bao bì hoặc mẫu của nhà
-sản xuất; **Bắt đầu từ** điền sẵn số đo của một tờ có sẵn để chỉnh. Trái và phải là hai cạnh của
+sản xuất; **Bắt đầu từ** điền sẵn số đo của một tờ nhãn A4 phổ biến (từ 8 đến 65 nhãn, trong đó có
+loại 24 nhãn 70 × 37,1 mm và loại 8 nhãn 105 × 74,2 mm cho thùng Euro 20 L) hoặc tờ Letter, và bạn
+vẫn đổi được mọi số đo. Trái và phải là hai cạnh của
 chính tờ giấy, dù ngôn ngữ nào. Số đo theo cài đặt **Đơn vị đo**: mm hoặc inch.
 
 Các số đo nói nhiều hơn mức bố cục cần (lề trái + nhãn + khoảng cách + lề phải là chiều rộng

@@ -11,7 +11,7 @@
  * left to right in every language, like the maker's numbering ("row 4, column 1"); only the words
  * around it follow the page.
  */
-import { cellsFor, type LabelStock } from '@kept/shared';
+import { cellsFor, hasQr, type LabelStock } from '@kept/shared';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useEffect, useState } from 'react';
 import { Radio, RadioGroup } from 'react-aria-components';
@@ -22,6 +22,7 @@ import { useFormat } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { TextMeasure } from './fit';
 import { LabelCell } from './label-cell';
+import { useLabelLook } from './label-look';
 import { mm, PX_PER_MM, pagesFor, perPage, rowColOf } from './layout';
 import type { Encode } from './qr';
 
@@ -88,6 +89,7 @@ export function StartCellPicker({
   const compact = stock.content === 'compact';
   const blank = labels.length === 0 && count > 0;
   const sample = blankSample();
+  const look = useLabelLook();
   return (
     <RadioGroup
       value={String(value)}
@@ -175,7 +177,13 @@ export function StartCellPicker({
         </div>
       </div>
       <p className="m-0 text-small text-ink-2">
-        {compact ? (
+        {look === 'blank' ? (
+          <Trans>Each label: blank</Trans>
+        ) : look === 'qr' && hasQr(stock) ? (
+          <Trans>Each label: QR code only, the rest free for handwriting</Trans>
+        ) : look === 'qr' ? (
+          <Trans>Each label: short ID only, the rest free for handwriting</Trans>
+        ) : compact ? (
           <Trans>Each label: QR code and short ID</Trans>
         ) : blank ? (
           <Trans>Each label: QR code and short ID. The codes are made when you print.</Trans>

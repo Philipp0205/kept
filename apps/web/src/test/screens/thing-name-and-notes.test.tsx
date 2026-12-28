@@ -16,6 +16,20 @@ vi.setConfig({ testTimeout: 15_000 });
 
 const T = INV_IDS.thing;
 
+/** From `md` up; jsdom has no matchMedia, so a test opts in (test/app.tsx unstubs after each). */
+function desktop() {
+  vi.stubGlobal('matchMedia', (q: string) => ({
+    matches: q.includes('min-width: 768px'),
+    media: q,
+    onchange: null,
+    addEventListener() {},
+    removeEventListener() {},
+    addListener() {},
+    removeListener() {},
+    dispatchEvent: () => false,
+  }));
+}
+
 /** `a` comes before `b` in the document. */
 const precedes = (a: Element, b: Element) =>
   (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
@@ -73,6 +87,8 @@ describe('the name with the photo (#670)', () => {
   });
 
   it('in Arabic the same group, right to left, with logical CSS only', async () => {
+    // A box with no photos: on a phone its header leaves the empty photo out, so look from md up.
+    desktop();
     await renderApp(`/t/${T.arToolbox}`, { locale: 'ar' });
     await findHeading('صندوق العدة');
     expect(document.documentElement.dir).toBe('rtl');
@@ -97,16 +113,7 @@ describe('notes above Details (#671)', () => {
   });
 
   it('on a computer the Details tab reads Notes, then Details, once', async () => {
-    vi.stubGlobal('matchMedia', (q: string) => ({
-      matches: q.includes('min-width: 768px'),
-      media: q,
-      onchange: null,
-      addEventListener() {},
-      removeEventListener() {},
-      addListener() {},
-      removeListener() {},
-      dispatchEvent: () => false,
-    }));
+    desktop();
     await renderApp(`/t/${T.tv}`, { state: withNotes(T.tv, 'Wall bracket screws are in Box 3') });
     await findHeading('Samsung TV, 55″');
     const panel = await screen.findByRole('tabpanel');

@@ -11,6 +11,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { LabelBatch } from '@/api/capture/types';
 import { INV_IDS } from '@/api/inventory/mock/fixtures';
 import { IDS, ownerScenario } from '@/api/mock/fixtures';
+import { resetLabelLook } from '@/components/labels/label-look';
 import { resetPrintPlace } from '@/components/labels/print-place';
 import { FSI, PDI } from '@/lib/bidi';
 import { expectLogicalOnly } from '@/test/render';
@@ -46,7 +47,18 @@ afterEach(() => {
   // "Print the place" is remembered on this browser: each test starts with it on.
   localStorage.removeItem('kept.labels.place');
   resetPrintPlace();
+  // And "What the label shows": each test starts with the whole label.
+  localStorage.removeItem('kept.labels.look');
+  resetLabelLook();
 });
+
+type User = Awaited<ReturnType<typeof renderApp>>['user'];
+
+/** The stock picker starts collapsed: open it with Change, then pick the stock. */
+async function pickStock(user: User, name: RegExp) {
+  await user.click(screen.getByRole('button', { name: 'Change' }));
+  await user.click(screen.getByRole('radio', { name }));
+}
 
 const printPlace = () => screen.queryByRole('checkbox', { name: /Print the place/ });
 
@@ -90,7 +102,7 @@ describe('the batch builder', () => {
     expect(screen.getByRole('img', { name: 'B0X3AA' })).toBeInTheDocument();
     expect(screen.getByText('1 thing was left out: its ID is still pending.')).toBeInTheDocument();
 
-    expect(screen.getByRole('radio', { name: /A4 sheet, 24 labels/ })).toBeChecked();
+    expect(screen.getByText('A4 sheet, 24 labels')).toBeInTheDocument();
     await user.click(screen.getByRole('radio', { name: 'Label 20, row 7, column 2' }));
     expect(
       screen.getByText('Start at label 20 (row 7, column 2). Tap any cell to start there.'),
@@ -150,7 +162,7 @@ describe('the batch builder', () => {
       screen.getByText('Each label: QR code, name, where it is and short ID'),
     ).toBeInTheDocument();
 
-    await user.click(screen.getByRole('radio', { name: /A4 sheet, 65 labels/ }));
+    await pickStock(user, /A4 sheet, 65 labels/);
     const compact = screen.getByRole('radio', { name: 'Label 1, row 1, column 1: 7KQ4MZ' });
     const small = compact.closest('[data-slot="preview-cell"]') as HTMLElement;
     expect(small.querySelector('[data-slot="label-qr"] path')).not.toBeNull();
@@ -163,39 +175,232 @@ describe('the batch builder', () => {
     const { user } = await renderApp(`/labels?loc=${IDS.home}&blank=24`);
     expect(await findHeading('Print labels')).toBeInTheDocument();
     expect(await screen.findByRole('button', { name: 'Print 24 labels' })).toBeEnabled();
-    await user.click(screen.getByRole('button', { name: 'More' }));
-    expect(screen.getByRole('button', { name: 'Print 34 labels' })).toBeInTheDocument();
-    await user.click(screen.getByRole('radio', { name: /40 × 30 mm roll/ }));
+    // The count's own More; the phone's bottom bar has one too.
+    await user.click(within(screen.getByRole('main')).getByRole('button', { name: 'More' }));
+    expect(screen.getByRole('button', { name: 'Print 25 labels' })).toBeInTheDocument();
+    await pickStock(user, /40 × 30 mm roll/);
     expect(screen.queryByRole('radio', { name: /^Label 1,/ })).toBeNull();
     expect(screen.getByText('Label preview')).toBeInTheDocument();
+    // Customised, so the stock switch leaves it.
+    expect(screen.getByRole('button', { name: 'Print 25 labels' })).toBeInTheDocument();
+  });
+
+  it('switching stock on a blank sheet follows the default count until it is customised', async () => {
+    const { user } = await renderApp(`/labels?loc=${IDS.home}&blank=24`);
+    expect(await screen.findByRole('button', { name: 'Print 24 labels' })).toBeEnabled();
+    await pickStock(user, /A4 sheet, 65 labels/);
+    expect(screen.getByRole('button', { name: 'Print 65 labels' })).toBeInTheDocument();
+    await pickStock(user, /40 × 30 mm roll/);
+    expect(screen.getByRole('button', { name: 'Print 10 labels' })).toBeInTheDocument();
+  });
+
+  it('on a partly used blank sheet, "Rest of sheet" counts the labels left', async () => {
+    const { user } = await renderApp(`/labels?loc=${IDS.home}&blank=24`);
+    expect(await screen.findByRole('button', { name: 'Print 24 labels' })).toBeEnabled();
+    await user.click(await screen.findByRole('radio', { name: /^Label 20,/ }));
+    await user.click(screen.getByRole('button', { name: 'Rest of sheet (5)' }));
+    expect(screen.getByRole('button', { name: 'Print 5 labels' })).toBeInTheDocument();
+  });
+
+  it('on start cell 1, "1 sheet" resets the count to the labels on a sheet', async () => {
+    const { user } = await renderApp(`/labels?loc=${IDS.home}&blank=24`);
+    expect(await screen.findByRole('button', { name: 'Print 24 labels' })).toBeEnabled();
+    // The count's own More; the phone's bottom bar has one too.
+    await user.click(within(screen.getByRole('main')).getByRole('button', { name: 'More' }));
+    expect(screen.getByRole('button', { name: 'Print 25 labels' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '1 sheet (24)' }));
+    expect(screen.getByRole('button', { name: 'Print 24 labels' })).toBeInTheDocument();
   });
   it('offers "Print the place" only on a stock that prints the place (#695)', async () => {
     const { user } = await renderApp(`/labels?loc=${IDS.home}&things=${T.hdmiCable}`);
     expect(await screen.findByRole('img', { name: '7KQ4MZ' })).toBeInTheDocument();
-    expect(screen.getByRole('radio', { name: /A4 sheet, 24 labels/ })).toBeChecked();
+    expect(screen.getByText('A4 sheet, 24 labels')).toBeInTheDocument();
     expect(printPlace()).toBeChecked();
     // The compact sheet prints the QR and the code only.
-    await user.click(screen.getByRole('radio', { name: /A4 sheet, 65 labels/ }));
+    await pickStock(user, /A4 sheet, 65 labels/);
     expect(printPlace()).toBeNull();
     // Tape never prints the place.
-    await user.click(screen.getByRole('radio', { name: /12 mm tape/ }));
+    await pickStock(user, /12 mm tape/);
     expect(printPlace()).toBeNull();
-    await user.click(screen.getByRole('radio', { name: /A4 sheet, 24 labels/ }));
+    await pickStock(user, /A4 sheet, 24 labels/);
     expect(printPlace()).toBeChecked();
   });
 
   it('a blank sheet has no "Print the place": no names, no places (#695)', async () => {
     await renderApp(`/labels?loc=${IDS.home}&blank=24`);
     expect(await screen.findByRole('button', { name: 'Print 24 labels' })).toBeEnabled();
-    expect(screen.getByRole('radio', { name: /A4 sheet, 24 labels/ })).toBeChecked();
+    expect(screen.getByText('A4 sheet, 24 labels')).toBeInTheDocument();
     expect(printPlace()).toBeNull();
+  });
+
+  it('"What the label shows" changes the preview, and hides what no longer applies', async () => {
+    const state = ownerScenario();
+    const box = state.inventory.things.find((x) => x.id === T.box3);
+    if (!box) throw new Error('no box');
+    box.name = 'Storage box for the winter clothes '.repeat(6).trim();
+    const { user } = await renderApp(`/labels?loc=${IDS.home}&things=${T.box3}`, { state });
+    await screen.findByRole('button', { name: 'Print 1 label' });
+    await pickStock(user, /40 × 30 mm roll/);
+    const tooLong = () => screen.queryByRole('region', { name: /too long for this label/ });
+    const label = () => document.querySelector('div[data-slot="label"]') as HTMLElement;
+    await waitFor(() => expect(tooLong()).not.toBeNull());
+    expect(printPlace()).toBeChecked();
+
+    await user.click(screen.getByRole('radio', { name: /^QR code and writing space/ }));
+    expect(tooLong()).toBeNull();
+    expect(printPlace()).toBeNull();
+    expect(label().querySelector('[data-slot="label-qr"] path')).not.toBeNull();
+    expect(label().textContent).toBe('');
+
+    await user.click(screen.getByRole('radio', { name: /^Blank/ }));
+    expect(label()).toBeEmptyDOMElement();
+
+    await user.click(screen.getByRole('radio', { name: /^Everything/ }));
+    expect(tooLong()).not.toBeNull();
+    expect(printPlace()).toBeChecked();
+  });
+});
+
+describe('the stock picker', () => {
+  const path = `/labels?loc=${IDS.home}&things=${T.hdmiCable}`;
+  const roll = /40 × 30 mm roll/;
+
+  it('starts collapsed on the selected stock, with the others behind Change', async () => {
+    const { user } = await renderApp(path);
+    const change = await screen.findByRole('button', { name: 'Change' });
+    expect(change).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.getByText('A4 sheet, 24 labels')).toBeInTheDocument();
+    expect(screen.getByText('3 × 8, each 70 × 37 mm, any office printer')).toBeInTheDocument();
+    expect(screen.queryByRole('radio', { name: roll })).toBeNull();
+    expect(screen.queryByRole('radiogroup', { name: 'Label stock' })).toBeNull();
+    await user.click(change);
+    expect(screen.getByRole('radio', { name: /A4 sheet, 24 labels/ })).toBeChecked();
+    expect(screen.getByRole('radio', { name: roll })).toBeInTheDocument();
+  });
+
+  it('Change lists every stock; picking one is remembered and collapses back', async () => {
+    const { user } = await renderApp(path);
+    await screen.findByRole('button', { name: 'Change' });
+    await pickStock(user, roll);
+    expect(localStorage.getItem('kept.labels.stock')).toBe('thermal_40x30');
+    expect(screen.queryByRole('radio', { name: roll })).toBeNull();
+    expect(screen.getByText('40 × 30 mm roll')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Change' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
+    expect(screen.getByText('Label preview')).toBeInTheDocument();
+  });
+
+  it('Done collapses without changing the stock', async () => {
+    const { user } = await renderApp(path);
+    await user.click(await screen.findByRole('button', { name: 'Change' }));
+    await user.click(screen.getByRole('button', { name: 'Done' }));
+    expect(screen.queryByRole('radio', { name: roll })).toBeNull();
+    expect(screen.getByText('A4 sheet, 24 labels')).toBeInTheDocument();
+    expect(localStorage.getItem('kept.labels.stock')).toBeNull();
+  });
+});
+
+describe('choosing which labels print', () => {
+  const tickOf = (name: RegExp) => screen.getByRole('checkbox', { name });
+  const which = () => screen.findByRole('radiogroup', { name: 'Which things' });
+  /** The body of the real create (not a dry run) among the app's POSTs. */
+  const created = () =>
+    vi
+      .mocked(globalThis.fetch)
+      .mock.calls.filter(([url]) => String(url).endsWith('/api/v1/labels/batches'))
+      .map(([, init]) => JSON.parse(String(init?.body ?? '{}')))
+      .find((b) => !b.dryRun);
+  // The cable is inside the cable box; Box 3 is in a place.
+  const path = `/labels?loc=${IDS.home}&things=${T.hdmiCable},${T.cableBox},${T.box3}`;
+
+  it('leaves an unticked label out of the count, the preview and the batch', async () => {
+    vi.spyOn(window, 'print').mockImplementation(() => {});
+    const { user, router } = await renderApp(path);
+    await screen.findByRole('button', { name: 'Print 3 labels' });
+    expect(tickOf(/HDMI cable/)).toBeChecked();
+    await user.click(tickOf(/HDMI cable/));
+    expect(screen.getByRole('heading', { name: 'Printing 2' })).toBeInTheDocument();
+    expect(screen.queryByRole('radio', { name: /^Label 1,.*7KQ4MZ/ })).toBeNull();
+    expect(screen.getByRole('radio', { name: /^Label 2,.*B0X3AA/ })).toBeInTheDocument();
+    batchPosts();
+    await user.click(screen.getByRole('button', { name: 'Print 2 labels' }));
+    await waitFor(() => expect(pathOf(router)).toMatch(/^\/labels\/[\w-]+$/));
+    expect(created()).toMatchObject({ kind: 'things', thingIds: [T.cableBox, T.box3] });
+    expect(created()).not.toHaveProperty('unprinted');
+  });
+
+  it('with nothing ticked, there is nothing to print', async () => {
+    const { user } = await renderApp(`/labels?loc=${IDS.home}&things=${T.hdmiCable},${T.box3}`);
+    await screen.findByRole('button', { name: 'Print 2 labels' });
+    await user.click(tickOf(/HDMI cable/));
+    await user.click(tickOf(/Box 3/));
+    expect(screen.getByRole('button', { name: 'Print 0 labels' })).toBeDisabled();
+  });
+
+  it('keeps the tick boxes, without "Which things", when the things can\'t be read', async () => {
+    localStorage.setItem('kept.labels.which', 'boxes');
+    await renderApp(path, {
+      setup: (mock) => {
+        const real = mock.fetch;
+        mock.fetch = (url, init) =>
+          String(url).includes('/things/sheet')
+            ? Promise.reject(new TypeError('offline'))
+            : real(url, init);
+      },
+    });
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Print 3 labels' })).toBeEnabled(),
+    );
+    expect(tickOf(/HDMI cable/)).toBeChecked();
+    expect(screen.queryByRole('radiogroup', { name: 'Which things' })).toBeNull();
+  });
+
+  it('"Boxes and loose things" unticks what is inside a box, and is remembered', async () => {
+    // Box 3 inside the cable box: a box in a box keeps its label.
+    const state = ownerScenario();
+    const box = state.inventory.things.find((x) => x.id === T.box3);
+    if (!box) throw new Error('no box');
+    Object.assign(box, { placeId: null, containerId: T.cableBox });
+    const first = await renderApp(path, { state });
+    const group = await which();
+    expect(within(group).getByRole('radio', { name: 'All' })).toBeChecked();
+    await first.user.click(within(group).getByRole('radio', { name: 'Boxes and loose things' }));
+    expect(tickOf(/HDMI cable/)).not.toBeChecked();
+    expect(tickOf(/Cable box/)).toBeChecked();
+    expect(tickOf(/Box 3/)).toBeChecked();
+    expect(screen.getByRole('button', { name: 'Print 2 labels' })).toBeEnabled();
+    // Ticks by hand that match neither option.
+    await first.user.click(tickOf(/Box 3/));
+    for (const radio of within(group).getAllByRole('radio')) expect(radio).not.toBeChecked();
+    first.unmount();
+
+    // A selection was picked by hand: it starts with all of it ticked.
+    const again = await renderApp(path, { state });
+    expect(within(await which()).getByRole('radio', { name: 'All' })).toBeChecked();
+    expect(tickOf(/HDMI cable/)).toBeChecked();
+    again.unmount();
+
+    // "Label everything unprinted" starts from the remembered choice.
+    for (const t of state.inventory.things) t.labelPrinted = false;
+    for (const c of state.capture.codes) c.printedAt = null;
+    await renderApp(`/labels?loc=${IDS.home}&unprinted=1`, { state });
+    expect(
+      within(await which()).getByRole('radio', { name: 'Boxes and loose things' }),
+    ).toBeChecked();
+    expect(tickOf(/HDMI cable/)).not.toBeChecked();
+    // The tick made by hand is not remembered.
+    expect(tickOf(/Box 3/)).toBeChecked();
   });
 });
 
 describe('label-maker tape', () => {
   it('narrow tape previews the code large and the name beside it, with no QR', async () => {
     const { user } = await renderApp(`/labels?loc=${IDS.home}&things=${T.hdmiCable}`);
-    await user.click(await screen.findByRole('radio', { name: /12 mm tape/ }));
+    await screen.findByRole('button', { name: 'Change' });
+    await pickStock(user, /12 mm tape/);
+    await user.click(screen.getByRole('button', { name: 'Change' }));
     expect(
       screen.getByRole('radio', { name: /12 mm tape/ }).closest('label')?.textContent,
     ).toContain('Label maker, short ID large, and the name');
@@ -216,7 +421,9 @@ describe('label-maker tape', () => {
 
   it('wide tape keeps the QR', async () => {
     const { user } = await renderApp(`/labels?loc=${IDS.home}&things=${T.hdmiCable}`);
-    await user.click(await screen.findByRole('radio', { name: /24 mm tape/ }));
+    await screen.findByRole('button', { name: 'Change' });
+    await pickStock(user, /24 mm tape/);
+    await user.click(screen.getByRole('button', { name: 'Change' }));
     expect(
       screen.getByRole('radio', { name: /24 mm tape/ }).closest('label')?.textContent,
     ).toContain('Label maker, QR code, short ID and name');
@@ -320,14 +527,14 @@ describe('names too long for the label', () => {
       state,
     });
     await screen.findByRole('button', { name: 'Print 2 labels' });
-    await user.click(screen.getByRole('radio', { name: /40 × 30 mm roll/ }));
+    await pickStock(user, /40 × 30 mm roll/);
     const warn = await screen.findByRole('region', { name: '1 name is too long for this label' });
     expect(within(warn).getByText(box.name)).toBeInTheDocument();
     expect(
       within(warn).getByRole('link', { name: `Rename ${FSI}${box.name}${PDI}` }),
     ).toHaveAttribute('href', `/t/${T.box3}`);
     // On the A4 sheet the same name fits.
-    await user.click(screen.getByRole('radio', { name: /A4 sheet, 24 labels/ }));
+    await pickStock(user, /A4 sheet, 24 labels/);
     await waitFor(() =>
       expect(screen.queryByRole('region', { name: /too long for this label/ })).toBeNull(),
     );
@@ -605,6 +812,64 @@ describe('the print view', () => {
     expect(within(sheet).getByText('كابل HDMI')).toBeInTheDocument();
     // Remembered on this browser, for the builder and the next print.
     expect(localStorage.getItem('kept.labels.place')).toBe('off');
+  });
+
+  it('offers "What the label shows" for a reprint, outside the print itself', async () => {
+    const state = ownerScenario();
+    state.capture.labelBatches.unshift(batch());
+    const { user } = await renderApp('/labels/01926f00-0000-7000-8000-000000100099', { state });
+    const sheet = await screen.findByRole('region', { name: 'Sheet 1 of 1' });
+    const choice = screen.getByRole('radiogroup', { name: 'What the label shows' });
+    expect(choice.closest('header')).toHaveClass('print:hidden');
+    await user.click(within(choice).getByRole('radio', { name: /^QR code and writing space/ }));
+    await waitFor(() => expect(sheet.querySelector('[data-slot="label-qr"] path')).not.toBeNull());
+    expect(sheet.textContent).toBe('');
+    expect(printPlace()).toBeNull();
+    await user.click(within(choice).getByRole('radio', { name: /^Blank/ }));
+    expect(sheet.querySelector('[data-slot="label"]')).toBeEmptyDOMElement();
+  });
+
+  it('offers "Print cut lines" on a sheet, off until ticked, and remembers it for that sheet', async () => {
+    const state = ownerScenario();
+    state.capture.labelBatches.unshift(batch({ stock: 'a4_65_38x21' }));
+    const { user } = await renderApp('/labels/01926f00-0000-7000-8000-000000100099', { state });
+    const sheet = await screen.findByRole('region', { name: 'Sheet 1 of 1' });
+    const box = screen.getByRole('checkbox', { name: /Print cut lines/ });
+    expect(box).not.toBeChecked();
+    expect(sheet.querySelectorAll('[data-slot="cut-line"]')).toHaveLength(0);
+    await user.click(box);
+    expect(box).toBeChecked();
+    expect(sheet.querySelectorAll('[data-slot="cut-line"]')).toHaveLength(65);
+    expect(localStorage.getItem('kept.labels.cutLines.a4_65_38x21')).toBe('on');
+    await user.click(box);
+    expect(sheet.querySelectorAll('[data-slot="cut-line"]')).toHaveLength(0);
+    expect(localStorage.getItem('kept.labels.cutLines.a4_65_38x21')).toBe('off');
+  });
+
+  it('has no "Print cut lines" on a roll', async () => {
+    const state = ownerScenario();
+    state.capture.labelBatches.unshift(batch());
+    await renderApp('/labels/01926f00-0000-7000-8000-000000100099', { state });
+    await screen.findByRole('region', { name: 'Sheet 1 of 1' });
+    expect(screen.queryByRole('checkbox', { name: /Print cut lines/ })).toBeNull();
+  });
+
+  it('keeps the cut lines when the label shows only a QR code, or nothing', async () => {
+    const state = ownerScenario();
+    state.capture.labelBatches.unshift(batch({ stock: 'a4_65_38x21' }));
+    const { user } = await renderApp('/labels/01926f00-0000-7000-8000-000000100099', { state });
+    const sheet = await screen.findByRole('region', { name: 'Sheet 1 of 1' });
+    const box = screen.getByRole('checkbox', { name: /Print cut lines/ });
+    await user.click(box);
+    await user.click(screen.getByRole('radio', { name: /^QR code and writing space/ }));
+    expect(sheet.textContent).toBe('');
+    expect(sheet.querySelectorAll('[data-slot="cut-line"]')).toHaveLength(65);
+    await user.click(screen.getByRole('radio', { name: /^Blank/ }));
+    expect(sheet.querySelector('[data-slot="label"]')).toBeEmptyDOMElement();
+    expect(sheet.querySelectorAll('[data-slot="cut-line"]')).toHaveLength(65);
+    // Off again: the choice is remembered on this browser, and the next test starts without it.
+    await user.click(box);
+    expect(sheet.querySelectorAll('[data-slot="cut-line"]')).toHaveLength(0);
   });
 
   it('a blank batch has no "Print the place" in the print view (#695)', async () => {

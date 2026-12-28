@@ -27,6 +27,8 @@ taille d’écriture diminue, et s’il ne tient toujours pas, il est listé ava
 La page est réglée sur le papier de la feuille sans marges, donc les réglages par défaut de la boîte de dialogue d’impression
 (échelle 100 %) placent chaque étiquette dans sa cellule.
 
+Avant l’impression, chaque objet ou emplacement de la liste est coché : décochez-en un pour laisser son étiquette de côté. Pour les objets, **Quels objets** propose **Tout** ou **Boîtes et objets en vrac**, qui décoche ce qui se trouve dans une boîte et garde les boîtes. Ce choix est retenu dans ce navigateur et s’applique la prochaine fois que vous étiquetez tout ce qui n’est pas imprimé ; une sélection que vous avez faite commence avec tout coché. Les cases changées à la main ne sont pas retenues. Pour en laisser de côté, 500 au maximum peuvent rester cochés.
+
 Les supports d’étiquettes (avec **Unités** sur **Impérial** dans Paramètres → Moi → Affichage, le sélecteur affiche ces tailles en pouces, à deux décimales : les étiquettes de la feuille Letter font 2,63 × 1 po ; l’impression est la même dans les deux cas) :
 
 | Support | Taille | Chaque étiquette |
@@ -56,7 +58,9 @@ Une planche absente de la liste reçoit son propre modèle : Paramètres → Com
 **Nouveau modèle de planche** (ou **Vos planches et imprimantes** sous le support). Saisissez la
 taille de la page, les colonnes et rangées, la largeur et la hauteur de l'étiquette, les espaces
 horizontal et vertical et les quatre marges, d'après l'emballage ou le modèle du fabricant ;
-**Partir de** les remplit avec les mesures d'une planche intégrée à ajuster. Gauche et droite sont
+**Partir de** les remplit avec les mesures d'une planche d'étiquettes A4 courante (de 8 à 65
+étiquettes, dont 24 de 70 × 37,1 mm et 8 de 105 × 74,2 mm pour les bacs Euro de 20 L) ou de la
+planche Letter, et chaque mesure reste modifiable. Gauche et droite sont
 les côtés du papier lui-même, dans toutes les langues. Les mesures suivent les **Unités** : mm ou
 pouces.
 

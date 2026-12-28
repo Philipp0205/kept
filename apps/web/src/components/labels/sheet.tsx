@@ -12,6 +12,9 @@
  * top-left corner (@kept/shared `calibrationTransform`): the labels move and scale together, the
  * page itself stays the paper. The test page (`CalibrationSheet`) draws each cell's outline and a
  * crosshair at its centre the same way, with two rulers to measure the scale by.
+ *
+ * Cut lines (cut-lines.ts), where chosen, go around every cell of every page, used or not, inside
+ * the calibrated content, so they move with the labels.
  */
 import {
   calibrationTransform,
@@ -24,6 +27,7 @@ import { useLingui } from '@lingui/react/macro';
 import { type ReactNode, useEffect, useState } from 'react';
 import type { LabelCellContent } from '@/api/capture/types';
 import { useFormat } from '@/lib/format';
+import { CUT_LINE_INK, cutLinePath, takesCutLines } from './cut-lines';
 import type { TextMeasure } from './fit';
 import { LabelCell } from './label-cell';
 import { mm, PX_PER_MM, pageCss, placeLabels } from './layout';
@@ -73,6 +77,7 @@ export function LabelSheets({
   encode,
   measure,
   calibration = NO_CALIBRATION,
+  cutLines = false,
 }: {
   stock: LabelStock;
   labels: readonly LabelCellContent[];
@@ -81,6 +86,8 @@ export function LabelSheets({
   measure: TextMeasure;
   /** The printer profile's offset and scale; none by default. */
   calibration?: PrinterCalibration;
+  /** Dotted lines around every cell, to cut by; never on a roll or tape. */
+  cutLines?: boolean;
 }) {
   const { t } = useLingui();
   const fmt = useFormat();
@@ -122,11 +129,50 @@ export function LabelSheets({
                   <LabelCell label={label} stock={stock} encode={encode} measure={measure} />
                 </div>
               ))}
+              {cutLines && takesCutLines(stock) ? <CutLines stock={stock} /> : null}
             </PageContent>
           </section>
         );
       })}
     </div>
+  );
+}
+
+/**
+ * The page's cut lines, over the labels, whose white would cover them, and taking no room, so no
+ * label moves. Round dots, drawn as strokes: they print with the dialog's backgrounds off.
+ */
+function CutLines({ stock }: { stock: LabelStock }) {
+  const { cells } = cellsFor(stock, stock.cols * stock.rows);
+  const { w, h } = stock.page;
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox={`0 0 ${w} ${h}`}
+      className="pointer-events-none absolute"
+      style={{
+        insetInlineStart: 0,
+        insetBlockStart: 0,
+        inlineSize: `${w}mm`,
+        blockSize: `${h}mm`,
+        // Browsers may darken or drop a light grey to save ink; this keeps it as it is.
+        WebkitPrintColorAdjust: 'exact',
+        printColorAdjust: 'exact',
+      }}
+      fill="none"
+      stroke={CUT_LINE_INK}
+      strokeWidth={0.3}
+      strokeDasharray="0 1"
+      strokeLinecap="round"
+    >
+      {cells.map((cell) => (
+        <path
+          key={cell.cell}
+          data-slot="cut-line"
+          d={cutLinePath(cell.x, cell.y, stock.cell.w, stock.cell.h)}
+        />
+      ))}
+    </svg>
   );
 }
 

@@ -152,6 +152,8 @@ msgid "{0, plural, one {# box still to unpack} other {# boxes still to unpack}}"
 msgstr "{0, plural, one {还有 # 个收纳箱待拆箱} other {还有 # 个收纳箱待拆箱}}"
 
 #. placeholder {0}: c.total
+#. placeholder {0}: holds.boxes
+#: src/components/home/floor-plan.tsx
 #: src/components/moving/moves-screen.tsx
 msgid "{0, plural, one {# box} other {# boxes}}"
 msgstr "{0, plural, one {# 个箱子} other {# 个箱子}}"
@@ -452,6 +454,7 @@ msgstr "{0, plural, one {# 件物品使用它} other {# 件物品使用它}}"
 #. placeholder {0}: c.found
 #. placeholder {0}: c.things
 #: src/components/device/keep-offline.tsx
+#: src/components/home/floor-plan.tsx
 #: src/components/import/enrich-offer.tsx
 #: src/components/incidents/incident-sheet.tsx
 #: src/components/incidents/incidents-screen.tsx
@@ -1195,10 +1198,12 @@ msgstr "已使用 {0}%"
 msgid "{0}× {1}"
 msgstr "{0} × {1}"
 
+#: src/components/labels/sheet-editor.tsx
 #: src/components/labels/stock-picker.tsx
 msgid "{a} × {b} in"
 msgstr "{a} × {b} 英寸"
 
+#: src/components/labels/sheet-editor.tsx
 #: src/components/labels/stock-picker.tsx
 msgid "{a} × {b} mm"
 msgstr "{a} × {b} mm"
@@ -1915,6 +1920,7 @@ msgid "{n, plural, one {# captured} other {# captured}}"
 msgstr "{n, plural, one {已录入 # 项} other {已录入 # 项}}"
 
 #: src/components/labels/batch-summary.ts
+#: src/components/labels/sheet-editor.tsx
 #: src/components/labels/stock-picker.tsx
 msgid "{n, plural, one {# label} other {# labels}}"
 msgstr "{n, plural, one {# 个标签} other {# 个标签}}"
@@ -2987,6 +2993,10 @@ msgstr "1 行待关联"
 msgid "1 or more calls (each tool it uses adds one)"
 msgstr "1 次或多次调用（每次使用工具会增加 1 次）"
 
+#: src/components/labels/batch-builder.tsx
+msgid "1 sheet ({sheetText})"
+msgstr "1 张纸（{sheetText}）"
+
 #. placeholder {0}: RACK_LIMITS.units
 #: src/components/places/rack.tsx
 msgid "1 to {0}."
@@ -2995,6 +3005,10 @@ msgstr "1 到 {0}。"
 #: src/components/schedules/snooze-sheet.tsx
 msgid "10% of the interval past the due reading, unless you change it."
 msgstr "除非另有修改，否则默认为超出到期读数间隔的 10%。"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "20 L Euroboxes (A4, {count})"
+msgstr "20 L 欧标箱 (A4, {count})"
 
 #: src/graph/graph-view.tsx
 msgid "2D or 3D"
@@ -3066,10 +3080,6 @@ msgstr "扫描收纳箱即可清点其中物品"
 msgid "a brand"
 msgstr "品牌"
 
-#: src/components/labels/sheet-editor.tsx
-msgid "A built-in sheet's figures, to adjust to yours."
-msgstr "内置标签纸的尺寸，可按你的纸张调整。"
-
 #: src/components/ai/labels.ts
 msgid "a cap or budget was reached"
 msgstr "已达到配额或预算上限"
@@ -3110,6 +3120,10 @@ msgstr "理赔材料包包含价格与文档，因此仅所有者和管理员可
 #: src/components/codes/code-settings.tsx
 msgid "A code that doesn't match is refused when it's added or imported. Changing the rule never changes the codes you have."
 msgstr "添加或导入编码时，不符合规则的编码会被拒绝。修改规则不会影响现有编码。"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "A common sheet's figures, to adjust to yours."
+msgstr "常见标签纸的数值，可按你的标签纸调整。"
 
 #: src/components/places/furniture.tsx
 msgid "A compartment can't have compartments of its own: add them to the furniture or to a place inside it."
@@ -3292,6 +3306,10 @@ msgstr "套件会记住其中应包含哪些物品：即使将某个部件移出
 #: src/components/hints/hint-copy.ts
 msgid "A kit remembers what should be in it. Its parts say where each one is: in the kit, elsewhere, or with someone."
 msgstr "套件会记录其中应包含的物品，其配件状态会显示每一项是在套件内、在其他位置，还是借给了某人。"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "A label is at least {least} wide and high."
+msgstr "标签的宽和高至少为 {least}。"
 
 #: src/components/home/checklist.tsx
 msgid "A link or a QR code; nobody needs email."
@@ -3878,8 +3896,13 @@ msgid "A ZIP for your insurer: the insurance report, every receipt and invoice a
 msgstr "面向保险公司的 ZIP 压缩包：包含保险理赔报告、你上传的所有收据和发票原件、照片以及序列号清单。可通过带有效期的链接分享。"
 
 #: src/components/labels/label-setup.tsx
+#: src/components/labels/sheet-editor.tsx
 msgid "A4"
 msgstr "A4"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "A4, {count}, {size}"
+msgstr "A4，{count}，{size}"
 
 #: src/assistant/panel.tsx
 msgid "About"
@@ -4211,6 +4234,7 @@ msgstr "添加分类标签"
 #: src/components/search/palette.tsx
 #: src/components/things/contents.tsx
 #: src/components/things/create-sheet.tsx
+#: src/components/things/thing-screen.tsx
 msgid "Add a thing"
 msgstr "添加物品"
 
@@ -4666,6 +4690,7 @@ msgid "Admins manage members, viewers and settings. Only the owner changes admin
 msgstr "管理员可管理成员、查看者和空间设置。只有所有者可以任免管理员。"
 
 #: src/components/ai/advanced.tsx
+#: src/components/labels/sheet-editor.tsx
 msgid "Advanced"
 msgstr "高级"
 
@@ -4886,6 +4911,7 @@ msgstr "导入物品的别名"
 #: src/components/filters/views.tsx
 #: src/components/home/recent-activity.tsx
 #: src/components/inbox/inbox-list.tsx
+#: src/components/labels/batch-builder.tsx
 #: src/components/reports/print-sheet.tsx
 #: src/components/vehicles/overview.tsx
 #: src/graph/floors-3d.tsx
@@ -5365,6 +5391,10 @@ msgstr "扶手椅"
 #: src/map/map-view.tsx
 msgid "Arrange"
 msgstr "调整布局"
+
+#: src/components/home/floor-plan.tsx
+msgid "Arrange the map"
+msgstr "调整地图布局"
 
 #: src/map/map-view.tsx
 msgid "Arrange tool"
@@ -5978,6 +6008,10 @@ msgstr "自行车"
 msgid "Bistro set"
 msgstr "休闲小桌椅"
 
+#: src/components/labels/label-look-choice.tsx
+msgid "Blank"
+msgstr "空白"
+
 #: src/components/capture/recognised.tsx
 #: src/components/scan/claim-sheet.tsx
 #: src/components/things/move-scan.tsx
@@ -6151,11 +6185,19 @@ msgstr "内有箱子，尚未打开"
 msgid "Box unpacked"
 msgstr "箱子已拆箱"
 
+#: src/components/display-prefs.tsx
+msgid "Box-first layout on phones"
+msgstr "手机上箱子优先的布局"
+
 #: src/components/moving/move-screen.tsx
 #: src/graph/graph-view.tsx
 #: src/routes/gallery.tsx
 msgid "Boxes"
 msgstr "收纳箱"
+
+#: src/components/labels/batch-builder.tsx
+msgid "Boxes and loose things"
+msgstr "收纳箱和散放物品"
 
 #: src/components/vehicles/starter-schedules.tsx
 msgid "Brake fluid"
@@ -6813,6 +6855,7 @@ msgstr "居中"
 
 #: src/assistant/confirm-card.tsx
 #: src/components/ai/caps.tsx
+#: src/components/labels/stock-picker.tsx
 #: src/components/moving/box-screen.tsx
 #: src/components/places/place-size.tsx
 #: src/components/places/rack.tsx
@@ -7365,6 +7408,10 @@ msgstr "请设置 6 至 12 位数字的 PIN 码。"
 msgid "Choose a place"
 msgstr "选择位置"
 
+#: src/components/labels/sheet-editor.tsx
+msgid "Choose a preset"
+msgstr "选择预设"
+
 #: src/components/moving/box-write.tsx
 msgid "Choose a room"
 msgstr "选择房间"
@@ -7406,6 +7453,10 @@ msgstr "选择其他服务商"
 #: src/components/places/compartments.tsx
 msgid "Choose compartments side by side to merge them, or one merged compartment to split it again."
 msgstr "选择相邻的分格进行合并，或选择一个已合并的分格将其重新拆分。"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Choose fewer columns or rows."
+msgstr "请减少列数或行数。"
 
 #: src/components/hints/hint-copy.ts
 msgid "Choose how reminders reach you: in Kept, by email, push or a channel."
@@ -9689,6 +9740,7 @@ msgid "Destroyed"
 msgstr "已损毁"
 
 #: src/map/map-view.tsx
+#: src/map/phone.tsx
 msgid "Detailed models"
 msgstr "精细模型"
 
@@ -9927,6 +9979,7 @@ msgstr "磁盘"
 #: src/components/inbox/claim-item.tsx
 #: src/components/inbox/sync-drop-item.tsx
 #: src/components/sync-status.tsx
+#: src/map/phone.tsx
 #: src/pwa/insecure-banner.tsx
 msgid "Dismiss"
 msgstr "忽略"
@@ -10047,6 +10100,7 @@ msgstr "不导入"
 #: src/components/import/archive-run.tsx
 #: src/components/import/stepper.tsx
 #: src/components/inbox/room-review.tsx
+#: src/components/labels/stock-picker.tsx
 #: src/components/moving/labels.ts
 #: src/components/moving/moves-screen.tsx
 #: src/components/notifications/notification-row.tsx
@@ -10227,6 +10281,10 @@ msgid "Drag a place, or move it up or down. Back to A to Z keeps this order for 
 msgstr "拖动位置，或将其上移或下移。恢复按名称排序后，下次仍会保留此顺序。"
 
 #: src/map/map-view.tsx
+msgid "Drag a thing to move it. Tap a room, then drag it, or drag its amber corner to resize it."
+msgstr "拖动物品即可移动。点按房间后拖动可移动房间，拖动其琥珀色角点可调整大小。"
+
+#: src/map/map-view.tsx
 msgid "Drag anything to move it. Drop small things on a counter, desk, shelf or box; wall things go on the nearest wall. To move a room, hold its floor, then drag. Drag its amber corner to resize it."
 msgstr "拖动任意元素即可移动。将小件物品放到台面、书桌、货架或箱子上；壁挂物品会自动吸附到最近的墙面。要移动房间，请按住地面拖动；拖动琥珀色角点可调整房间大小。"
 
@@ -10290,7 +10348,6 @@ msgstr "双屏显示器支架"
 #: src/components/schedules/labels.tsx
 #: src/components/vehicles/list.tsx
 #: src/map/card.tsx
-#: src/map/map-view.tsx
 #: src/routes/_app/lending.tsx
 #: src/routes/_app/schedules.tsx
 msgid "Due"
@@ -10452,6 +10509,18 @@ msgstr "每件物品均保留各自记录。已借出或维修中的物品将留
 msgid "Each label or nameplate photo"
 msgstr "每张标签或铭牌照片"
 
+#: src/components/labels/sheet-editor.tsx
+msgid "Each label: {each}, {margin} margin"
+msgstr "每张标签：{each}，边距 {margin}"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Each label: {each}, from your own figures"
+msgstr "每张标签：{each}，按你自己的数值"
+
+#: src/components/labels/start-cell.tsx
+msgid "Each label: blank"
+msgstr "每张标签：空白"
+
 #: src/components/labels/start-cell.tsx
 msgid "Each label: QR code and short ID"
 msgstr "每张标签：二维码与短 ID"
@@ -10461,8 +10530,16 @@ msgid "Each label: QR code and short ID. The codes are made when you print."
 msgstr "每张标签包含二维码和短 ID。编码在打印时生成。"
 
 #: src/components/labels/start-cell.tsx
+msgid "Each label: QR code only, the rest free for handwriting"
+msgstr "每张标签：仅二维码，其余部分留空供手写"
+
+#: src/components/labels/start-cell.tsx
 msgid "Each label: QR code, name, where it is and short ID"
 msgstr "每张标签包含二维码、名称、所在位置和短 ID"
+
+#: src/components/labels/start-cell.tsx
+msgid "Each label: short ID only, the rest free for handwriting"
+msgstr "每张标签：仅短 ID，其余部分留空供手写"
 
 #: src/components/admin/embeddings-source.tsx
 msgid "Each location's AI"
@@ -10823,6 +10900,10 @@ msgstr "结束于"
 msgid "Enough"
 msgstr "充足"
 
+#: src/components/labels/sheet-editor.tsx
+msgid "Enter 1 or more."
+msgstr "请输入 1 或更大的数。"
+
 #: src/routes/signin/two-factor.tsx
 msgid "Enter a backup code."
 msgstr "输入备用恢复码。"
@@ -10962,6 +11043,10 @@ msgstr "请输入 6 位数字。"
 #: src/routes/signin/two-factor.tsx
 msgid "Enter the 6-digit code from your authenticator app."
 msgstr "输入身份验证器应用中的 6 位数字验证码。"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Enter the columns and rows to lay out the labels."
+msgstr "输入列数和行数以排列标签。"
 
 #: src/components/notifications/settings/channels.tsx
 #: src/components/webhooks/edit.tsx
@@ -11247,6 +11332,10 @@ msgstr "所有人的"
 #: src/components/inbox/inbox-list.tsx
 msgid "Everyone's, {0}"
 msgstr "所有人的，{0}"
+
+#: src/components/labels/label-look-choice.tsx
+msgid "Everything"
+msgstr "全部"
 
 #: src/components/app-shell.tsx
 #: src/components/hints/hint-copy.ts
@@ -11733,6 +11822,7 @@ msgstr "筛选条件"
 msgid "Filters in use"
 msgstr "已启用的筛选条件"
 
+#: src/components/app-shell.tsx
 #: src/components/scan/manual-code.tsx
 msgid "Find"
 msgstr "查找"
@@ -11990,6 +12080,7 @@ msgstr "问题修复与小改进"
 msgid "Flood"
 msgstr "水灾"
 
+#: src/components/home/floor-plan.tsx
 #: src/components/places/labels.ts
 #: src/graph/floors-3d.tsx
 #: src/lib/labels.ts
@@ -12068,6 +12159,10 @@ msgstr "针对 <0>{incidentName}</0>"
 #: src/components/reports/claim-pack.tsx
 msgid "For <0>{what}</0>"
 msgstr "用于 <0>{what}</0>"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "for 20 L Euroboxes"
+msgstr "适用于 20 L 欧标箱"
 
 #: src/routes/_app/settings.location.$id.members.tsx
 msgid "For a child or a parent with no email: they sign in with a username. You can reset their password later; they can add an email to take it over."
@@ -12496,6 +12591,10 @@ msgstr "加满"
 #: src/components/whats-new-card.tsx
 msgid "Full release notes"
 msgstr "完整发布说明"
+
+#: src/map/map-view.tsx
+msgid "Full screen"
+msgstr "全屏"
 
 #: src/assistant/confirm-card.tsx
 #: src/components/fuel/log-fuel-sheet.tsx
@@ -15345,6 +15444,7 @@ msgstr "升"
 #: src/components/scan/label-link.tsx
 #: src/components/scan/outcome-sheet.tsx
 #: src/components/things/action-menu.tsx
+#: src/components/things/thing-screen.tsx
 #: src/routes/_app/p.$id.tsx
 msgid "Label"
 msgstr "标签"
@@ -15745,6 +15845,10 @@ msgstr "最新："
 msgid "Latitude"
 msgstr "纬度"
 
+#: src/components/labels/sheet-editor.tsx
+msgid "Lay out automatically"
+msgstr "自动排列"
+
 #: src/components/filters/display.tsx
 #: src/map/remembered.tsx
 msgid "Layout"
@@ -15781,6 +15885,10 @@ msgstr "退出 {name}？"
 #: src/components/connections/token-create.tsx
 msgid "Leave empty to keep it until you revoke it."
 msgstr "留空则保持有效，直至你手动撤销。"
+
+#: src/map/map-view.tsx
+msgid "Leave full screen"
+msgstr "退出全屏"
 
 #: src/components/sheet/bulk.tsx
 msgid "Leave it empty to clear it."
@@ -15895,7 +16003,6 @@ msgid "Length"
 msgstr "长度"
 
 #: src/components/history/labels.ts
-#: src/map/map-view.tsx
 #: src/routes/gallery.tsx
 msgid "Lent"
 msgstr "已借出"
@@ -15979,6 +16086,7 @@ msgid "Let anyone with the address create an account"
 msgstr "允许任何访问此地址的人创建账号"
 
 #: src/components/labels/label-setup.tsx
+#: src/components/labels/sheet-editor.tsx
 msgid "Letter"
 msgstr "Letter"
 
@@ -16014,6 +16122,10 @@ msgstr "终身"
 #: src/components/display-prefs.tsx
 msgid "Light"
 msgstr "浅色"
+
+#: src/components/labels/stock-picker.tsx
+msgid "Light grey dotted lines around each label, to cut plain paper by hand. Remembered on this browser."
+msgstr "在每张标签周围打印浅灰色点线，便于手工裁剪普通纸。此选择会保存在此浏览器中。"
 
 #: src/components/registries/field-sheet.tsx
 msgid "Like a MAC address for Wi-Fi and one for Ethernet."
@@ -16707,7 +16819,6 @@ msgstr "找不到日志了？可使用 <0>kept admin setup-code</0> 重新生成
 
 #: src/components/consumables/stock-list.tsx
 #: src/components/consumables/stock.household.tsx
-#: src/map/map-view.tsx
 msgid "Low"
 msgstr "偏低"
 
@@ -17672,6 +17783,8 @@ msgstr "以整数表示的月数，例如 24。"
 #: src/components/inbox/overflow-actions.tsx
 #: src/components/label-webhook/print-dialog.tsx
 #: src/components/labels/batch-builder.tsx
+#: src/map/map-view.tsx
+#: src/map/phone.tsx
 #: src/routes/_app/more.tsx
 msgid "More"
 msgstr "更多"
@@ -19554,6 +19667,7 @@ msgstr "尚未测量"
 msgid "Not now"
 msgstr "暂不"
 
+#: src/components/home/floor-plan.tsx
 #: src/map/map-view.tsx
 msgid "Not on a floor"
 msgstr "不在任何楼层"
@@ -19561,6 +19675,10 @@ msgstr "不在任何楼层"
 #: src/map/put-on.tsx
 msgid "Not on the map yet"
 msgstr "尚未添加到地图"
+
+#: src/components/home/floor-plan.tsx
+msgid "Not on the plan yet:"
+msgstr "尚未添加到平面图："
 
 #: src/components/boxcheck/box-check-screen.tsx
 #: src/components/places/offline-pages.tsx
@@ -19913,6 +20031,10 @@ msgstr "此手机上暂无离线数据。请在联网时打开一次 Kept 以同
 #: src/components/ops/status-tiles.tsx
 msgid "Nothing on this server is backed up. Choose where backups go (another disk, an S3 bucket or an SFTP server) and a password in Backups."
 msgstr "此服务器尚未配置备份。请在“备份”中选择备份目标位置（另一块磁盘、S3 存储桶或 SFTP 服务器）并设置密码。"
+
+#: src/components/labels/label-look-choice.tsx
+msgid "Nothing printed: empty labels to fill in by hand."
+msgstr "不打印任何内容：空白标签，供手写填写。"
 
 #: src/routes/_app/expiring.tsx
 msgid "Nothing runs out soon"
@@ -20686,6 +20808,10 @@ msgstr "只有 {who} 所属空间的所有者，或创建该账号且目前仍�
 msgid "Only the owner of a location sets its secret policies."
 msgstr "只有空间的拥有者才能设置其私密策略。"
 
+#: src/components/labels/label-look-choice.tsx
+msgid "Only the QR code; the rest stays free for handwriting."
+msgstr "仅二维码；其余部分留空，供手写。"
+
 #: src/components/vehicles/change-unit.tsx
 msgid "Only the unit's name changes. The readings stay as they are."
 msgstr "仅更改单位名称，已有读数保持不变。"
@@ -20908,6 +21034,7 @@ msgstr "请在此设备上打开链接。没收到邮件？请检查垃圾邮件
 msgid "Open the location"
 msgstr "打开空间"
 
+#: src/components/home/floor-plan.tsx
 #: src/components/import/archive-run.tsx
 msgid "Open the map"
 msgstr "打开平面图"
@@ -21146,6 +21273,10 @@ msgstr "或在「标签」模式下拍摄其注册卡"
 msgid "Or search"
 msgstr "或搜索"
 
+#: src/components/labels/batch-builder.tsx
+msgid "Or tick them all to print them together."
+msgstr "或全部勾选，一起打印。"
+
 #: src/components/tags/palette.ts
 msgid "Orange"
 msgstr "橙色"
@@ -21219,6 +21350,7 @@ msgid "Other providers work as well: OpenAI, Anthropic, Google, OpenRouter, or y
 msgstr "其他服务商同样适用：OpenAI、Anthropic、Google、OpenRouter，或你自己的 OpenAI 兼容服务器。直接粘贴密钥，或在「高级」中选择对应服务商。"
 
 #: src/components/labels/label-setup.tsx
+#: src/components/labels/sheet-editor.tsx
 msgid "Other size"
 msgstr "其他尺寸"
 
@@ -22157,6 +22289,7 @@ msgstr "置顶视图"
 #: src/components/hints/hint-copy.ts
 #: src/graph/graph-view.tsx
 #: src/map/map-view.tsx
+#: src/map/phone.tsx
 msgid "Pins"
 msgstr "图钉"
 
@@ -22519,6 +22652,10 @@ msgstr "打印测试页"
 #: src/routes/gallery.tsx
 msgid "Print again"
 msgstr "重新打印"
+
+#: src/components/labels/stock-picker.tsx
+msgid "Print cut lines"
+msgstr "打印裁切线"
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Print goes back to the browser's print dialog for everyone here. The saved secret is deleted."
@@ -22958,6 +23095,10 @@ msgstr "放回原处与其他物品一起"
 msgid "QR code and short ID"
 msgstr "二维码和短 ID"
 
+#: src/components/labels/label-look-choice.tsx
+msgid "QR code and writing space"
+msgstr "二维码和书写空间"
+
 #: src/routes/_app/settings.location.$id.invite.tsx
 msgid "QR code for the invite link"
 msgstr "邀请链接二维码"
@@ -22970,6 +23111,10 @@ msgstr "供身份验证器应用扫描的二维码"
 #: src/components/labels/stock-picker.tsx
 msgid "QR code, short ID, name and place"
 msgstr "二维码、短 ID、名称和位置"
+
+#: src/components/labels/label-look-choice.tsx
+msgid "QR code, short ID, name and place, as usual."
+msgstr "二维码、短 ID、名称和位置，与平常一样。"
 
 #: src/components/reports/print-sheet.tsx
 msgid "QR codes"
@@ -24275,6 +24420,10 @@ msgstr "已解决 {0}"
 msgid "Resolved {resolvedAt}"
 msgstr "已于 {resolvedAt} 解决"
 
+#: src/components/labels/batch-builder.tsx
+msgid "Rest of sheet ({remainingText})"
+msgstr "整张剩余部分（{remainingText}）"
+
 #: src/components/import/archive-step.tsx
 msgid "Restart Homebox and export again: v0.26 exports once each time it starts. v0.27.0 doesn't have this limit."
 msgstr "请重启 Homebox 后再次导出：v0.26 每次启动仅支持导出一次。v0.27.0 没有此限制。"
@@ -24621,6 +24770,10 @@ msgstr "{fromName} 的房间"
 #: src/graph/floors-3d.tsx
 msgid "Rooms on no floor"
 msgstr "未归属楼层的房间"
+
+#: src/components/display-prefs.tsx
+msgid "Rooms, shelves and boxes come first; buttons and reports follow further down."
+msgstr "房间、层架和箱子排在最前，按钮和报告排在下方。"
 
 #: src/map/labels.ts
 msgid "Router"
@@ -25077,6 +25230,7 @@ msgstr "根据平面图的比例尺换算"
 msgid "Scaled {x} % across, {y} % down"
 msgstr "横向缩放 {x} %，纵向缩放 {y} %"
 
+#: src/components/app-shell.tsx
 #: src/components/hints/hint-copy.ts
 #: src/components/scan-button.tsx
 #: src/components/scan/scan-screen.tsx
@@ -26368,6 +26522,10 @@ msgstr "第 {n} 页，共 {total} 页"
 #: src/components/labels/start-cell.tsx
 msgid "Sheet preview"
 msgstr "打印页预览"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Sheet size"
+msgstr "纸张尺寸"
 
 #: src/components/history/labels.ts
 msgid "Sheet template added"
@@ -28640,6 +28798,14 @@ msgstr "实际打印的标签：{0}"
 msgid "The label wasn't sent"
 msgstr "标签未发送"
 
+#: src/components/labels/sheet-editor.tsx
+msgid "The labels don't fit the sheet"
+msgstr "标签放不下这张纸"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "The labels don't fit the sheet. Choose fewer columns or rows."
+msgstr "标签放不下这张纸。请减少列数或行数。"
+
 #: src/components/mailin/mailbox-settings.tsx
 msgid "The last check failed"
 msgstr "上次检查失败"
@@ -30228,6 +30394,10 @@ msgstr "待确认：{list}"
 #: src/components/fuel/log-fuel-sheet.tsx
 msgid "To full"
 msgstr "充满"
+
+#: src/components/labels/batch-builder.tsx
+msgid "To leave some out, tick at most {maxListed}"
+msgstr "如需排除部分标签，最多勾选 {maxListed} 个"
 
 #: src/components/sign-in-methods.tsx
 msgid "To link one, go to <0/>: outside sign-ins come back to that address."
@@ -32391,6 +32561,10 @@ msgstr "文件可包含的内容"
 msgid "What the import will do"
 msgstr "导入将执行以下操作"
 
+#: src/components/labels/label-look-choice.tsx
+msgid "What the label shows"
+msgstr "标签显示的内容"
+
 #: src/components/vehicles/change-unit.tsx
 msgid "What to change"
 msgstr "要更改的内容"
@@ -32688,6 +32862,10 @@ msgstr "保留哪一个？"
 #: src/components/capture/room-grid.tsx
 msgid "Which room are you in?"
 msgstr "你在哪个房间？"
+
+#: src/components/labels/batch-builder.tsx
+msgid "Which things"
+msgstr "哪些物品"
 
 #: src/components/vehicles/starter-schedules.tsx
 msgid "Whichever comes first. These are common defaults, not your maker's advice: check the handbook and edit them to match."

@@ -68,10 +68,12 @@ describe('capture navigation', () => {
   it('Scan is in the header on Home and Search, and nowhere else', async () => {
     const { user, router } = await renderApp('/');
     await findHeading('Home');
-    await user.click(screen.getByRole('link', { name: 'Scan' }));
+    // The header's own; the phone's bottom bar has Scan on every page (phone-chrome.test.tsx).
+    const inPage = () => within(screen.getByRole('main'));
+    await user.click(inPage().getByRole('link', { name: 'Scan' }));
     await waitFor(() => expect(pathOf(router)).toBe('/scan'));
     expect(await findHeading('Scan')).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Scan' })).toBeNull();
+    expect(inPage().queryByRole('link', { name: 'Scan' })).toBeNull();
   });
 
   it('More (and the sidebar) list Labels and Help as links', async () => {

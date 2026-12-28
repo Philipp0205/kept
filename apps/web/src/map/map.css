@@ -868,6 +868,158 @@ fieldset.kmap-floors {
     max-width: calc(100% - 8px);
   }
 }
+/* On a phone (map-view.tsx adds the classes below the app's 768 px line; Try the map on the docs
+   site, which shares this sheet, has neither): one solid bar along the top, the tools under it, the
+   floor and view buttons along the bottom, and the rest behind More. */
+.kmap-phone .kmap-stack {
+  padding-block: 0 8px;
+  padding-inline: 0;
+}
+.kmap-phone .kmap-stack > .kmap-bar {
+  margin-inline: 0;
+  padding: 6px 8px;
+  flex-wrap: nowrap;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  pointer-events: auto;
+}
+.kmap-phone .kmap-bar .kmap-btn {
+  min-height: 44px;
+  flex: none;
+}
+.kmap-phone .kmap-bar .kmap-icon {
+  width: 44px;
+  padding: 0;
+  justify-content: center;
+  font-size: 20px;
+}
+.kmap-phone .kmap-crumb {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 4px;
+  gap: 0 6px;
+  border: 0;
+  background: none;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.kmap-phone .kmap-crumb button {
+  min-width: 0;
+  min-height: 28px;
+  text-align: start;
+}
+.kmap-phone .kmap-stack > .kmap-tools {
+  align-self: stretch;
+  max-width: none;
+  margin-inline: 8px;
+  pointer-events: none;
+}
+.kmap-phone .kmap-tools > * {
+  pointer-events: auto;
+}
+/* 3D or Plan at the end of the tools' row, alone or beside them. */
+.kmap-phone .kmap-tools > [data-tour="map-view"] {
+  margin-inline-start: auto;
+}
+.kmap-phone .kmap-tools .kmap-seg button {
+  min-height: 38px;
+}
+.kmap-phone .kmap-switch {
+  padding-inline: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.kmap-note {
+  display: flex;
+  align-items: start;
+  gap: 4px;
+  margin-inline: 8px;
+  padding-block: 8px;
+  padding-inline: 10px 0;
+  font: 13px / 1.4 var(--sans);
+  color: var(--ink-2);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+  pointer-events: auto;
+}
+.kmap-note > button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin-block: -8px;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.kmap-phone .kmap-tools > .kmap-hint {
+  flex: 1 1 100%;
+  max-width: none;
+  margin-inline: 0;
+}
+/* Why a room stopped is said with its card open too: a selected room is dragged with it open. */
+.kmap-phone .kmap-stage[data-card="true"] .kmap-stop {
+  display: block;
+}
+.kmap-phone .kmap-panel {
+  margin-inline: 8px;
+  overscroll-behavior: contain;
+}
+.kmap-phone .kmap-ctl {
+  top: auto;
+  bottom: 12px;
+  inset-inline: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.kmap-phone .kmap-floors {
+  display: flex;
+  margin: 0;
+}
+.kmap-phone .kmap-floors button {
+  order: var(--o);
+}
+.kmap-phone .kmap-floors button + button {
+  border-top: 0;
+  border-inline-start: 1px solid var(--line);
+}
+.kmap-phone .kmap-stage[data-card="true"] .kmap-ctl {
+  display: none;
+}
+/* Full screen, over the top bar and the tab bar (z-30) and under the sheets (z-50), as Capture is. */
+.kmap-full .kmap-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  height: auto;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+}
+.kmap-full .kmap-stack {
+  padding-bottom: calc(8px + env(safe-area-inset-bottom));
+}
+.kmap-full .kmap-stack > .kmap-bar {
+  padding-top: calc(6px + env(safe-area-inset-top));
+}
+.kmap-full .kmap-ctl {
+  bottom: calc(12px + env(safe-area-inset-bottom));
+}
+/* Arranging, a room's card holds its kind, floor and size: it scrolls, and the map keeps half. */
+.kmap-full .kmap-stage[data-arranging="true"] .kmap-panel {
+  max-height: 42%;
+}
+/* The page behind a full-screen map stays where it was. */
+:root:has(.kmap-full) {
+  overflow: hidden;
+}
 /* Below the map: what's in the location. */
 .kmap-grid {
   display: grid;
