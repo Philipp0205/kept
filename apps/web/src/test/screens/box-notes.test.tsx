@@ -45,6 +45,23 @@ function box3(notes: string | null, { tracked = false } = {}): MockState {
   return state;
 }
 
+/** Box 3 as the server has it. */
+function stored(state: MockState) {
+  const box = state.inventory.things.find((x) => x.id === T.box3);
+  if (!box) throw new Error('fixture');
+  return box;
+}
+
+const versionOf = (state: MockState) => stored(state).rowVersion;
+
+/** The same home, for someone who may only look. */
+function asViewer(state: MockState): MockState {
+  const home = state.locations.find((l) => l.id === IDS.home);
+  if (!home) throw new Error('fixture');
+  home.role = 'viewer';
+  return state;
+}
+
 /** The section under the "Contents" heading; from `md` the tab's own h2 has the name too. */
 async function contents() {
   const headings = await screen.findAllByRole('heading', { name: 'Contents', level: 2 });
@@ -114,31 +131,134 @@ describe("a box's page", () => {
     expect(within(details).getByText('old chargers')).toBeInTheDocument();
   });
 
-  it('Edit there opens the form that holds the notes, and goes to it on a phone', async () => {
-    // jsdom has no scrollIntoView.
-    const scrolled: string[] = [];
-    Element.prototype.scrollIntoView = function (this: Element) {
-      scrolled.push(this.id);
-    };
-    try {
-      const { user } = await renderApp(`/t/${T.box3}`, { state: box3(NOTES) });
-      await findHeading('Box 3');
-      await user.click(within(await contents()).getByRole('button', { name: 'Edit' }));
-      const form = await screen.findByRole('form', { name: 'Edit Box 3' });
-      expect(within(form).getByRole('textbox', { name: 'Notes' })).toHaveValue(NOTES);
-      expect(scrolled).toContain('thing-overview');
-      expect(within(await contents()).queryByRole('button', { name: 'Edit' })).toBeNull();
-    } finally {
-      Reflect.deleteProperty(Element.prototype, 'scrollIntoView');
-    }
+  it('Edit there opens the notes in place, not the whole form, and saves them', async () => {
+    const { user, mock } = await renderApp(`/t/${T.box3}`, { state: box3(NOTES) });
+    await findHeading('Box 3');
+    const section = await contents();
+    const version = versionOf(mock.state);
+    await user.click(within(section).getByRole('button', { name: 'Edit' }));
+    const field = within(section).getByRole('textbox', { name: 'Notes' });
+    expect(field).toHaveValue(NOTES);
+    expect(field).toHaveFocus();
+    expect(screen.queryByRole('form', { name: 'Edit Box 3' })).toBeNull();
+    await user.clear(field);
+    await user.type(field, '  Phone chargers ');
+    await user.click(within(section).getByRole('button', { name: 'Save' }));
+    expect(await within(section).findByText('Phone chargers')).toBeInTheDocument();
+    expect(within(section).queryByRole('textbox')).toBeNull();
+    const call = mock.lastCall('PATCH', inventoryPaths.thing(T.box3));
+    expect(call?.body).toEqual({ notes: 'Phone chargers' });
+    expect(call?.headers['if-match']).toBe(String(version));
+    // The usual Undo puts the old ones back.
+    const toasts = screen.getByRole('region', { name: 'Notifications' });
+    await user.click(await within(toasts).findByRole('button', { name: 'Undo' }));
+    expect(await within(section).findByText('old chargers')).toBeInTheDocument();
+  });
+
+  it('Add notes in an empty box writes them in place, then shows them as What’s inside', async () => {
+    const { user, mock } = await renderApp(`/t/${T.box3}`, { state: box3(null) });
+    await findHeading('Box 3');
+    const section = await contents();
+    await user.click(await within(section).findByRole('button', { name: 'Add notes' }));
+    const field = within(section).getByRole('textbox', { name: 'Notes' });
+    expect(field).toHaveValue('');
+    expect(field).toHaveFocus();
+    await user.type(field, 'Polo shirts');
+    await user.click(within(section).getByRole('button', { name: 'Save' }));
+    expect(
+      await within(section).findByRole('heading', { name: "What's inside" }),
+    ).toBeInTheDocument();
+    expect(within(section).getByText('Polo shirts')).toBeInTheDocument();
+    expect(mock.lastCall('PATCH', inventoryPaths.thing(T.box3))?.body).toEqual({
+      notes: 'Polo shirts',
+    });
+  });
+
+  it('notes cleared there are none, and the box is empty again', async () => {
+    const { user, mock } = await renderApp(`/t/${T.box3}`, { state: box3(NOTES) });
+    await findHeading('Box 3');
+    const section = await contents();
+    await user.click(within(section).getByRole('button', { name: 'Edit' }));
+    const field = within(section).getByRole('textbox', { name: 'Notes' });
+    await user.clear(field);
+    await user.type(field, '  ');
+    await user.click(within(section).getByRole('button', { name: 'Save' }));
+    expect(await within(section).findByText('Box 3 is empty')).toBeInTheDocument();
+    expect(mock.lastCall('PATCH', inventoryPaths.thing(T.box3))?.body).toEqual({ notes: null });
+  });
+
+  it('Cancel there leaves the notes as they were and sends nothing', async () => {
+    const { user, mock } = await renderApp(`/t/${T.box3}`, { state: box3(NOTES) });
+    await findHeading('Box 3');
+    const section = await contents();
+    await user.click(within(section).getByRole('button', { name: 'Edit' }));
+    await user.type(within(section).getByRole('textbox', { name: 'Notes' }), ' and more');
+    await user.click(within(section).getByRole('button', { name: 'Cancel' }));
+    expect(within(section).queryByRole('textbox')).toBeNull();
+    expect(within(section).getByText('old chargers')).toBeInTheDocument();
+    expect(mock.calls.filter((c) => c.method === 'PATCH')).toEqual([]);
+    // Opened again, it starts from the notes, not from what was dropped.
+    await user.click(within(section).getByRole('button', { name: 'Edit' }));
+    expect(within(section).getByRole('textbox', { name: 'Notes' })).toHaveValue(NOTES);
+  });
+
+  it('a change to something else in the box meanwhile does not stop the notes', async () => {
+    const { user, mock } = await renderApp(`/t/${T.box3}`, { state: box3(NOTES) });
+    await findHeading('Box 3');
+    const section = await contents();
+    await user.click(within(section).getByRole('button', { name: 'Edit' }));
+    const box = stored(mock.state);
+    box.colour = 'Red';
+    box.rowVersion += 1;
+    await user.type(within(section).getByRole('textbox', { name: 'Notes' }), '!');
+    await user.click(within(section).getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(within(section).queryByRole('textbox')).toBeNull());
+    expect(stored(mock.state)).toMatchObject({ notes: `${NOTES}!`, colour: 'Red' });
+  });
+
+  it('says it couldn’t save over notes someone else changed, and keeps what was typed', async () => {
+    const { user, mock } = await renderApp(`/t/${T.box3}`, { state: box3(NOTES) });
+    await findHeading('Box 3');
+    const section = await contents();
+    await user.click(within(section).getByRole('button', { name: 'Edit' }));
+    const box = stored(mock.state);
+    box.notes = 'Theirs';
+    box.rowVersion += 1;
+    await user.type(within(section).getByRole('textbox', { name: 'Notes' }), '!');
+    await user.click(within(section).getByRole('button', { name: 'Save' }));
+    expect(await screen.findByText("Couldn't save")).toBeInTheDocument();
+    expect(within(section).getByRole('textbox', { name: 'Notes' })).toHaveValue(`${NOTES}!`);
+    expect(stored(mock.state).notes).toBe('Theirs');
+  });
+
+  it.each([
+    ['notes', NOTES],
+    ['no notes', null],
+  ])('with %s, opening the whole form closes the editor there', async (_, notes) => {
+    const { user } = await renderApp(`/t/${T.box3}`, { state: box3(notes) });
+    await findHeading('Box 3');
+    const section = await contents();
+    await user.click(
+      await within(section).findByRole('button', { name: notes ? 'Edit' : 'Add notes' }),
+    );
+    expect(within(section).getByRole('textbox', { name: 'Notes' })).toBeInTheDocument();
+    const details = screen.getByRole('heading', { name: 'Details' }).closest('section');
+    await user.click(within(details as HTMLElement).getByRole('button', { name: 'Edit' }));
+    expect(await screen.findByRole('form', { name: 'Edit Box 3' })).toBeInTheDocument();
+    expect(screen.getAllByRole('textbox', { name: 'Notes' })).toHaveLength(1);
+    expect(within(section).queryByRole('button', { name: /^(Edit|Add notes)$/ })).toBeNull();
+  });
+
+  it('a viewer of an empty box has no Add notes', async () => {
+    await renderApp(`/t/${T.box3}`, { state: asViewer(box3(null)) });
+    await findHeading('Box 3');
+    const section = await contents();
+    expect(await within(section).findByText('Box 3 is empty')).toBeInTheDocument();
+    expect(within(section).queryByRole('button', { name: /^(Edit|Add notes)$/ })).toBeNull();
   });
 
   it('a viewer reads them, with no Edit and no Add a thing', async () => {
-    const state = box3(NOTES);
-    const home = state.locations.find((l) => l.id === IDS.home);
-    if (!home) throw new Error('fixture');
-    home.role = 'viewer';
-    await renderApp(`/t/${T.box3}`, { state });
+    await renderApp(`/t/${T.box3}`, { state: asViewer(box3(NOTES)) });
     await findHeading('Box 3');
     const section = await contents();
     expect(within(section).getByText('old chargers')).toBeInTheDocument();

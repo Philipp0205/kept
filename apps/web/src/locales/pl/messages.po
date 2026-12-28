@@ -4343,6 +4343,10 @@ msgstr "Dodaj pozycje lub fakturę"
 msgid "Add more channels"
 msgstr "Dodaj więcej kanałów"
 
+#: src/components/things/contents.tsx
+msgid "Add notes"
+msgstr "Dodaj notatki"
+
 #: src/components/notifications/settings/channels.tsx
 msgid "Add ntfy"
 msgstr "Dodaj ntfy"
@@ -5621,6 +5625,7 @@ msgstr "Co najmniej 8 znaków. Kilka niezwiązanych ze sobą słów łatwo zapam
 
 #: src/components/import/target-step.tsx
 #: src/components/sheet/labels.ts
+#: src/components/things/contents-notes.tsx
 #: src/components/things/edit-form.tsx
 msgid "At most {max} characters."
 msgstr "Maks. liczba znaków: {max}."
@@ -6710,6 +6715,7 @@ msgstr "Dolary kanadyjskie (CAD)"
 #: src/components/templates/place-template-list.tsx
 #: src/components/templates/template-sheet.tsx
 #: src/components/things/bulk-trash.tsx
+#: src/components/things/contents-notes.tsx
 #: src/components/things/create-sheet.tsx
 #: src/components/things/edit-form.tsx
 #: src/components/things/lifecycle-sheet.tsx
@@ -8833,6 +8839,7 @@ msgstr "Nie udało się wyświetlić: {label}"
 msgid "Couldn't revoke it"
 msgstr "Nie udało się unieważnić"
 
+#: src/components/things/contents-notes.tsx
 #: src/components/things/edit-form.tsx
 msgid "Couldn't save"
 msgstr "Nie udało się zapisać"
@@ -19840,6 +19847,7 @@ msgstr "Notatka (opcjonalnie)"
 #: src/components/services/service-sheet.tsx
 #: src/components/sheet/labels.ts
 #: src/components/templates/template-sheet.tsx
+#: src/components/things/contents-notes.tsx
 #: src/components/things/edit-form.tsx
 #: src/components/things/lifecycle-sheet.tsx
 #: src/components/things/overview.tsx
@@ -24986,6 +24994,7 @@ msgstr "Antena satelitarna"
 #: src/components/templates/place-template-list.tsx
 #: src/components/templates/template-sheet.tsx
 #: src/components/things/conflict-sheet.tsx
+#: src/components/things/contents-notes.tsx
 #: src/components/things/edit-form.tsx
 #: src/components/things/lifecycle-sheet.tsx
 #: src/components/things/meters-section.tsx
@@ -25079,6 +25088,7 @@ msgstr "Zapisz widok"
 #: src/components/notifications/settings/notification-settings.tsx
 #: src/components/places/place-fields.tsx
 #: src/components/scan/session/session-screen.tsx
+#: src/components/things/contents-notes.tsx
 #: src/components/things/edit-form.tsx
 #: src/routes/_app/admin.settings.tsx
 #: src/routes/_app/p.$id.tsx

@@ -4343,6 +4343,10 @@ msgstr "Ajouter des lignes ou une facture"
 msgid "Add more channels"
 msgstr "Ajouter d’autres canaux"
 
+#: src/components/things/contents.tsx
+msgid "Add notes"
+msgstr "Ajouter des notes"
+
 #: src/components/notifications/settings/channels.tsx
 msgid "Add ntfy"
 msgstr "Ajouter ntfy"
@@ -5621,6 +5625,7 @@ msgstr "Au moins 8 caractères. Quelques mots sans rapport entre eux sont facile
 
 #: src/components/import/target-step.tsx
 #: src/components/sheet/labels.ts
+#: src/components/things/contents-notes.tsx
 #: src/components/things/edit-form.tsx
 msgid "At most {max} characters."
 msgstr "{max} caractères maximum."
@@ -6710,6 +6715,7 @@ msgstr "Dollars canadiens (CAD)"
 #: src/components/templates/place-template-list.tsx
 #: src/components/templates/template-sheet.tsx
 #: src/components/things/bulk-trash.tsx
+#: src/components/things/contents-notes.tsx
 #: src/components/things/create-sheet.tsx
 #: src/components/things/edit-form.tsx
 #: src/components/things/lifecycle-sheet.tsx
@@ -8833,6 +8839,7 @@ msgstr "Impossible d’afficher {label}"
 msgid "Couldn't revoke it"
 msgstr "Impossible de le révoquer"
 
+#: src/components/things/contents-notes.tsx
 #: src/components/things/edit-form.tsx
 msgid "Couldn't save"
 msgstr "Impossible d’enregistrer"
@@ -19840,6 +19847,7 @@ msgstr "Note (facultatif)"
 #: src/components/services/service-sheet.tsx
 #: src/components/sheet/labels.ts
 #: src/components/templates/template-sheet.tsx
+#: src/components/things/contents-notes.tsx
 #: src/components/things/edit-form.tsx
 #: src/components/things/lifecycle-sheet.tsx
 #: src/components/things/overview.tsx
@@ -24986,6 +24994,7 @@ msgstr "Antenne parabolique"
 #: src/components/templates/place-template-list.tsx
 #: src/components/templates/template-sheet.tsx
 #: src/components/things/conflict-sheet.tsx
+#: src/components/things/contents-notes.tsx
 #: src/components/things/edit-form.tsx
 #: src/components/things/lifecycle-sheet.tsx
 #: src/components/things/meters-section.tsx
@@ -25079,6 +25088,7 @@ msgstr "Enregistrer la vue"
 #: src/components/notifications/settings/notification-settings.tsx
 #: src/components/places/place-fields.tsx
 #: src/components/scan/session/session-screen.tsx
+#: src/components/things/contents-notes.tsx
 #: src/components/things/edit-form.tsx
 #: src/routes/_app/admin.settings.tsx
 #: src/routes/_app/p.$id.tsx

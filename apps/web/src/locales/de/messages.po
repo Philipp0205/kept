@@ -4343,6 +4343,10 @@ msgstr "Positionen oder eine Rechnung hinzufügen"
 msgid "Add more channels"
 msgstr "Weitere Kanäle hinzufügen"
 
+#: src/components/things/contents.tsx
+msgid "Add notes"
+msgstr "Notizen hinzufügen"
+
 #: src/components/notifications/settings/channels.tsx
 msgid "Add ntfy"
 msgstr "ntfy hinzufügen"
@@ -5621,6 +5625,7 @@ msgstr "Mindestens 8 Zeichen. Ein paar zusammenhanglose Wörter sind leicht zu m
 
 #: src/components/import/target-step.tsx
 #: src/components/sheet/labels.ts
+#: src/components/things/contents-notes.tsx
 #: src/components/things/edit-form.tsx
 msgid "At most {max} characters."
 msgstr "Höchstens {max} Zeichen."
@@ -6710,6 +6715,7 @@ msgstr "Kanadische Dollar (CAD)"
 #: src/components/templates/place-template-list.tsx
 #: src/components/templates/template-sheet.tsx
 #: src/components/things/bulk-trash.tsx
+#: src/components/things/contents-notes.tsx
 #: src/components/things/create-sheet.tsx
 #: src/components/things/edit-form.tsx
 #: src/components/things/lifecycle-sheet.tsx
@@ -8833,6 +8839,7 @@ msgstr "{label} konnte nicht angezeigt werden"
 msgid "Couldn't revoke it"
 msgstr "Konnte nicht widerrufen werden"
 
+#: src/components/things/contents-notes.tsx
 #: src/components/things/edit-form.tsx
 msgid "Couldn't save"
 msgstr "Speichern fehlgeschlagen"
@@ -19840,6 +19847,7 @@ msgstr "Notiz (optional)"
 #: src/components/services/service-sheet.tsx
 #: src/components/sheet/labels.ts
 #: src/components/templates/template-sheet.tsx
+#: src/components/things/contents-notes.tsx
 #: src/components/things/edit-form.tsx
 #: src/components/things/lifecycle-sheet.tsx
 #: src/components/things/overview.tsx
@@ -24986,6 +24994,7 @@ msgstr "Satellitenschüssel"
 #: src/components/templates/place-template-list.tsx
 #: src/components/templates/template-sheet.tsx
 #: src/components/things/conflict-sheet.tsx
+#: src/components/things/contents-notes.tsx
 #: src/components/things/edit-form.tsx
 #: src/components/things/lifecycle-sheet.tsx
 #: src/components/things/meters-section.tsx
@@ -25079,6 +25088,7 @@ msgstr "Ansicht speichern"
 #: src/components/notifications/settings/notification-settings.tsx
 #: src/components/places/place-fields.tsx
 #: src/components/scan/session/session-screen.tsx
+#: src/components/things/contents-notes.tsx
 #: src/components/things/edit-form.tsx
 #: src/routes/_app/admin.settings.tsx
 #: src/routes/_app/p.$id.tsx

@@ -4343,6 +4343,10 @@ msgstr "添加明细项或发票"
 msgid "Add more channels"
 msgstr "添加更多渠道"
 
+#: src/components/things/contents.tsx
+msgid "Add notes"
+msgstr "添加备注"
+
 #: src/components/notifications/settings/channels.tsx
 msgid "Add ntfy"
 msgstr "添加 ntfy"
@@ -5621,6 +5625,7 @@ msgstr "至少 8 个字符。几个不相关的词组合起来既安全又好记
 
 #: src/components/import/target-step.tsx
 #: src/components/sheet/labels.ts
+#: src/components/things/contents-notes.tsx
 #: src/components/things/edit-form.tsx
 msgid "At most {max} characters."
 msgstr "最多 {max} 个字符。"
@@ -6710,6 +6715,7 @@ msgstr "加拿大元 (CAD)"
 #: src/components/templates/place-template-list.tsx
 #: src/components/templates/template-sheet.tsx
 #: src/components/things/bulk-trash.tsx
+#: src/components/things/contents-notes.tsx
 #: src/components/things/create-sheet.tsx
 #: src/components/things/edit-form.tsx
 #: src/components/things/lifecycle-sheet.tsx
@@ -8833,6 +8839,7 @@ msgstr "无法显示 {label}"
 msgid "Couldn't revoke it"
 msgstr "无法撤销"
 
+#: src/components/things/contents-notes.tsx
 #: src/components/things/edit-form.tsx
 msgid "Couldn't save"
 msgstr "无法保存"
@@ -19840,6 +19847,7 @@ msgstr "备注（可选）"
 #: src/components/services/service-sheet.tsx
 #: src/components/sheet/labels.ts
 #: src/components/templates/template-sheet.tsx
+#: src/components/things/contents-notes.tsx
 #: src/components/things/edit-form.tsx
 #: src/components/things/lifecycle-sheet.tsx
 #: src/components/things/overview.tsx
@@ -24986,6 +24994,7 @@ msgstr "卫星天线"
 #: src/components/templates/place-template-list.tsx
 #: src/components/templates/template-sheet.tsx
 #: src/components/things/conflict-sheet.tsx
+#: src/components/things/contents-notes.tsx
 #: src/components/things/edit-form.tsx
 #: src/components/things/lifecycle-sheet.tsx
 #: src/components/things/meters-section.tsx
@@ -25079,6 +25088,7 @@ msgstr "保存视图"
 #: src/components/notifications/settings/notification-settings.tsx
 #: src/components/places/place-fields.tsx
 #: src/components/scan/session/session-screen.tsx
+#: src/components/things/contents-notes.tsx
 #: src/components/things/edit-form.tsx
 #: src/routes/_app/admin.settings.tsx
 #: src/routes/_app/p.$id.tsx

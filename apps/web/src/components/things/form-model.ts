@@ -207,6 +207,9 @@ export function splitValues(text: string, numberLocale?: string): string[] {
 
 export type FieldErrors = Record<string, string>;
 
+/** The longest notes the server takes. */
+export const NOTES_MAX = 5000;
+
 export type Messages = {
   nameRequired: string;
   tooLong: (max: number) => string;
@@ -237,7 +240,7 @@ export function validate(
     (q === null || Number.isNaN(q) || q < 0 || !Number.isInteger(q))
   )
     e.quantity = m.quantity;
-  if (to.notes.length > 5000) e.notes = m.tooLong(5000);
+  if (to.notes.length > NOTES_MAX) e.notes = m.tooLong(NOTES_MAX);
   if (to.serial.length > 100) e.serial = m.tooLong(100);
   if (
     to.manualUrl &&
