@@ -135,13 +135,16 @@ async function card(p: CardProps) {
 }
 
 describe('a place’s card on its own page', () => {
-  it('a room’s card links to the room’s page from anywhere else', async () => {
-    await card(props({ type: 'room', id: STUDY }));
-    expect(screen.getByRole('link', { name: 'Open the place' })).toBeInTheDocument();
+  it('a focused room’s card links to the room’s page from anywhere else', async () => {
+    await card(props({ type: 'room', id: STUDY }, { focused: STUDY }));
+    expect(screen.getByRole('link', { name: 'Open the place' })).toHaveAttribute(
+      'href',
+      `/p/${STUDY}`,
+    );
   });
 
   it('a room’s card has no link to the page the map is already on', async () => {
-    await card(props({ type: 'room', id: STUDY }, { here: STUDY }));
+    await card(props({ type: 'room', id: STUDY }, { focused: STUDY, here: STUDY }));
     expect(screen.queryByRole('link', { name: 'Open the place' })).toBeNull();
   });
 

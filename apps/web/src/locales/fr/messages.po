@@ -32675,7 +32675,7 @@ msgstr "Ce qui est dû, prêté ou presque épuisé, compté. Touchez une tuile 
 msgid "What's here"
 msgstr "Ce qu’il y a ici"
 
-#. placeholder {0}: inside.length
+#. placeholder {0}: inside.length + undrawn.length
 #: src/map/card.tsx
 msgid "What’s here, {0}"
 msgstr "Ce qu’il y a ici, {0}"

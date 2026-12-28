@@ -32675,7 +32675,7 @@ msgstr "Was fällig, verliehen oder knapp ist, gezählt. Tippe auf eine Kachel f
 msgid "What's here"
 msgstr "Was hier ist"
 
-#. placeholder {0}: inside.length
+#. placeholder {0}: inside.length + undrawn.length
 #: src/map/card.tsx
 msgid "What’s here, {0}"
 msgstr "Was hier ist, {0}"
