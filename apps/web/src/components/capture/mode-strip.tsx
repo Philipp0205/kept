@@ -6,10 +6,10 @@
  */
 import { CAPTURE_MODES, type CaptureMode } from '@kept/shared';
 import { useLingui } from '@lingui/react/macro';
-import { type RefObject, useLayoutEffect, useRef, useState } from 'react';
+import { useRef } from 'react';
 import { Radio, RadioGroup, useLocale } from 'react-aria-components';
 import { useHint } from '@/components/hints/use-hint';
-import { useCurrentTabInView } from '@/components/link-tabs';
+import { useCurrentTabInView, useEdgeFade } from '@/components/link-tabs';
 
 const KEY = 'kept.capture.mode';
 
@@ -56,40 +56,6 @@ export function useModeNames(): Record<CaptureMode, string> {
   };
 }
 
-/**
- * Fades the edge the strip still scrolls towards, so a mode off-screen can be guessed at. No mask
- * at all while every chip fits. `scrollLeft` counts down from 0 in Arabic, hence the `abs`.
- */
-function useEdgeFade(ref: RefObject<HTMLElement | null>, rtl: boolean): string | undefined {
-  const [before, setBefore] = useState(false);
-  const [after, setAfter] = useState(false);
-  useLayoutEffect(() => {
-    const strip = ref.current;
-    if (!strip) return;
-    const measure = () => {
-      const scrolled = Math.abs(strip.scrollLeft);
-      setBefore(scrolled > 1);
-      setAfter(strip.scrollWidth - strip.clientWidth - scrolled > 1);
-    };
-    measure();
-    strip.addEventListener('scroll', measure, { passive: true });
-    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
-    ro?.observe(strip);
-    // The chips too: a font that loads late widens them, not the strip.
-    for (const chip of strip.children) ro?.observe(chip);
-    return () => {
-      strip.removeEventListener('scroll', measure);
-      ro?.disconnect();
-    };
-  }, [ref]);
-  if (!before && !after) return undefined;
-  const stops = [
-    before ? 'transparent, black 8%' : 'black',
-    after ? 'black 92%, transparent' : 'black',
-  ];
-  return `linear-gradient(to ${rtl ? 'left' : 'right'}, ${stops.join(', ')})`;
-}
-
 export function ModeStrip({
   value,
   onChange,
@@ -102,8 +68,9 @@ export function ModeStrip({
   const strip = useRef<HTMLDivElement>(null);
   useHint('capture.mode_strip', strip);
   // On a narrow phone the row scrolls sideways, with the chosen mode in view.
-  useCurrentTabInView(strip, value);
-  const maskImage = useEdgeFade(strip, useLocale().direction === 'rtl');
+  const rtl = useLocale().direction === 'rtl';
+  useCurrentTabInView(strip, value, rtl);
+  const maskImage = useEdgeFade(strip, rtl, CAPTURE_MODES.length);
   return (
     <RadioGroup
       ref={strip}
