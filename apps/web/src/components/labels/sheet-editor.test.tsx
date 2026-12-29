@@ -137,6 +137,23 @@ describe('SheetEditor: starting from a preset', () => {
   const field = (name: string) => screen.getByRole('textbox', { name }) as HTMLInputElement;
   const picker = () => screen.getByRole('button', { name: /Start from/ });
 
+  it('puts "Start from" after Name and before Sheet size, Columns and Rows', async () => {
+    for (const [isNew, initial] of [
+      [true, EMPTY_SHEET],
+      [false, draftOf(SHEET)],
+    ] as const) {
+      const { unmount } = await open(isNew, initial);
+      const follows = (a: HTMLElement, b: HTMLElement) =>
+        Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+      const start = picker();
+      expect(follows(field('Name'), start)).toBe(true);
+      expect(follows(start, screen.getByRole('button', { name: /Sheet size/ }))).toBe(true);
+      expect(follows(start, field('Columns'))).toBe(true);
+      expect(follows(start, field('Rows'))).toBe(true);
+      unmount();
+    }
+  });
+
   it('fills every figure, and the name when it is empty', async () => {
     const { user, onSave, choose } = await open(true);
     await choose(EUROBOX);
