@@ -312,6 +312,28 @@ export function SheetEditor({
           isInvalid={tried && !named}
         />
         <Select
+          label={t`Start from`}
+          description={t`A common sheet's figures, to adjust to yours.`}
+          items={starters}
+          placeholder={isNew && pageId === 'a4' ? t`An empty A4 sheet` : t`Choose a preset`}
+          selectedKey={chosen}
+          onSelectionChange={(key) => {
+            const starter = starters.find((s) => s.id === key);
+            if (!starter) return;
+            // A name a preset filled in follows the next preset; a typed one stays.
+            const filled = !d.name.trim() || starters.some((s) => s.name === d.name);
+            const name = filled ? starter.name : d.name;
+            setD(draftOf({ ...starter.sheet, name }));
+            setAdvanced(true);
+          }}
+        >
+          {(item) => (
+            <SelectItem id={item.id} textValue={item.title}>
+              {item.title}
+            </SelectItem>
+          )}
+        </Select>
+        <Select
           label={t`Sheet size`}
           items={pages}
           selectedKey={pageId}
@@ -364,28 +386,6 @@ export function SheetEditor({
           </Button>
         ) : null}
         <CutLinesChoice isSelected={lines} onChange={onCutLines} />
-        <Select
-          label={t`Start from`}
-          description={t`A common sheet's figures, to adjust to yours.`}
-          items={starters}
-          placeholder={isNew && pageId === 'a4' ? t`An empty A4 sheet` : t`Choose a preset`}
-          selectedKey={chosen}
-          onSelectionChange={(key) => {
-            const starter = starters.find((s) => s.id === key);
-            if (!starter) return;
-            // A name a preset filled in follows the next preset; a typed one stays.
-            const filled = !d.name.trim() || starters.some((s) => s.name === d.name);
-            const name = filled ? starter.name : d.name;
-            setD(draftOf({ ...starter.sheet, name }));
-            setAdvanced(true);
-          }}
-        >
-          {(item) => (
-            <SelectItem id={item.id} textValue={item.title}>
-              {item.title}
-            </SelectItem>
-          )}
-        </Select>
         <AiDisclosure
           title={<Trans>Advanced</Trans>}
           isExpanded={advanced}
