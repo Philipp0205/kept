@@ -11,6 +11,7 @@ import {
   underIngress,
 } from '@/lib/base-path';
 import { watchSystemTheme } from '@/lib/prefs';
+import { watchChunkErrors } from '@/pwa/chunk-recovery';
 import { captureInstallPrompt } from '@/pwa/install';
 import { registerServiceWorker } from '@/pwa/register';
 import { TRY } from '@/try/flag';
@@ -31,6 +32,8 @@ try {
 // Home Assistant ingress (D273): server paths go under the page's prefix, before anything fetches.
 // Elsewhere a no-op.
 installIngressPrefixing();
+// A lazy chunk gone after a deploy: reload once onto the new version (pwa/chunk-recovery.ts).
+watchChunkErrors();
 
 const queryClient = createQueryClient();
 // Try Kept (D246, try/flag.ts) is served from a static host's sub-path with one index.html: hash
