@@ -152,10 +152,14 @@ msgid "{0, plural, one {# box still to unpack} other {# boxes still to unpack}}"
 msgstr "{0, plural, one {# коробку ще треба розпакувати} few {# коробки ще треба розпакувати} many {# коробок ще треба розпакувати} other {# коробки ще треба розпакувати}}"
 
 #. placeholder {0}: c.total
+#: src/components/moving/moves-screen.tsx
+msgid "{0, plural, one {# box} other {# boxes}}"
+msgstr "{0, plural, one {# коробка} few {# коробки} many {# коробок} other {# коробки}}"
+
 #. placeholder {0}: holds.boxes
 #: src/components/home/floor-plan.tsx
-#: src/components/moving/moves-screen.tsx
 #: src/components/places/walk.tsx
+msgctxt "in a place"
 msgid "{0, plural, one {# box} other {# boxes}}"
 msgstr "{0, plural, one {# коробка} few {# коробки} many {# коробок} other {# коробки}}"
 

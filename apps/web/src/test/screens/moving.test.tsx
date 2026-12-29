@@ -414,6 +414,37 @@ describe('Moving', () => {
     expect(within(sheet).queryByRole('region', { name: 'Printed OK?' })).toBeNull();
   });
 
+  it('counts boxes as Kartons in German, not Kisten as a room does', async () => {
+    const state = seeded();
+    seedMove(state, {
+      id: '01926f00-0000-7000-8000-0000000mv002',
+      locationId: IDS.home,
+      toLocationId: null,
+      name: 'One box',
+      status: 'done',
+      createdBy: { displayName: 'Ibrahim' },
+      createdAt: '2026-10-09T09:00:00Z',
+      finishedAt: '2026-10-09T10:00:00Z',
+      rowVersion: 1,
+      boxes: [
+        {
+          containerId: T.box3,
+          number: 1,
+          state: 'unpacked',
+          stateAt: '2026-10-09T10:00:00Z',
+          stateBy: { displayName: 'Ibrahim' },
+          destinationPlaceId: P.kitchen,
+          rowVersion: 1,
+        },
+      ],
+    });
+    await renderApp('/moving', { state, locale: 'de' });
+    const two = await screen.findByRole('article', { name: 'Spring clear-out' });
+    expect(within(two).getByText(/(^|\s)2 Kartons$/)).toBeInTheDocument();
+    const one = screen.getByRole('article', { name: 'One box' });
+    expect(within(one).getByText(/(^|\s)1 Karton$/)).toBeInTheDocument();
+  });
+
   it('reads right to left in Arabic, with logical CSS only', async () => {
     await renderApp(`/moving/${MOVE}`, { state: seeded(), locale: 'ar' });
     await findHeading('Spring clear-out');

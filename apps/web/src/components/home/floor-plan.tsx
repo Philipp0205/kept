@@ -241,11 +241,15 @@ function RoomLink({
   holds: ReturnType<typeof holdsOf>;
   at: ReturnType<typeof placeIn>;
 }) {
+  const { t } = useLingui();
   const name = usePlaceName()(room);
   const count = !holds
     ? null
     : holds.boxes > 0
-      ? plural(holds.boxes, { one: '# box', other: '# boxes' })
+      ? t({
+          message: plural(holds.boxes, { one: '# box', other: '# boxes' }),
+          context: 'in a place',
+        })
       : plural(holds.things, { one: '# thing', other: '# things' });
   return (
     <Link

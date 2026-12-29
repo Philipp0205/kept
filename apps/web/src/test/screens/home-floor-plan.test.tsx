@@ -124,6 +124,26 @@ describe('Home: the floor plan', () => {
     expect(within(plan).getByRole('link', { name: 'Office, 1 thing' })).toBeInTheDocument();
   });
 
+  it('counts boxes as Kisten in German', async () => {
+    const state = await arranged(ROOMS);
+    const boxes = state.inventory.things.filter((x) => x.locationId === IDS.home).slice(0, 4);
+    expect(boxes).toHaveLength(4);
+    for (const [i, x] of boxes.entries())
+      Object.assign(x, {
+        deletedAt: null,
+        containerId: null,
+        isContainer: true,
+        placeId: i === 0 ? P.office : P.kitchen,
+      });
+    state.inventory.things = boxes;
+    await renderApp('/', { state, locale: 'de' });
+    const plan = await findPlan();
+    const kitchen = await within(plan).findByRole('link', { name: 'Kitchen, 3 Kisten' });
+    expect(kitchen).toHaveTextContent(/3 Kisten$/);
+    const office = within(plan).getByRole('link', { name: 'Office, 1 Kiste' });
+    expect(office).toHaveTextContent(/1 Kiste$/);
+  });
+
   it('counts what is in the places inside a room too', async () => {
     // The Office's own things are none: its Cable box is in the Desk drawer.
     const state = await arranged(ROOMS);

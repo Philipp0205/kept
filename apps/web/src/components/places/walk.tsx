@@ -122,7 +122,7 @@ export function WalkCard({
           <bdi className={cardName}>{nameOf(place)}</bdi>
           <span className="text-small text-ink-2">
             {holds && holds.boxes > 0 ? (
-              <Plural value={holds.boxes} one="# box" other="# boxes" />
+              <Plural context="in a place" value={holds.boxes} one="# box" other="# boxes" />
             ) : holds && holds.things > 0 ? (
               <Plural value={holds.things} one="# thing" other="# things" />
             ) : (
