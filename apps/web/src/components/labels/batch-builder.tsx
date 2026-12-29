@@ -248,7 +248,6 @@ export function BatchBuilder({
   const first = picked[0];
   const maxListed = fmt.num(MAX_LISTED);
   const { title: stockTitle } = stockText(stock);
-  const countText = fmt.num(count);
   const pendingText = plural(pending, {
     one: '# thing was left out: its ID is still pending.',
     other: '# things were left out: their IDs are still pending.',
@@ -285,7 +284,7 @@ export function BatchBuilder({
         ) : (
           <section className="grid gap-2">
             <h2 className="eyebrow m-0">
-              <Trans>Printing {countText}</Trans>
+              {plural(count, { one: 'Printing #', other: 'Printing #' })}
             </h2>
             {choice.offered ? (
               <Segmented<WhichThings>

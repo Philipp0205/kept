@@ -208,7 +208,7 @@ export function OfflineResults({
         <Section
           title={
             <>
-              <Trans>Things</Trans>{' '}
+              <Trans>Things</Trans>
               <span className="font-normal normal-case tracking-normal text-ink-3">
                 {sep()}
                 {f.num(grouped.length)}

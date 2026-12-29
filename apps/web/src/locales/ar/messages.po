@@ -1511,6 +1511,10 @@ msgstr "{count, plural, zero {لا أسعار على أي شيء} one {أسعا�
 msgid "{count, plural, one {Print # label} other {Print # labels}}"
 msgstr "{count, plural, zero {لا ملصقات للطباعة} one {اطبع ملصقًا واحدًا} two {اطبع ملصقين} few {اطبع # ملصقات} many {اطبع # ملصقًا} other {اطبع # ملصق}}"
 
+#: src/components/labels/batch-builder.tsx
+msgid "{count, plural, one {Printing #} other {Printing #}}"
+msgstr "{count, plural, one {طباعة #} other {طباعة #}}"
+
 #: src/components/things/bulk-trash.tsx
 msgid "{count, plural, one {Send # thing to the Trash?} other {Send # things to the Trash?}}"
 msgstr "{count, plural, zero {لا شيء لنقله إلى المهملات؟} one {نقل شيء واحد إلى المهملات؟} two {نقل شيئين إلى المهملات؟} few {نقل # أشياء إلى المهملات؟} many {نقل # شيئًا إلى المهملات؟} other {نقل # شيء إلى المهملات؟}}"
@@ -10533,6 +10537,10 @@ msgstr "كل صورة ملصق أو لوحة بيانات"
 #: src/components/labels/sheet-editor.tsx
 msgid "Each label: {each}, {margin} margin"
 msgstr "كل ملصق: {each}، والهامش {margin}"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Each label: {each}, from the preset"
+msgstr "كل ملصق: {each}، حسب القالب"
 
 #: src/components/labels/sheet-editor.tsx
 msgid "Each label: {each}, from your own figures"
@@ -22827,10 +22835,6 @@ msgstr "حُفظت الطابعة"
 #: src/components/labels/label-setup.tsx
 msgid "Printers"
 msgstr "الطابعات"
-
-#: src/components/labels/batch-builder.tsx
-msgid "Printing {countText}"
-msgstr "طباعة {countText}"
 
 #: src/routes/_app/labels.tsx
 msgid "Printing labels is for members and admins of this location."

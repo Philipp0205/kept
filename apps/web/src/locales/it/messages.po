@@ -1511,6 +1511,10 @@ msgstr "{count, plural, one {Prezzi su # cosa} other {Prezzi su # cose}}"
 msgid "{count, plural, one {Print # label} other {Print # labels}}"
 msgstr "{count, plural, one {Stampa # etichetta} other {Stampa # etichette}}"
 
+#: src/components/labels/batch-builder.tsx
+msgid "{count, plural, one {Printing #} other {Printing #}}"
+msgstr "{count, plural, one {Stampa di #} other {Stampa di #}}"
+
 #: src/components/things/bulk-trash.tsx
 msgid "{count, plural, one {Send # thing to the Trash?} other {Send # things to the Trash?}}"
 msgstr "{count, plural, one {Spostare # oggetto nel cestino?} other {Spostare # oggetti nel cestino?}}"
@@ -10533,6 +10537,10 @@ msgstr "Ogni foto di etichetta o targhetta"
 #: src/components/labels/sheet-editor.tsx
 msgid "Each label: {each}, {margin} margin"
 msgstr "Ogni etichetta: {each}, margine di {margin}"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Each label: {each}, from the preset"
+msgstr "Ogni etichetta: {each}, dal modello"
 
 #: src/components/labels/sheet-editor.tsx
 msgid "Each label: {each}, from your own figures"
@@ -22827,10 +22835,6 @@ msgstr "Stampante salvata"
 #: src/components/labels/label-setup.tsx
 msgid "Printers"
 msgstr "Stampanti"
-
-#: src/components/labels/batch-builder.tsx
-msgid "Printing {countText}"
-msgstr "Stampa di {countText}"
 
 #: src/routes/_app/labels.tsx
 msgid "Printing labels is for members and admins of this location."
