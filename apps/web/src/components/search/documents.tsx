@@ -123,7 +123,7 @@ export function DocumentsGroup({
     <Section
       title={
         <>
-          <Trans>Documents</Trans>{' '}
+          <Trans>Documents</Trans>
           <span className="font-normal normal-case tracking-normal text-ink-3">
             {sep()}
             {f.num(items.length)}

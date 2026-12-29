@@ -1511,6 +1511,10 @@ msgstr "{count, plural, one {Preise bei # Gegenstand} other {Preise bei # Gegens
 msgid "{count, plural, one {Print # label} other {Print # labels}}"
 msgstr "{count, plural, one {# Etikett drucken} other {# Etiketten drucken}}"
 
+#: src/components/labels/batch-builder.tsx
+msgid "{count, plural, one {Printing #} other {Printing #}}"
+msgstr "{count, plural, one {# wird gedruckt} other {# werden gedruckt}}"
+
 #: src/components/things/bulk-trash.tsx
 msgid "{count, plural, one {Send # thing to the Trash?} other {Send # things to the Trash?}}"
 msgstr "{count, plural, one {# Gegenstand in den Papierkorb legen?} other {# Gegenstände in den Papierkorb legen?}}"
@@ -3126,7 +3130,7 @@ msgstr "Ein Code, der nicht passt, wird beim Hinzufügen oder Importieren abgele
 
 #: src/components/labels/sheet-editor.tsx
 msgid "A common sheet's figures, to adjust to yours."
-msgstr "Die Maße eines gängigen Bogens, zum Anpassen an deinen."
+msgstr "Die Maße eines gängigen Etikettenbogens, die du an deinen Bogen anpassen kannst."
 
 #: src/components/places/furniture.tsx
 msgid "A compartment can't have compartments of its own: add them to the furniture or to a place inside it."
@@ -4362,7 +4366,7 @@ msgstr "Darauf stellen"
 
 #: src/components/labels/label-setup.tsx
 msgid "Add one for a sheet the built-in stocks don't cover."
-msgstr "Lege einen für einen Bogen an, den die eingebauten Materialien nicht abdecken."
+msgstr "Lege eine an, wenn dein Etikettenbogen nicht bei den eingebauten dabei ist."
 
 #: src/routes/invite.tsx
 msgid "Add one in Sign-in and security"
@@ -10535,6 +10539,10 @@ msgid "Each label: {each}, {margin} margin"
 msgstr "Jedes Etikett: {each}, Rand {margin}"
 
 #: src/components/labels/sheet-editor.tsx
+msgid "Each label: {each}, from the preset"
+msgstr "Jedes Etikett: {each}, aus der Vorlage"
+
+#: src/components/labels/sheet-editor.tsx
 msgid "Each label: {each}, from your own figures"
 msgstr "Jedes Etikett: {each}, nach deinen eigenen Maßen"
 
@@ -15651,7 +15659,7 @@ msgstr "Etiketten und QR-Codes"
 
 #: src/routes/_app/labels.tsx
 msgid "Labels are off, or you can only view, in every location you're in."
-msgstr "In allen deinen Standorten sind Etiketten aus, oder du kannst nur ansehen."
+msgstr "In allen deinen Standorten sind Etiketten ausgeschaltet oder du hast nur Leserechte."
 
 #: src/routes/_app/labels.tsx
 msgid "Labels are switched off here. Ask an admin to turn them on."
@@ -15929,7 +15937,7 @@ msgstr "Leer lassen: Jedes Fach bekommt seine Innenmaße aus den Außenmaßen."
 
 #: src/components/labels/stock-picker.tsx
 msgid "Leave it off for things that move around. Scanning the label shows where a thing is now."
-msgstr "Lass es aus bei Gegenständen, die oft den Platz wechseln. Ein Scan des Etiketts zeigt, wo ein Gegenstand gerade ist."
+msgstr "Deaktiviere diese Option bei Gegenständen, die oft den Platz wechseln. Ein Scan des Etiketts zeigt, wo ein Gegenstand gerade ist."
 
 #: src/components/import/choices-step.tsx
 #: src/components/import/homebox-choices.tsx
@@ -22828,10 +22836,6 @@ msgstr "Drucker gespeichert"
 msgid "Printers"
 msgstr "Drucker"
 
-#: src/components/labels/batch-builder.tsx
-msgid "Printing {countText}"
-msgstr "{countText} werden gedruckt"
-
 #: src/routes/_app/labels.tsx
 msgid "Printing labels is for members and admins of this location."
 msgstr "Etiketten drucken können Mitglieder und Admins dieses Standorts."
@@ -28618,7 +28622,7 @@ msgstr "Der Code wird nur einmal ausgegeben, beim ersten Start. Wurde der Contai
 #: src/components/labels/label-options.tsx
 #: src/components/labels/stock-picker.tsx
 msgid "The code only"
-msgstr "Nur den Code"
+msgstr "Nur der Code"
 
 #: src/components/import/csv-help.tsx
 msgid "The columns Kept reads"
@@ -28703,7 +28707,7 @@ msgstr "Die Maße ergeben die Seite."
 
 #: src/components/labels/sheet-editor.tsx
 msgid "The figures come within {half} of the page: a maker's rounding."
-msgstr "Die Maße liegen innerhalb von {half} der Seite: Rundung des Herstellers."
+msgstr "Die Maße weichen um höchstens {half} von der Seitengröße ab. Das liegt im Rahmen der Rundung des Herstellers."
 
 #: src/components/labels/sheet-editor.tsx
 msgid "The figures don't add up"
@@ -28874,7 +28878,7 @@ msgstr "Die Zeilen ergeben nicht die Summe (mehr als 1 % Abweichung). Bitte prü
 #: src/components/labels/label-options.tsx
 #: src/components/labels/stock-picker.tsx
 msgid "The link"
-msgstr "Den Link"
+msgstr "Link"
 
 #: src/routes/invite.tsx
 msgid "The link is missing its code. Open it straight from the message, or scan the QR code again."
@@ -29390,7 +29394,7 @@ msgstr "Der eigene Schlüssel des Servers, wie ssh-keyscan ihn ohne Hostnamen au
 
 #: src/routes/_print/labels.$batchId.tsx
 msgid "The sheet this batch was made for was deleted. It prints on {stockTitle} instead."
-msgstr "Der Bogen, für den dieser Stapel gemacht wurde, wurde gelöscht. Er druckt stattdessen auf {stockTitle}."
+msgstr "Der Bogen, für den dieser Druckauftrag erstellt wurde, wurde gelöscht. Stattdessen wird auf {stockTitle} gedruckt."
 
 #: src/components/labels/stock-picker.tsx
 msgid "the short ID only"
@@ -29896,7 +29900,7 @@ msgstr "Dieser Code ist kein Kept-Etikett. Darin steht:"
 #. placeholder {0}: thing.name ?? ''
 #: src/components/things/label-sheet.tsx
 msgid "This code stays with {0} for good, so a reprinted label still finds it."
-msgstr "Dieser Code bleibt für immer bei {0}, also findet ein nachgedrucktes Etikett es wieder."
+msgstr "Dieser Code gehört dauerhaft zu „{0}“ – auch ein nachgedrucktes Etikett führt dorthin."
 
 #: src/components/import/labels.ts
 msgid "This currency isn't turned on in Kept; the prices are kept in the notes."
@@ -30433,7 +30437,7 @@ msgstr "Voll"
 
 #: src/components/labels/batch-builder.tsx
 msgid "To leave some out, tick at most {maxListed}"
-msgstr "Um welche wegzulassen, hake höchstens {maxListed} an"
+msgstr "Um einzelne wegzulassen, hake höchstens {maxListed} an"
 
 #: src/components/sign-in-methods.tsx
 msgid "To link one, go to <0/>: outside sign-ins come back to that address."
@@ -32620,7 +32624,7 @@ msgstr "Was hinein soll"
 
 #: src/components/labels/batch-builder.tsx
 msgid "What to label"
-msgstr "Was beschriften"
+msgstr "Was beschriftet werden soll"
 
 #: src/components/hints/hint-copy.ts
 #: src/components/import/archive-run.tsx
@@ -33085,7 +33089,7 @@ msgstr "Ohne sie verschickt Kept keine Anmeldelinks, keine Passwort-Zurücksetzu
 
 #: src/components/labels/label-options.tsx
 msgid "Without the place"
-msgstr "Ohne den Ort"
+msgstr "Ohne Ortsangabe"
 
 #: src/map/labels.ts
 msgid "Wood"
@@ -33550,7 +33554,7 @@ msgstr "Dein eigener Schlüssel ist für deine privaten Verläufe und Fragen üb
 
 #: src/components/labels/label-setup.tsx
 msgid "Your own label sheets, beside the built-in ones when printing in every location of this account. Enter the figures from the sheet's packet or the maker's template."
-msgstr "Deine eigenen Etikettenbögen, neben den eingebauten beim Drucken in allen Orten dieses Kontos. Trag die Maße von der Packung oder der Vorlage des Herstellers ein."
+msgstr "Deine eigenen Etikettenbögen stehen beim Drucken in allen Standorten dieses Kontos neben den eingebauten zur Auswahl. Übernimm die Maße von der Verpackung oder aus der Vorlage des Herstellers."
 
 #: src/components/labels/stock-picker.tsx
 msgid "Your own sheets and printers"

@@ -170,7 +170,7 @@ export function SearchResults({ params, onOpen, onSuggest }: SearchResultsProps)
         <Section
           title={
             <>
-              <Trans>Things</Trans>{' '}
+              <Trans>Things</Trans>
               <span className="font-normal normal-case tracking-normal text-ink-3">
                 {sep()}
                 {query.hasNextPage ? t`${countText}+` : countText}
@@ -306,7 +306,7 @@ function Group<K extends 'places' | 'people' | 'vendors'>({
     <Section
       title={
         <>
-          {title}{' '}
+          {title}
           <span className="font-normal normal-case tracking-normal text-ink-3">
             {sep()}
             {fmtGroup.num(items.length)}

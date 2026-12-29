@@ -197,9 +197,12 @@ describe('SheetEditor: starting from a preset', () => {
   it('keeps a figure changed afterwards, and shows no preset as chosen', async () => {
     const { user, choose } = await open(true);
     await choose(EUROBOX);
+    const each = () => document.querySelector('[data-slot="each-label"]')?.textContent ?? '';
+    expect(each()).toContain('from the preset');
     await user.clear(field('Top margin'));
     await user.type(field('Top margin'), '1');
     await user.tab();
+    expect(each()).toContain('from your own figures');
     expect(field('Top margin').value).toBe('1');
     expect(field('Bottom margin').value).toBe('0.1');
     expect(field('Label height').value).toBe('74.2');

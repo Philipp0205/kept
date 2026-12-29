@@ -370,6 +370,8 @@ export function SheetEditor({
               <Trans>
                 Each label: {each}, {margin} margin
               </Trans>
+            ) : chosen !== null ? (
+              <Trans>Each label: {each}, from the preset</Trans>
             ) : (
               <Trans>Each label: {each}, from your own figures</Trans>
             )}
