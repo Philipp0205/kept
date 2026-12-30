@@ -158,6 +158,7 @@ msgstr "{0, plural, one {# thùng} other {# thùng}}"
 
 #. placeholder {0}: holds.boxes
 #: src/components/home/plan.tsx
+#: src/components/places/furniture-front.tsx
 #: src/components/places/walk.tsx
 msgctxt "in a place"
 msgid "{0, plural, one {# box} other {# boxes}}"
@@ -468,6 +469,7 @@ msgstr "{0, plural, one {# đồ vật dùng nó} other {# đồ vật dùng nó
 #: src/components/moving/move-screen.tsx
 #: src/components/places/compartments.tsx
 #: src/components/places/contents-list.tsx
+#: src/components/places/furniture-front.tsx
 #: src/components/places/trash-contents-dialog.tsx
 #: src/components/places/walk.tsx
 #: src/components/registries/impact-preview.tsx
@@ -12553,6 +12555,7 @@ msgstr "Từ 30 ngày qua của bạn, đối với các thao tác bạn đã d�
 msgid "from your own use once you've tried it"
 msgstr "từ cách dùng của chính bạn sau khi bạn đã thử"
 
+#: src/components/places/furniture-front.tsx
 #: src/components/places/rack-elevation.tsx
 #: src/components/places/rack.tsx
 #: src/lib/labels.ts

@@ -158,6 +158,7 @@ msgstr "{0, plural, one {# caja} other {# cajas}}"
 
 #. placeholder {0}: holds.boxes
 #: src/components/home/plan.tsx
+#: src/components/places/furniture-front.tsx
 #: src/components/places/walk.tsx
 msgctxt "in a place"
 msgid "{0, plural, one {# box} other {# boxes}}"
@@ -468,6 +469,7 @@ msgstr "{0, plural, one {# objeto lo usa} other {# objetos lo usan}}"
 #: src/components/moving/move-screen.tsx
 #: src/components/places/compartments.tsx
 #: src/components/places/contents-list.tsx
+#: src/components/places/furniture-front.tsx
 #: src/components/places/trash-contents-dialog.tsx
 #: src/components/places/walk.tsx
 #: src/components/registries/impact-preview.tsx
@@ -12553,6 +12555,7 @@ msgstr "De tus últimos 30 días, para acciones que has usado al menos 5 veces."
 msgid "from your own use once you've tried it"
 msgstr "de tu propio uso una vez que lo hayas probado"
 
+#: src/components/places/furniture-front.tsx
 #: src/components/places/rack-elevation.tsx
 #: src/components/places/rack.tsx
 #: src/lib/labels.ts
