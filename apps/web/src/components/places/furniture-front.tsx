@@ -7,17 +7,22 @@
  * top left first in every language. Other furniture and closets show the places inside them in the
  * list's order: a few, or shelves and drawers, one above the other, more in a grid about as wide
  * as it is tall. A rack isn't drawn here: its elevation is further down its page.
+ *
+ * The list under it leaves out what is drawn here (`useFrontPlaces`), so a compartment takes a
+ * dragged thing as its row in the list does.
  */
 import { Plural, useLingui } from '@lingui/react/macro';
 import { Link } from '@tanstack/react-router';
-import { useId } from 'react';
+import { useId, useMemo } from 'react';
 import type { BoxNode, FurnitureCompartment, PlaceNode, PlaceView } from '@/api/inventory/types';
 import { IdChip } from '@/components/id-chip';
 import { addressOf } from '@/lib/address';
 import { useFormat } from '@/lib/format';
+import { cn } from '@/lib/utils';
 import { childrenOf, holdsOf, usePlaceTree } from './api';
 import { usePlaceName } from './labels';
 import { PlaceCounts } from './rows';
+import { DROP_TARGET, useThingDrop } from './thing-drag';
 
 type Cell = Pick<
   FurnitureCompartment,
@@ -57,16 +62,30 @@ function frontOf(place: PlaceView, places: PlaceNode[]): Front | null {
   };
 }
 
+/** The ids of the places `FurnitureFront` draws for this place; null when it draws nothing. */
+export function useFrontPlaces(place: PlaceView): ReadonlySet<string> | null {
+  const places = usePlaceTree(place.locationId).data?.places;
+  return useMemo(() => {
+    const front = frontOf(place, places ?? []);
+    return front ? new Set(front.cells.map((cell) => cell.id)) : null;
+  }, [place, places]);
+}
+
 /** How many labels fit side by side in a compartment this share of the front wide. */
 const roomFor = (share: number) => (share === 1 ? 3 : share >= 1 / 2 ? 2 : share >= 1 / 3 ? 1 : 0);
 
 export function FurnitureFront({ place }: { place: PlaceView }) {
   const { t } = useLingui();
   const tree = usePlaceTree(place.locationId).data;
+  const drop = useThingDrop(place.locationId);
   const places = tree?.places ?? [];
   const front = frontOf(place, places);
   if (!front) return null;
   const { columns, rows, cells } = front;
+  const dropOn = (id: string) => {
+    const node = places.find((p) => p.id === id);
+    return node ? drop.props({ kind: 'place', place: node, locationId: place.locationId }) : {};
+  };
   return (
     <figure
       aria-label={t`Front`}
@@ -87,7 +106,8 @@ export function FurnitureFront({ place }: { place: PlaceView }) {
         {cells.map((cell) => (
           <li
             key={cell.id}
-            className="grid min-w-0"
+            {...dropOn(cell.id)}
+            className={cn('grid min-w-0', DROP_TARGET)}
             style={{
               gridRow: `${cell.row} / span ${cell.rows}`,
               gridColumn: `${cell.col} / span ${cell.cols}`,
@@ -103,6 +123,7 @@ export function FurnitureFront({ place }: { place: PlaceView }) {
           </li>
         ))}
       </ol>
+      {drop.sheet}
     </figure>
   );
 }

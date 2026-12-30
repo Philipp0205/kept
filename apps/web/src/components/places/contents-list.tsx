@@ -21,6 +21,9 @@
  *   things as rows under them (walk.tsx).
  *   Searching, filtering, sorting, grouping and selecting show the plain list. `locate` marks one
  *   box or thing there and scrolls to it.
+ * - With `inFront` (furniture's front is drawn over the list, furniture-front.tsx), the places in it
+ *   aren't listed again, and the search and filters come after what else is here. Searching or
+ *   filtering puts them over their results; a search finds the places in the front too.
  *
  * With `canEdit`, things can be selected (with Select or a long press on one,
  * things/selectable-row.tsx; Shift-click or Shift+Space selects every row from the one ticked
@@ -90,6 +93,8 @@ export type ContentsListProps = {
   walk?: boolean;
   /** With `walk`: the id of a box or thing here to mark and scroll to. */
   locate?: string | undefined;
+  /** The ids of a place's places that the page already shows, in the front of the furniture. */
+  inFront?: ReadonlySet<string> | null;
 };
 
 export type Entry = { kind: 'place'; place: PlaceNode } | { kind: 'thing'; thing: ThingRow };
@@ -118,6 +123,7 @@ export function ContentsList({
   empty,
   walk = false,
   locate,
+  inFront = null,
 }: ContentsListProps) {
   const { t } = useLingui();
   const typeName = useTypeName();
@@ -190,13 +196,17 @@ export function ContentsList({
     return null; // a place's children come with its contents
   }, [parent.kind, tree.data, list.q, thingFilter]);
 
+  // A search is answered in full: the front doesn't say which of its places match.
+  const hidden = list.q ? null : inFront;
   const query = useMemo<EntryQuery>(() => {
     const base = (isPlace ? placeQuery : thingsQuery) as unknown as EntryQuery;
     const pages = isPlace
       ? placeQuery.data?.pages.map((pg, i) => ({
           items: [
             ...(i === 0 && !thingFilter
-              ? pg.places.map((place): Entry => ({ kind: 'place', place }))
+              ? pg.places
+                  .filter((place) => !hidden?.has(place.id))
+                  .map((place): Entry => ({ kind: 'place', place }))
               : []),
             ...pg.things.items.map((thing): Entry => ({ kind: 'thing', thing })),
           ],
@@ -216,7 +226,16 @@ export function ContentsList({
       isPending: pending,
       data: data && pages ? { pages, pageParams: data.pageParams } : undefined,
     } as EntryQuery;
-  }, [isPlace, placeQuery, thingsQuery, topPlaces, thingFilter, parent.kind, tree.isPending]);
+  }, [
+    isPlace,
+    placeQuery,
+    thingsQuery,
+    topPlaces,
+    thingFilter,
+    hidden,
+    parent.kind,
+    tree.isPending,
+  ]);
 
   const entries = query.data?.pages.flatMap((pg) => pg.items) ?? [];
   const placeCount = fmt.num(entries.filter((e) => e.kind === 'place').length);
@@ -634,7 +653,8 @@ export function ContentsList({
         renderRow={renderRow}
         // Places, then Things, each a section that folds away (1.1), in List and Grid alike
         // (#139): a location with 200 things stays navigable. Things get a heading only below
-        // places. Cards need no heading; the loose things under them do.
+        // places, in the list or in the front over it. Cards need no heading; the loose things
+        // under them do.
         sections={(e) =>
           walking && isCard(e, parent.kind)
             ? null
@@ -647,7 +667,7 @@ export function ContentsList({
                     </Trans>
                   ),
                 }
-              : hasPlaces || walking
+              : hasPlaces || walking || inFront
                 ? {
                     key: '__things',
                     label:
@@ -674,7 +694,9 @@ export function ContentsList({
                   label: typeName(e.thing.type) ?? <Trans>No type</Trans>,
                 }
         }
-        empty={emptyState}
+        // With places in the front it isn't empty here, and they are in view.
+        empty={inFront ? null : emptyState}
+        controlsLast={!!inFront && !list.q && !thingFilter}
       />
 
       {moving ? (
