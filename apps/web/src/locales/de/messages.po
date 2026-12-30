@@ -25507,7 +25507,7 @@ msgstr "Nach Name oder Gegenstand suchen"
 
 #: src/routes/_app/search.tsx
 msgid "Search by name, a name it's also called, its brand, model or serial, or the 6-character ID on its label, in English or Arabic. Filters narrow it to a place, a type or a tag."
-msgstr "Suche nach Name, einem anderen Namen dafür, Marke, Modell oder Seriennummer oder der 6-stelligen ID auf dem Etikett, auf Englisch oder Arabisch. Filter grenzen auf einen Ort, einen Typ oder ein Schlagwort ein."
+msgstr "Suche nach Name, einem anderen Namen dafür, Marke, Modell oder Seriennummer oder der 6-stelligen ID auf dem Etikett. Filter grenzen auf einen Ort, einen Typ oder ein Schlagwort ein."
 
 #: src/routes/_app/lending.tsx
 msgid "Search by thing or person"
