@@ -30,7 +30,10 @@ import { TemplateMark } from './template-picture';
 export const isCard = (e: Entry, on: ContentsParent['kind']) =>
   e.kind === 'place' || (on !== 'location' && e.thing.isContainer);
 
-const idOf = (e: Entry) => (e.kind === 'place' ? e.place.id : e.thing.id);
+export const idOf = (e: Entry) => (e.kind === 'place' ? e.place.id : e.thing.id);
+
+/** On the card or row the page was opened to show (`locate`). */
+export const LOCATED = { 'data-located': 'true', 'aria-current': 'true' } as const;
 
 /** Centimetres from front to back within which things stand in one row. */
 const ROW_DEPTH = 60;
@@ -106,6 +109,7 @@ export function WalkCard({
   holds,
   things,
   notes,
+  located = false,
 }: {
   entry: Entry;
   /** A place's boxes and things, the places inside it included; null while the tree loads. */
@@ -114,6 +118,8 @@ export function WalkCard({
   things?: number | undefined;
   /** The box's notes: with nothing tracked in it, they say what is inside instead of "Empty". */
   notes?: string | null | undefined;
+  /** The box the page was opened to show. */
+  located?: boolean;
 }) {
   const nameOf = usePlaceName();
   if (entry.kind === 'place') {
@@ -141,7 +147,13 @@ export function WalkCard({
   const { thing } = entry;
   const notesLine = things === undefined ? null : boxNotesLine(things, notes);
   return (
-    <Link to="/t/$id" params={{ id: addressOf(thing) }} data-walk-card="" className={card}>
+    <Link
+      to="/t/$id"
+      params={{ id: addressOf(thing) }}
+      data-walk-card=""
+      {...(located ? LOCATED : {})}
+      className={card}
+    >
       <Picture url={thing.thumbUrl} icon={<TypeIcon icon={thing.type?.icon} />} />
       <span className={words}>
         <span className={cardName}>

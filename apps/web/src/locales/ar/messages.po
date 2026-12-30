@@ -26721,6 +26721,7 @@ msgstr "أرِني"
 msgid "Show more"
 msgstr "اعرض المزيد"
 
+#: src/components/search/map-hint.tsx
 #: src/graph/card.tsx
 msgid "Show on the map"
 msgstr "اعرضه على الخريطة"

@@ -12,10 +12,17 @@ import { useLocationMap } from '@/api/map/queries';
 import { isArranged } from '@/components/home/plan-geometry';
 import type { MapScope } from '@/map/scope';
 
-const Excerpt = lazy(() => import('@/map/excerpt').catch(() => ({ default: () => null })));
+export const loadExcerpt = () => import('@/map/excerpt').catch(() => ({ default: () => null }));
+const Excerpt = lazy(loadExcerpt);
 
-/** `scope`: the place whose page it is on; without one, the location's own page. */
-export function PlaceMapExcerpt(props: { locationId: string; name: string; scope?: MapScope }) {
+/** `scope`: the place whose page it is on; without one, the location's own page. `locate`: a thing
+ * or box in it, whose furniture is marked. */
+export function PlaceMapExcerpt(props: {
+  locationId: string;
+  name: string;
+  scope?: MapScope;
+  locate?: string | undefined;
+}) {
   const map = useLocationMap(props.locationId).data;
   if (!map?.rooms.some(isArranged)) return null;
   return (

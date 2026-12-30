@@ -26721,6 +26721,7 @@ msgstr "Zeig es mir"
 msgid "Show more"
 msgstr "Mehr anzeigen"
 
+#: src/components/search/map-hint.tsx
 #: src/graph/card.tsx
 msgid "Show on the map"
 msgstr "Auf der Karte zeigen"

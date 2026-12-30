@@ -19,7 +19,8 @@
  * - With `walk` (a phone, the box-first layout), a place's List leads with its places and boxes, and
  *   a location's with its places, as large cards in the order they stand on the map, the other
  *   things as rows under them (walk.tsx).
- *   Searching, filtering, sorting, grouping and selecting show the plain list.
+ *   Searching, filtering, sorting, grouping and selecting show the plain list. `locate` marks one
+ *   box or thing there and scrolls to it.
  *
  * With `canEdit`, things can be selected (with Select or a long press on one,
  * things/selectable-row.tsx; Shift-click or Shift+Space selects every row from the one ticked
@@ -36,7 +37,7 @@ import { can } from '@kept/shared';
 import { plural } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
 import type { InfiniteData, UseInfiniteQueryResult } from '@tanstack/react-query';
-import { type ReactNode, useMemo, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import type { Page, PlaceNode, ThingListParams, ThingRow } from '@/api/inventory/types';
 import { useAllLocations } from '@/api/queries';
 import { ListExport } from '@/components/filters/list-export';
@@ -67,7 +68,7 @@ import { MoveThingsDialog, placeMatches } from './move-picker';
 import { PhotoTile, PlaceRowView, PlaceTile, ThingRowView } from './rows';
 import { DROP_TARGET, thingDragProps, useThingDrop } from './thing-drag';
 import { useTileSize } from './tile-size';
-import { isCard, useWalk, WalkCard } from './walk';
+import { idOf, isCard, LOCATED, useWalk, WalkCard } from './walk';
 
 export { CONTENTS_FILTERS, contentsSearch } from './contents-search';
 
@@ -87,6 +88,8 @@ export type ContentsListProps = {
   empty?: ReactNode;
   /** A location's or place's List as cards to walk through: what you go into large, things under. */
   walk?: boolean;
+  /** With `walk`: the id of a box or thing here to mark and scroll to. */
+  locate?: string | undefined;
 };
 
 export type Entry = { kind: 'place'; place: PlaceNode } | { kind: 'thing'; thing: ThingRow };
@@ -108,7 +111,14 @@ const leavesList = (
   );
 };
 
-export function ContentsList({ parent, canEdit, view, empty, walk = false }: ContentsListProps) {
+export function ContentsList({
+  parent,
+  canEdit,
+  view,
+  empty,
+  walk = false,
+  locate,
+}: ContentsListProps) {
   const { t } = useLingui();
   const typeName = useTypeName();
   // Counts in the reader's digits (D143): "الأماكن، ٥", never "5" inside Arabic.
@@ -260,6 +270,19 @@ export function ContentsList({ parent, canEdit, view, empty, walk = false }: Con
   const walked = useWalk(parent, canWalk, query);
   const shown = walked.data?.pages.flatMap((pg) => pg.items) ?? [];
   const walking = canWalk && shown.some((e) => isCard(e, parent.kind));
+  const isLocated = (e: Entry) => canWalk && idOf(e) === locate;
+  const located = !walked.isPending && shown.some(isLocated);
+  const still = useMediaQuery('(prefers-reduced-motion: reduce)');
+  const root = useRef<HTMLDivElement>(null);
+  // Once: selecting and coming back to the cards doesn't scroll the page again.
+  const scrolled = useRef(false);
+  useEffect(() => {
+    if (!located || scrolled.current) return;
+    scrolled.current = true;
+    root.current
+      ?.querySelector('[data-located]')
+      ?.scrollIntoView?.({ block: 'center', behavior: still ? 'auto' : 'smooth' });
+  }, [located, still]);
   // The things heading's count (#139): what has loaded, with "+" while more pages wait. A box that
   // is a card isn't under that heading.
   const underThings = walking ? shown.filter((e) => !isCard(e, parent.kind)) : things;
@@ -342,6 +365,7 @@ export function ContentsList({ parent, canEdit, view, empty, walk = false }: Con
               entry={e}
               things={boxes.get(thing.id)?.contentCount}
               notes={boxes.get(thing.id)?.notes}
+              located={isLocated(e)}
             />
           </div>
         </SelectableRow>
@@ -374,7 +398,14 @@ export function ContentsList({ parent, canEdit, view, empty, walk = false }: Con
     ) : undefined;
     return (
       <SelectableRow {...selectable(thing.id)}>
-        <div {...dragProps(thing)}>
+        <div
+          {...dragProps(thing)}
+          {...(isLocated(e) ? LOCATED : {})}
+          // Among cards the row's tile has the ring.
+          className={
+            isLocated(e) && !walking ? 'outline-2 -outline-offset-2 outline-info' : undefined
+          }
+        >
           <ThingRowView
             thing={thing}
             showPath={parent.kind === 'location'}
@@ -415,7 +446,7 @@ export function ContentsList({ parent, canEdit, view, empty, walk = false }: Con
 
   const name = parent.name;
   return (
-    <div className="grid min-w-0 gap-3">
+    <div ref={root} className="grid min-w-0 gap-3">
       {photos && things.length ? (
         <section aria-label={t`Photos of what's in ${name}`} className="grid gap-2">
           <ul className="m-0 grid list-none grid-cols-3 gap-2 p-0 md:grid-cols-5">
@@ -584,6 +615,7 @@ export function ContentsList({ parent, canEdit, view, empty, walk = false }: Con
                 cn(
                   'content-stretch overflow-hidden border border-line bg-surface',
                   !isCard(e, parent.kind) && 'col-span-full',
+                  isLocated(e) && 'ring-2 ring-info',
                 ),
             }
           : {})}
