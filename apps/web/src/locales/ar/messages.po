@@ -157,7 +157,7 @@ msgid "{0, plural, one {# box} other {# boxes}}"
 msgstr "{0, plural, zero {لا صناديق} one {صندوق واحد} two {صندوقان} few {# صناديق} many {# صندوقًا} other {# صندوق}}"
 
 #. placeholder {0}: holds.boxes
-#: src/components/home/floor-plan.tsx
+#: src/components/home/plan.tsx
 #: src/components/places/walk.tsx
 msgctxt "in a place"
 msgid "{0, plural, one {# box} other {# boxes}}"
@@ -459,7 +459,7 @@ msgstr "{0, plural, zero {لا يستخدمه أي شيء} one {يستخدمه �
 #. placeholder {0}: c.found
 #. placeholder {0}: c.things
 #: src/components/device/keep-offline.tsx
-#: src/components/home/floor-plan.tsx
+#: src/components/home/plan.tsx
 #: src/components/import/enrich-offer.tsx
 #: src/components/incidents/incident-sheet.tsx
 #: src/components/incidents/incidents-screen.tsx
@@ -12116,7 +12116,7 @@ msgstr "إصلاحات وتحسينات صغيرة"
 msgid "Flood"
 msgstr "فيضان"
 
-#: src/components/home/floor-plan.tsx
+#: src/components/home/plan.tsx
 #: src/components/places/labels.ts
 #: src/graph/floors-3d.tsx
 #: src/lib/labels.ts
@@ -17235,6 +17235,7 @@ msgstr "خريطة"
 msgid "Map arranged"
 msgstr "رُتّبت الخريطة"
 
+#: src/map/excerpt.tsx
 #: src/map/map-view.tsx
 msgid "Map of {name}"
 msgstr "خريطة {name}"
@@ -19708,7 +19709,7 @@ msgstr "لم يُقَس بعد"
 msgid "Not now"
 msgstr "ليس الآن"
 
-#: src/components/home/floor-plan.tsx
+#: src/components/home/plan.tsx
 #: src/map/map-view.tsx
 msgid "Not on a floor"
 msgstr "ليست على طابق"

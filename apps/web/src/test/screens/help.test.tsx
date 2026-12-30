@@ -15,6 +15,7 @@ import { ownerScenario } from '@/api/mock/fixtures';
 import { paths } from '@/api/paths';
 import { keys } from '@/api/queries';
 import { tourRequests } from '@/components/hints/tour-request';
+import { setBoxFirst } from '@/lib/prefs';
 import { expectLogicalOnly } from '@/test/render';
 import { findHeading, pathOf, renderApp } from '../app';
 
@@ -25,6 +26,7 @@ afterEach(() => {
   act(() => key('Escape'));
   for (const el of document.querySelectorAll('.driver-popover, .driver-overlay')) el.remove();
   tourRequests.reset();
+  setBoxFirst(true);
 });
 
 /** Help's tour rows, by tour id. */
@@ -162,6 +164,8 @@ describe('Help', () => {
   });
 
   it('folds the chapters done away, and continues at the first one not done', async () => {
+    // The chapter's first step is the layout switch, which the box-first phone doesn't have.
+    setBoxFirst(false);
     const state = ownerScenario();
     const at = new Date().toISOString();
     for (const id of ['basics', 'things', 'scanning'])

@@ -1,7 +1,8 @@
 /**
  * Walking the house on a phone: a place's page leads with what you would see standing there, its
  * places and its boxes, as large cards; a tap goes one level in. ContentsList shows them (`walk`),
- * with the things lying loose as rows under them.
+ * with the things lying loose as rows under them. A location's page leads with its rooms and floors
+ * the same way.
  *
  * The cards are in the order they stand on the location map (D237), back to front and left to
  * right; what nobody arranged follows in the list's own order.
@@ -24,8 +25,10 @@ import { PlaceIcon } from './place-icon';
 import { PlaceCounts } from './rows';
 import { TemplateMark } from './template-picture';
 
-/** Something to go into: a place or a box. */
-export const isCard = (e: Entry) => e.kind === 'place' || e.thing.isContainer;
+/** Something to go into: a place or a box. On a location's page (`on`) only a place: its things are
+ * listed at any depth, so a box there is inside a room you go into first. */
+export const isCard = (e: Entry, on: ContentsParent['kind']) =>
+  e.kind === 'place' || (on !== 'location' && e.thing.isContainer);
 
 const idOf = (e: Entry) => (e.kind === 'place' ? e.place.id : e.thing.id);
 
@@ -57,23 +60,25 @@ export function standingOrder(
 }
 
 /**
- * A place's contents with its places and boxes first, in standing order; `query` as it is while
- * `on` is false. Where the contents take more than one page, the boxes are asked for by
- * themselves, so none waits behind "Load more".
+ * A place's contents with its places and boxes first, in standing order (a location's with its
+ * places); `query` as it is while `on` is false. Where a place's contents take more than one page,
+ * the boxes are asked for by themselves, so none waits behind "Load more".
  */
 export function useWalk(parent: ContentsParent, on: boolean, query: EntryQuery): EntryQuery {
-  const more = on && !!query.data?.pages[0]?.next_cursor;
+  const more = on && parent.kind === 'place' && !!query.data?.pages[0]?.next_cursor;
   const boxes = useThingsQuery(
     parent.kind === 'place' ? { placeId: parent.id, container: 1, limit: 200 } : {},
     more,
   );
   const map = useLocationMap(parent.locationId, on).data;
+  const { kind } = parent;
   return useMemo(() => {
     if (!on || !query.data) return query;
     const loaded = query.data.pages.flatMap((pg) => pg.items);
     const byId = new Map<string, ThingRow>();
     for (const box of boxes.data?.pages.flatMap((pg) => pg.items) ?? []) byId.set(box.id, box);
-    for (const e of loaded) if (e.kind === 'thing' && isCard(e)) byId.set(e.thing.id, e.thing);
+    for (const e of loaded)
+      if (e.kind === 'thing' && isCard(e, kind)) byId.set(e.thing.id, e.thing);
     const cards = standingOrder(
       [
         ...loaded.filter((e) => e.kind === 'place'),
@@ -88,11 +93,11 @@ export function useWalk(parent: ContentsParent, on: boolean, query: EntryQuery):
         ...query.data,
         pages: query.data.pages.map((pg, i) => ({
           ...pg,
-          items: [...(i === 0 ? cards : []), ...pg.items.filter((e) => !isCard(e))],
+          items: [...(i === 0 ? cards : []), ...pg.items.filter((e) => !isCard(e, kind))],
         })),
       },
     } as EntryQuery;
-  }, [on, query, boxes.data, boxes.isLoading, map]);
+  }, [on, kind, query, boxes.data, boxes.isLoading, map]);
 }
 
 /** A place or a box as a card: its photo or icon, its name and what it holds. */

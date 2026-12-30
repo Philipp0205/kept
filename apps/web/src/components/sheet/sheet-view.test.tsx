@@ -10,6 +10,7 @@ import { INV_IDS } from '@/api/inventory/mock/fixtures';
 import { inventoryPaths } from '@/api/inventory/paths';
 import { IDS, type MockState, ownerScenario } from '@/api/mock/fixtures';
 import { MockReply } from '@/api/mock/server';
+import { setBoxFirst } from '@/lib/prefs';
 import { findHeading, renderApp } from '@/test/app';
 import { expectLogicalOnly } from '@/test/render';
 
@@ -65,6 +66,8 @@ function cellOf(grid: HTMLElement, rowName: string, header: string): HTMLElement
 }
 
 describe('where the sheet is offered', () => {
+  afterEach(() => setBoxFirst(true));
+
   it('sits before Map on a desktop (#207), and is not offered on a phone', async () => {
     await renderApp(`/loc/${IDS.home}`);
     await findHeading('Home');
@@ -78,6 +81,8 @@ describe('where the sheet is offered', () => {
 
   it('shows the list on a phone, even with view=table in the address', async () => {
     media([]);
+    // The box-first phone has no layout switch at all.
+    setBoxFirst(false);
     await renderApp(sheetPath);
     await findHeading('Home');
     expect(await screen.findByRole('list', { name: 'Contents of Home' })).toBeInTheDocument();

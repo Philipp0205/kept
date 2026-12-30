@@ -13,8 +13,9 @@
  * location's map opened on this place, in place of the list. Not on the Unplaced area, which the
  * map doesn't draw.
  *
- * On a phone what's in it comes first, right under the breadcrumb and the layout switch; the
- * cover photo, "Add here", the fields and the counts follow it. Its places and boxes are large
+ * On a phone where it is on the location map comes first, small (places/map-excerpt.tsx), right
+ * under the breadcrumb and in place of the layout switch, then what's in it; the cover photo,
+ * "Add here", the fields and the counts follow it. Its places and boxes are large
  * cards there, to walk from the room to the shelf to the box (components/places/walk.tsx), and the
  * breadcrumb is one line that scrolls sideways.
  */
@@ -79,6 +80,7 @@ import {
   usePlaceKindName,
   usePlaceName,
 } from '@/components/places/labels';
+import { PlaceMapExcerpt } from '@/components/places/map-excerpt';
 import { MergePlaceDialog } from '@/components/places/merge-dialog';
 import { type PickedPlace, PlacePicker } from '@/components/places/move-picker';
 import { OfflinePlacePage, useOfflinePage } from '@/components/places/offline-pages';
@@ -205,16 +207,17 @@ function PlaceBody({ place, location }: { place: PlaceView; location: LocationDe
   // D155: a room's documents, while Paperwork is on (never on the Unplaced area).
   const paperwork =
     !place.isUnplaced && (location.effectiveModules ?? location.modules).includes('paperwork');
-  const remembered = useRememberedLayout(location.id, place.id);
+  // On a phone the map and the list come first, as you open a cupboard and look inside, and no
+  // remembered layout takes their place; a map or a graph the address asks for is what's here
+  // already, so its page keeps its order. Off in Settings → Me → Display, a phone keeps the
+  // desktop's order.
+  const wide = useMediaQuery(WIDE);
+  const boxFirst = useBoxFirst() && !wide;
+  const remembered = useRememberedLayout(location.id, place.id, boxFirst);
   const map = !place.isUnplaced && remembered === 'map';
   // #207: the graph, focused on this place.
   const graph = !place.isUnplaced && remembered === 'graph';
-  // On a phone the list or grid comes first, as you open a cupboard and look inside; a map or a
-  // graph is what's here already, so its page keeps its order. Off in Settings → Me → Display, a
-  // phone keeps the desktop's order.
-  const wide = useMediaQuery(WIDE);
-  const boxFirst = useBoxFirst();
-  const contentsFirst = boxFirst && !wide && !map && !graph;
+  const contentsFirst = boxFirst && !map && !graph;
   // #484: a rack opened at a unit by its address (`RACK1-U12`).
   const unit = Route.useSearch({
     select: (s) => (typeof s.u === 'number' ? Math.floor(s.u) : undefined),
@@ -244,6 +247,14 @@ function PlaceBody({ place, location }: { place: PlaceView; location: LocationDe
     <div key="layout" className="flex justify-end">
       <LayoutSwitch table={false} />
     </div>
+  );
+  const excerpt = place.isUnplaced ? null : (
+    <PlaceMapExcerpt
+      key="excerpt"
+      locationId={location.id}
+      name={locationName}
+      scope={{ placeId: place.id, path: place.path.map((s) => s.id) }}
+    />
   );
   const drawn = map ? (
     <LocationMapLazy
@@ -398,10 +409,9 @@ function PlaceBody({ place, location }: { place: PlaceView; location: LocationDe
       />
     );
   // Keyed, so turning a phone to a wider layout moves the blocks and keeps what is open in them.
-  // The switch stays above the list: below it, Map would open out of sight. So does Sort them,
-  // which points at the Select under it.
+  // Sort them stays above the list: it points at the Select under it.
   const blocks = contentsFirst
-    ? [layoutSwitch, sortNotice, contents, cover, outline, addHere, fromPhotos, details]
+    ? [excerpt, sortNotice, contents, cover, outline, addHere, fromPhotos, details]
     : [cover, layoutSwitch, drawn, outline, addHere, fromPhotos, sortNotice, details, contents];
 
   return (

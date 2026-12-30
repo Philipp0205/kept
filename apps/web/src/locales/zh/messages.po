@@ -157,7 +157,7 @@ msgid "{0, plural, one {# box} other {# boxes}}"
 msgstr "{0, plural, one {# 个箱子} other {# 个箱子}}"
 
 #. placeholder {0}: holds.boxes
-#: src/components/home/floor-plan.tsx
+#: src/components/home/plan.tsx
 #: src/components/places/walk.tsx
 msgctxt "in a place"
 msgid "{0, plural, one {# box} other {# boxes}}"
@@ -459,7 +459,7 @@ msgstr "{0, plural, one {# 件物品使用它} other {# 件物品使用它}}"
 #. placeholder {0}: c.found
 #. placeholder {0}: c.things
 #: src/components/device/keep-offline.tsx
-#: src/components/home/floor-plan.tsx
+#: src/components/home/plan.tsx
 #: src/components/import/enrich-offer.tsx
 #: src/components/incidents/incident-sheet.tsx
 #: src/components/incidents/incidents-screen.tsx
@@ -12116,7 +12116,7 @@ msgstr "问题修复与小改进"
 msgid "Flood"
 msgstr "水灾"
 
-#: src/components/home/floor-plan.tsx
+#: src/components/home/plan.tsx
 #: src/components/places/labels.ts
 #: src/graph/floors-3d.tsx
 #: src/lib/labels.ts
@@ -17235,6 +17235,7 @@ msgstr "平面地图"
 msgid "Map arranged"
 msgstr "已整理地图布局"
 
+#: src/map/excerpt.tsx
 #: src/map/map-view.tsx
 msgid "Map of {name}"
 msgstr "{name} 平面图"
@@ -19708,7 +19709,7 @@ msgstr "尚未测量"
 msgid "Not now"
 msgstr "暂不"
 
-#: src/components/home/floor-plan.tsx
+#: src/components/home/plan.tsx
 #: src/map/map-view.tsx
 msgid "Not on a floor"
 msgstr "不在任何楼层"

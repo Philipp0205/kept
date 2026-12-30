@@ -270,6 +270,8 @@ const ON_DEMAND_ENTRIES = [
   '/src/components/places/compartments.tsx',
   // #373: a rack's elevation and a piece of gear's position sheet (places/rack-lazy.tsx).
   '/src/components/places/rack.tsx',
+  // The map on top of a phone's location and place pages (places/map-excerpt.tsx).
+  '/src/map/excerpt.tsx',
   // #294: several things to the Trash at once (things/bulk-trash.tsx), from a place's Select and
   // the spreadsheet; it reads and writes the server only.
   '/src/components/things/bulk-trash.tsx',

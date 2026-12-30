@@ -231,7 +231,8 @@ export function fp(item: Pick<Item, 'model' | 'rot' | 'size'>): { w: number; d: 
   return footprintOf(item.model, item.rot);
 }
 
-const modelOf = (n: MapNodeView): MapShapeKey =>
+/** The shape a node is drawn as: the one picked for it, else its furniture's, else a guess. */
+export const modelOf = (n: MapNodeView): MapShapeKey =>
   n.layout?.model && isMapModel(n.layout.model)
     ? n.layout.model
     : ((n.rack ? rackModel(n.rack) : null) ??

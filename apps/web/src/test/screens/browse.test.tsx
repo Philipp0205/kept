@@ -14,7 +14,7 @@ import {
 } from '@tanstack/react-router';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { INV_IDS } from '@/api/inventory/mock/fixtures';
 import { inventoryPaths } from '@/api/inventory/paths';
 import { IDS, type MockState, ownerScenario } from '@/api/mock/fixtures';
@@ -371,6 +371,10 @@ describe('switching locations (review finding, 2026-10-14)', () => {
 });
 
 describe('collapsible Places and Things (1.1)', () => {
+  // The box-first phone shows the places as cards, with no heading.
+  beforeEach(() => setBoxFirst(false));
+  afterEach(() => setBoxFirst(true));
+
   it('folds a section away, keeps the other, and remembers it on this device', async () => {
     localStorage.clear();
     const { user, router } = await renderApp(`/loc/${IDS.home}`);
@@ -416,6 +420,8 @@ describe('a grid of a location (1.1)', () => {
 });
 
 describe('a grid keeps places and things apart, in three sizes (#139)', () => {
+  afterEach(() => setBoxFirst(true));
+
   const contents = () => list('Contents of Home');
   const hrefsUnder = (ul: HTMLElement, prefix: string) =>
     within(ul)
@@ -543,6 +549,8 @@ describe('a grid keeps places and things apart, in three sizes (#139)', () => {
   });
 
   it('an unknown size is Medium, and the List has no Size', async () => {
+    // The box-first phone's List is cards, tiles of their own.
+    setBoxFirst(false);
     const { user, router } = await renderApp(`/loc/${IDS.home}?view=grid&size=huge`);
     expect(await contents()).toHaveAttribute('data-tile-size', 'medium');
     await router.navigate({
@@ -1489,7 +1497,8 @@ describe('contents first on a phone', () => {
   };
   const outline = () =>
     screen.findByText((_, el) => el?.tagName === 'SUMMARY' && el.textContent === 'All places');
-  const layout = () => screen.getByRole('radiogroup', { name: 'Layout' });
+  /** Null on a phone with the contents first: the map stands in for it. */
+  const layout = () => screen.queryByRole('radiogroup', { name: 'Layout' }) as HTMLElement;
   const addHere = () => screen.getByRole('region', { name: 'Add here' });
 
   const locationBlocks = async () => ({
@@ -1525,8 +1534,8 @@ describe('contents first on a phone', () => {
       await renderApp(`/loc/${IDS.home}?view=${view}`);
       await findHeading('Home');
       const b = await locationBlocks();
+      expect(b.layout).toBeNull();
       expectInOrder({
-        layout: b.layout,
         unplaced: b.unplaced,
         contents: b.contents,
         outline: b.outline,
@@ -1570,9 +1579,9 @@ describe('contents first on a phone', () => {
       await findHeading('Office');
       const b = await placeBlocks();
       expect(within(b.contents).getByRole('link', { name: /Desk drawer/ })).toBeInTheDocument();
+      expect(b.layout).toBeNull();
       expectInOrder({
         path: b.path,
-        layout: b.layout,
         contents: b.contents,
         cover: b.cover,
         outline: b.outline,

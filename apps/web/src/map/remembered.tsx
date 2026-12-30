@@ -58,8 +58,13 @@ function write(key: string, v: LocationLayout): void {
 }
 
 /** The layout in the address, after restoring the remembered one on arrival: the location's, or
- * with `placeId`, that place's page's. */
-export function useRememberedLayout(locationId: string, placeId?: string): LocationLayout {
+ * with `placeId`, that place's page's. `disabled` neither restores nor remembers: a phone's
+ * box-first page always opens as the map over the cards, and leaves a wide screen's choice be. */
+export function useRememberedLayout(
+  locationId: string,
+  placeId?: string,
+  disabled = false,
+): LocationLayout {
   const search = useSearch({ strict: false }) as { view?: unknown };
   const navigate = useNavigate();
   const me = useMe();
@@ -70,7 +75,7 @@ export function useRememberedLayout(locationId: string, placeId?: string): Locat
   // Display menu clears `view` for its default).
   const arrived = useRef(false);
   useEffect(() => {
-    if (!userId) return;
+    if (!userId || disabled) return;
     const key = keyOf(userId, locationId, placeId);
     const first = !arrived.current;
     arrived.current = true;
@@ -85,7 +90,7 @@ export function useRememberedLayout(locationId: string, placeId?: string): Locat
         search: (prev: Record<string, unknown>) => ({ ...prev, view: stored }),
         replace: true,
       });
-  }, [userId, locationId, placeId, view, explicit, navigate]);
+  }, [userId, locationId, placeId, disabled, view, explicit, navigate]);
   return view;
 }
 
