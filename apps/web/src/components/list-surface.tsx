@@ -107,6 +107,8 @@ export type ListSurfaceProps<T> = {
   empty: ReactNode;
   /** Shown when a search or filter matched nothing (default: a plain sentence). */
   noMatch?: ReactNode;
+  /** The strip under the rows instead of over them, for a page that leads with what is there. */
+  controlsLast?: boolean;
   className?: string;
 };
 
@@ -133,6 +135,7 @@ export function ListSurface<T>({
   tileClass,
   empty,
   noMatch,
+  controlsLast = false,
   className,
 }: ListSurfaceProps<T>) {
   const { t } = useLingui();
@@ -162,43 +165,8 @@ export function ListSurface<T>({
 
   let lastGroup: string | null = null;
   let headings = 0;
-  return (
-    <div className={cn('grid min-w-0 content-start gap-3', className)}>
-      {search !== false || filters.length || surface || groups || sorts || layouts ? (
-        <FilterStrip
-          filters={filters}
-          {...(surface ? { surface } : {})}
-          display={
-            groups?.length || sorts?.length || layouts?.length ? (
-              <DisplayButton
-                options={{
-                  ...(groups ? { groups } : {}),
-                  ...(sorts ? { sorts } : {}),
-                  ...(sortTitle ? { sortTitle } : {}),
-                  ...(sortNote ? { sortNote } : {}),
-                  ...(layouts ? { layouts } : {}),
-                  ...(sizes?.length ? { sizes } : {}),
-                  ...(defaultSize ? { defaultSize } : {}),
-                  ...(defaultGroup ? { defaultGroup } : {}),
-                }}
-                list={list}
-                setList={setList}
-              />
-            ) : null
-          }
-          search={
-            search === false
-              ? false
-              : {
-                  label: search.label ?? t`Search ${label}`,
-                  placeholder: search.placeholder ?? t`Search`,
-                  ...(search.end ? { end: search.end } : {}),
-                  ...(search.fullRow ? { fullRow: true } : {}),
-                }
-          }
-        />
-      ) : null}
-
+  const rows = (
+    <>
       {query.isPending ? (
         <LoadingRows label={t`Loading ${label}`} />
       ) : query.isError && items.length === 0 ? (
@@ -317,6 +285,48 @@ export function ListSurface<T>({
           <Trans>Load more</Trans>
         </Button>
       ) : null}
+    </>
+  );
+  // The rows change sides around the strip, never the strip itself: its search box keeps the
+  // keyboard, and an open filter sheet stays open.
+  return (
+    <div className={cn('grid min-w-0 content-start gap-3', className)}>
+      {controlsLast ? rows : null}
+      {search !== false || filters.length || surface || groups || sorts || layouts ? (
+        <FilterStrip
+          filters={filters}
+          {...(surface ? { surface } : {})}
+          display={
+            groups?.length || sorts?.length || layouts?.length ? (
+              <DisplayButton
+                options={{
+                  ...(groups ? { groups } : {}),
+                  ...(sorts ? { sorts } : {}),
+                  ...(sortTitle ? { sortTitle } : {}),
+                  ...(sortNote ? { sortNote } : {}),
+                  ...(layouts ? { layouts } : {}),
+                  ...(sizes?.length ? { sizes } : {}),
+                  ...(defaultSize ? { defaultSize } : {}),
+                  ...(defaultGroup ? { defaultGroup } : {}),
+                }}
+                list={list}
+                setList={setList}
+              />
+            ) : null
+          }
+          search={
+            search === false
+              ? false
+              : {
+                  label: search.label ?? t`Search ${label}`,
+                  placeholder: search.placeholder ?? t`Search`,
+                  ...(search.end ? { end: search.end } : {}),
+                  ...(search.fullRow ? { fullRow: true } : {}),
+                }
+          }
+        />
+      ) : null}
+      {controlsLast ? null : rows}
     </div>
   );
 }

@@ -15,7 +15,8 @@
  *
  * On a phone where it is on the location map comes first, small (places/map-excerpt.tsx), right
  * under the breadcrumb and in place of the layout switch, then furniture's front
- * (places/furniture-front.tsx), then what's in it; the cover photo, "Add here", the fields and the
+ * (places/furniture-front.tsx), then what's in it besides the compartments drawn there, with the
+ * list's search and filters under it; the cover photo, "Add here", the fields and the
  * counts follow it. Its places and boxes are large
  * cards there, to walk from the room to the shelf to the box (components/places/walk.tsx), and the
  * breadcrumb is one line that scrolls sideways.
@@ -73,7 +74,7 @@ import { ContentsList } from '@/components/places/contents-list';
 import { placeSearch } from '@/components/places/contents-search';
 import { ConvertToContainerDialog } from '@/components/places/convert-dialog';
 import { PlaceCover } from '@/components/places/cover';
-import { FurnitureFront } from '@/components/places/furniture-front';
+import { FurnitureFront, useFrontPlaces } from '@/components/places/furniture-front';
 import { FurnitureForm } from '@/components/places/furniture-lazy';
 import {
   PLACE_KIND_ICONS,
@@ -220,6 +221,7 @@ function PlaceBody({ place, location }: { place: PlaceView; location: LocationDe
   // #207: the graph, focused on this place.
   const graph = !place.isUnplaced && remembered === 'graph';
   const contentsFirst = boxFirst && !map && !graph;
+  const frontPlaces = useFrontPlaces(place);
   // #484: a rack opened at a unit by its address (`RACK1-U12`).
   const unit = Route.useSearch({
     select: (s) => (typeof s.u === 'number' ? Math.floor(s.u) : undefined),
@@ -406,6 +408,7 @@ function PlaceBody({ place, location }: { place: PlaceView; location: LocationDe
         canEdit={canEdit}
         walk={contentsFirst}
         locate={locate}
+        inFront={contentsFirst ? frontPlaces : null}
         empty={
           <EmptyState icon={<BoxIcon />} title={<Trans>Nothing here yet</Trans>}>
             {canEdit ? (
