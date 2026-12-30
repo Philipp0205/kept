@@ -17,10 +17,13 @@ import { usePlaceName } from '@/components/places/labels';
 import { Segmented } from '@/components/ui/segmented';
 import { addressOf } from '@/lib/address';
 import { sep } from '@/lib/format';
+import { cn } from '@/lib/utils';
 import {
   type ArrangedRoom,
   boundsOf,
+  fitsIn,
   frameOf,
+  overlaps,
   type PlanFloor,
   type PlanRect,
   placeIn,
@@ -57,19 +60,24 @@ export function FloorSwitch({
 /** Furniture on the plan, where it stands on the floor. */
 export type PlanItem = { node: MapNodeView; rect: PlanRect };
 
+/** How large it is drawn: the whole floor, at most `maxHeight` pixels tall (a long, narrow flat is
+ * drawn narrower instead), or the part of it in `frame`, as large as fits the size container
+ * around it. The plan's own box clips what is past the frame, the links too: the container can be
+ * wider than the plan. */
+type PlanSize = { maxHeight: number; frame?: never } | { frame: PlanRect; maxHeight?: never };
+
 /** One floor's arranged rooms; nothing where it has none. */
 export function Plan({
   rooms,
   places,
   maxHeight,
+  frame: part,
   items = [],
   currentId = null,
   withinId = null,
-}: {
+}: PlanSize & {
   rooms: ArrangedRoom[];
   places: PlaceNode[];
-  /** The tallest it gets, in pixels: a long, narrow flat is drawn narrower instead. */
-  maxHeight: number;
   items?: PlanItem[];
   /** The room or furniture you are at. */
   currentId?: string | null;
@@ -78,8 +86,11 @@ export function Plan({
 }) {
   const bounds = boundsOf(rooms.map((r) => r.layout));
   if (!bounds) return null;
-  const frame = frameOf(bounds);
+  const frame = part ?? frameOf(bounds);
   const ratio = frame.w / frame.d;
+  const width = part
+    ? `min(100cqw, ${ratio * 100}cqh)`
+    : `min(100%, ${Math.round(maxHeight * ratio)}px)`;
   const marked = (id: string) => id === currentId || id === withinId;
   // Outdoors first, so a wall it shares with a room is drawn solid; the room you are in last.
   const drawn = [...rooms].sort(
@@ -92,8 +103,9 @@ export function Plan({
   return (
     <div
       dir="ltr"
-      className="relative mx-auto"
-      style={{ aspectRatio: ratio, width: `min(100%, ${Math.round(maxHeight * ratio)}px)` }}
+      data-plan=""
+      className={cn('relative mx-auto', part && 'overflow-clip')}
+      style={{ aspectRatio: ratio, width }}
     >
       <svg
         viewBox={`${frame.x} ${frame.z} ${frame.w} ${frame.d}`}
@@ -135,6 +147,8 @@ export function Plan({
           holds={holdsOf(places, room.id)}
           at={placeIn(frame, room.layout)}
           current={room.id === currentId}
+          away={!overlaps(frame, room.layout)}
+          labelled={marked(room.id) || fitsIn(frame, room.layout)}
         />
       ))}
       {furniture.map(({ node, rect }) => (
@@ -189,12 +203,18 @@ function RoomLink({
   holds,
   at,
   current,
+  away,
+  labelled,
 }: {
   room: ArrangedRoom;
   /** Null while the place tree loads, and then there is no count. */
   holds: ReturnType<typeof holdsOf>;
   at: PlanRect;
   current: boolean;
+  /** Outside the frame, so clipped: the Tab key passes it by. */
+  away: boolean;
+  /** Whether its name and count are written on it: not where the frame would cut them. */
+  labelled: boolean;
 }) {
   const { t } = useLingui();
   const name = usePlaceName()(room);
@@ -211,6 +231,7 @@ function RoomLink({
       to="/p/$id"
       params={{ id: addressOf(room) }}
       current={current}
+      tabIndex={away ? -1 : undefined}
       aria-label={count ? `${name}${sep()}${count}` : name}
       className="absolute flex flex-col items-center overflow-hidden px-0.5 py-1 text-center text-ink leading-tight outline-none [container-type:size] [justify-content:safe_center] hover:bg-sunken/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-info"
       style={{
@@ -220,10 +241,12 @@ function RoomLink({
         height: `${at.d}%`,
       }}
     >
-      <bdi className="max-w-full font-semibold text-[12.5px] hyphens-auto [overflow-wrap:anywhere] [@container(max-width:64px)]:text-[11px]">
-        {name}
-      </bdi>
-      {count ? (
+      {labelled ? (
+        <bdi className="max-w-full font-semibold text-[12.5px] hyphens-auto [overflow-wrap:anywhere] [@container(max-width:64px)]:text-[11px]">
+          {name}
+        </bdi>
+      ) : null}
+      {labelled && count ? (
         <bdi className="max-w-full text-[11.5px] text-ink-2 tabular-nums [@container(max-height:44px)]:hidden [@container(max-width:52px)]:hidden">
           {count}
         </bdi>

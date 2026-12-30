@@ -2,9 +2,10 @@
  * Finding the way on a phone with the box-first layout: the location map, small, on top of a
  * location's and a place's page, saying where you are, each room and piece of furniture a tap
  * away, and the cards of what is there under it, in place of the layout switch. A wide screen and
- * the box-first layout off keep the switch, and draw no map.
+ * the box-first layout off keep the switch, and draw no map. The map stays in view while the cards
+ * scroll, smaller, and zooms to the room you are in.
  */
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { INV_IDS } from '@/api/inventory/mock/fixtures';
 import { mapPaths } from '@/api/map/paths';
@@ -24,6 +25,7 @@ const T = INV_IDS.thing;
 const UPSTAIRS = '01926f00-0000-7000-8000-000000000901';
 const SHELF = '01926f00-0000-7000-8000-000000000902';
 const TRAY = '01926f00-0000-7000-8000-000000000903';
+const WORKSHOP = '01926f00-0000-7000-8000-000000000904';
 const HOME = `/loc/${IDS.home}`;
 
 /** Home with a floor, Upstairs, holding the Office; in the Office a Desk drawer with a Pen tray in
@@ -67,9 +69,10 @@ async function arranged(
   state: MockState,
   rooms: LayoutBody['rooms'],
   nodes: LayoutBody['nodes'] = [],
+  locationId: string = IDS.home,
 ): Promise<MockState> {
   const body: LayoutBody = { version: null, rooms, nodes };
-  const res = await createMockApi(state).fetch(mapPaths.layout(IDS.home), {
+  const res = await createMockApi(state).fetch(mapPaths.layout(locationId), {
     method: 'PUT',
     body: JSON.stringify(body),
   });
@@ -99,9 +102,10 @@ const findCard = async (name: string) => {
 };
 const layouts = () => screen.queryByRole('radiogroup', { name: 'Layout' });
 
-const wide = () =>
+const wide = () => media('(min-width: 768px)');
+const media = (on: string) =>
   vi.stubGlobal('matchMedia', (q: string) => ({
-    matches: q === '(min-width: 768px)',
+    matches: q === on,
     media: q,
     addEventListener() {},
     removeEventListener() {},
@@ -204,6 +208,213 @@ describe('the map over the cards on a phone', () => {
     await user.click(within(await findExcerpt()).getByRole('link', { name: /^Living room/ }));
     await findHeading('Living room');
     expect(pathOf(router)).toBe(`/p/${P.livingRoom}`);
+  });
+});
+
+describe('the map while the page scrolls', () => {
+  const scrollTo = (y: number) => {
+    vi.stubGlobal('scrollY', y);
+    fireEvent.scroll(window);
+  };
+
+  it('stays under the top bar, in the page’s own column', async () => {
+    await renderApp(`/p/${P.office}`, { state: await mapped() });
+    const excerpt = await findExcerpt();
+    expect(excerpt).toHaveClass('sticky', 'top-14', 'top-bar-tabs', 'z-10');
+    // Sticky ends with its parent: only boxless wrappers between it and the page's body.
+    let parent = excerpt.parentElement;
+    while (parent?.classList.contains('contents')) parent = parent.parentElement;
+    expect(parent).toHaveAttribute('data-slot', 'page-body');
+  });
+
+  it('shrinks once scrolled, holds in between, and grows back at the top', async () => {
+    await renderApp(`/p/${P.office}`, { state: await mapped() });
+    const excerpt = await findExcerpt();
+    expect(excerpt).not.toHaveAttribute('data-compact');
+    scrollTo(40);
+    expect(excerpt).not.toHaveAttribute('data-compact');
+    scrollTo(300);
+    expect(excerpt).toHaveAttribute('data-compact', 'true');
+    scrollTo(40);
+    expect(excerpt).toHaveAttribute('data-compact', 'true');
+    scrollTo(0);
+    expect(excerpt).not.toHaveAttribute('data-compact');
+  });
+});
+
+describe('the map close up', () => {
+  /** The Office with the Bedroom beside it, both Upstairs. */
+  const upstairs = () => {
+    const state = house();
+    const bedroom = state.inventory.places.find((p) => p.id === P.bedroom);
+    if (!bedroom) throw new Error('the fixtures have a Bedroom');
+    bedroom.parentId = UPSTAIRS;
+    return arranged(
+      state,
+      [room(P.office, 0, 400), room(P.bedroom, 400, 500)],
+      [node(P.deskDrawer, 50, 50), node(SHELF, 250, 200)],
+    );
+  };
+  const FLOOR = '-18 -18 936 436';
+  /** 80 cm of the Bedroom beside it; the floor's own edge on the other sides. */
+  const OFFICE = '-18 -18 498 436';
+  const viewBox = (el: HTMLElement) => el.querySelector('svg[viewBox]')?.getAttribute('viewBox');
+  const REDUCED = '(prefers-reduced-motion: reduce)';
+
+  /** Animation frames that come only when asked for. */
+  const heldFrames = () => {
+    let waiting = new Map<number, FrameRequestCallback>();
+    let id = 0;
+    vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => {
+      waiting.set(++id, cb);
+      return id;
+    });
+    vi.stubGlobal('cancelAnimationFrame', (n: number) => waiting.delete(n));
+    return (now: number) =>
+      act(() => {
+        const due = waiting;
+        waiting = new Map();
+        for (const cb of due.values()) cb(now);
+      });
+  };
+
+  it.each([
+    ['the location', HOME, FLOOR],
+    ['a floor', `/p/${UPSTAIRS}`, FLOOR],
+    ['a room', `/p/${P.office}`, OFFICE],
+    ['furniture', `/p/${P.deskDrawer}`, OFFICE],
+    ['a place inside furniture', `/p/${TRAY}`, OFFICE],
+  ])('%s shows its part of the floor', async (_, path, box) => {
+    await renderApp(path, { state: await upstairs() });
+    const excerpt = await findExcerpt();
+    await waitFor(() => expect(viewBox(excerpt)).toBe(box));
+  });
+
+  it('keeps the furniture and the room beside it a tap away', async () => {
+    media(REDUCED);
+    const { user, router } = await renderApp(`/p/${P.office}`, { state: await upstairs() });
+    const excerpt = await findExcerpt();
+    expect(excerpt.querySelectorAll('rect[data-kind="furniture"]')).toHaveLength(2);
+    // Placed by the close-up's frame, not the floor's: (400 + 18) / 498.
+    const bedroom = within(excerpt).getByRole('link', { name: /^Bedroom/ });
+    expect(Number.parseFloat(bedroom.style.insetInlineStart)).toBeCloseTo(83.94, 1);
+    await user.click(within(excerpt).getByRole('link', { name: 'Shelf' }));
+    await findHeading('Shelf');
+    expect(pathOf(router)).toBe(`/p/${SHELF}`);
+    await user.click(within(await findExcerpt()).getByRole('link', { name: /^Bedroom/ }));
+    await findHeading('Bedroom');
+  });
+
+  it.each([
+    ['a room', `/p/${P.office}`],
+    ['furniture', `/p/${P.deskDrawer}`],
+  ])('%s: the plan’s own box clips the drawing and the links, compact too', async (_, path) => {
+    media(REDUCED);
+    await renderApp(path, { state: await upstairs() });
+    const excerpt = await findExcerpt();
+    const clips = () => {
+      const plan = excerpt.querySelector<HTMLElement>('[data-plan]');
+      expect(plan).toHaveClass('overflow-clip');
+      const svg = plan?.querySelector('svg[viewBox]');
+      expect(svg).toBeInTheDocument();
+      expect(svg).not.toHaveClass('overflow-visible');
+      // Every link is placed against that box, so none can be tapped beside it.
+      const links = within(excerpt).getAllByRole('link');
+      expect(links).toHaveLength(4);
+      for (const link of links) expect(link.parentElement).toBe(plan);
+    };
+    clips();
+    vi.stubGlobal('scrollY', 300);
+    fireEvent.scroll(window);
+    expect(excerpt).toHaveAttribute('data-compact', 'true');
+    clips();
+  });
+
+  it.each([
+    ['a room', `/p/${P.office}`],
+    ['furniture', `/p/${P.deskDrawer}`],
+  ])('%s: a room cut by the frame has no text, only its link’s name', async (_, path) => {
+    media(REDUCED);
+    await renderApp(path, { state: await upstairs() });
+    const excerpt = await findExcerpt();
+    // The count is in the link's name once the place tree is in.
+    const bedroom = await within(excerpt).findByRole('link', { name: /^Bedroom.*\d/ });
+    expect(bedroom).toHaveTextContent(/^$/);
+    expect(bedroom).toHaveAttribute('href', `/p/${P.bedroom}`);
+    expect(excerpt.querySelectorAll('rect[data-kind="room"]')).toHaveLength(2);
+    expect(within(excerpt).getByRole('link', { name: /^Office/ })).toHaveTextContent(/^Office.*\d/);
+  });
+
+  it('the whole floor has every room’s name on it', async () => {
+    media(REDUCED);
+    await renderApp(`/p/${UPSTAIRS}`, { state: await upstairs() });
+    const excerpt = await findExcerpt();
+    expect(within(excerpt).getByRole('link', { name: /^Office/ })).toHaveTextContent(/^Office/);
+    expect(within(excerpt).getByRole('link', { name: /^Bedroom/ })).toHaveTextContent(/^Bedroom/);
+  });
+
+  it('zooms from the floor to the room, the links with the drawing', async () => {
+    const frame = heldFrames();
+    const { user } = await renderApp(`/p/${UPSTAIRS}`, { state: await upstairs() });
+    const before = await findExcerpt();
+    frame(0);
+    frame(1000);
+    expect(viewBox(before)).toBe(FLOOR);
+    await user.click(within(before).getByRole('link', { name: /^Office/ }));
+    await findHeading('Office');
+    const excerpt = await findExcerpt();
+    const office = within(excerpt).getByRole('link', { name: /^Office/ });
+    const width = () => Number.parseFloat(office.style.width);
+    expect(viewBox(excerpt)).toBe(FLOOR);
+    expect(excerpt).toHaveAttribute('data-zooming', 'true');
+    expect(width()).toBeCloseTo((400 / 936) * 100, 1);
+    frame(2000);
+    frame(2100);
+    const between = Number(viewBox(excerpt)?.split(' ')[2]);
+    expect(between).toBeGreaterThan(498);
+    expect(between).toBeLessThan(936);
+    expect(width()).toBeCloseTo((400 / between) * 100, 1);
+    frame(2300);
+    expect(viewBox(excerpt)).toBe(OFFICE);
+    expect(excerpt).not.toHaveAttribute('data-zooming');
+    expect(width()).toBeCloseTo((400 / 498) * 100, 1);
+  });
+
+  it('jumps straight there with reduced motion', async () => {
+    media(REDUCED);
+    heldFrames();
+    const { user } = await renderApp(`/p/${UPSTAIRS}`, { state: await upstairs() });
+    const before = await findExcerpt();
+    expect(viewBox(before)).toBe(FLOOR);
+    await user.click(within(before).getByRole('link', { name: /^Office/ }));
+    await findHeading('Office');
+    const excerpt = await findExcerpt();
+    expect(viewBox(excerpt)).toBe(OFFICE);
+    expect(excerpt).not.toHaveAttribute('data-zooming');
+  });
+
+  it('starts at its own frame in another location', async () => {
+    const state = await upstairs();
+    const office = state.inventory.places.find((p) => p.id === P.office);
+    if (!office) throw new Error('the fixtures have an Office');
+    state.inventory.places.push({
+      ...office,
+      id: WORKSHOP,
+      name: 'Workshop',
+      locationId: IDS.garage,
+      parentId: null,
+      shortCode: null,
+    });
+    await arranged(state, [room(WORKSHOP, 0, 600)], [], IDS.garage);
+    const first = await renderApp(`/p/${P.office}`, { state });
+    const home = await findExcerpt();
+    await waitFor(() => expect(viewBox(home)).toBe(OFFICE));
+    first.unmount();
+    heldFrames();
+    await renderApp(`/p/${WORKSHOP}`, { state });
+    const excerpt = await findExcerpt();
+    expect(viewBox(excerpt)).toBe('-12 -12 624 424');
+    expect(excerpt).not.toHaveAttribute('data-zooming');
   });
 });
 

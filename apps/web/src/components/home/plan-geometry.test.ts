@@ -1,7 +1,16 @@
 /** The floor plan's geometry: its floors, what is arranged on them, and how a floor fits. */
 import { describe, expect, it } from 'vitest';
 import type { MapRoomView } from '@/api/map/types';
-import { boundsOf, floorsOf, frameOf, isArranged, placeIn, rectInRoom } from './plan-geometry';
+import {
+  boundsOf,
+  fitsIn,
+  floorsOf,
+  frameOf,
+  isArranged,
+  placeIn,
+  rectInRoom,
+  roomFrameOf,
+} from './plan-geometry';
 
 const room = (
   id: string,
@@ -81,6 +90,44 @@ describe('rectInRoom', () => {
       d: 60,
     });
     expect(rectInRoom(kitchen, { x: 50, z: 50, w: 900, d: 900 })).toEqual(kitchen);
+  });
+});
+
+describe('a room close up', () => {
+  const floor = { x: -20, z: -20, w: 1040, d: 1040 };
+
+  it('has a fifth of its longer side around it', () => {
+    expect(roomFrameOf({ x: 300, z: 400, w: 200, d: 100 }, floor)).toEqual({
+      x: 260,
+      z: 360,
+      w: 280,
+      d: 180,
+    });
+  });
+
+  it('goes no further than the floor', () => {
+    expect(roomFrameOf({ x: 0, z: 600, w: 500, d: 400 }, floor)).toEqual({
+      x: -20,
+      z: 500,
+      w: 620,
+      d: 520,
+    });
+  });
+});
+
+describe('fitsIn', () => {
+  const frame = { x: 0, z: 0, w: 500, d: 400 };
+
+  it.each([
+    ['inside', { x: 100, z: 100, w: 200, d: 200 }, true],
+    ['the frame itself', frame, true],
+    ['a hair past the edge', { x: 302, z: 0, w: 200, d: 200 }, true],
+    ['cut at the side', { x: 400, z: 0, w: 200, d: 200 }, false],
+    ['cut at the top', { x: 0, z: -50, w: 200, d: 200 }, false],
+    ['larger than the frame', { x: -100, z: 0, w: 700, d: 400 }, false],
+    ['outside', { x: 600, z: 500, w: 200, d: 200 }, false],
+  ])('%s', (_, rect, fits) => {
+    expect(fitsIn(frame, rect)).toBe(fits);
   });
 });
 
