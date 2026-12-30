@@ -14,8 +14,9 @@
  * map doesn't draw.
  *
  * On a phone where it is on the location map comes first, small (places/map-excerpt.tsx), right
- * under the breadcrumb and in place of the layout switch, then what's in it; the cover photo,
- * "Add here", the fields and the counts follow it. Its places and boxes are large
+ * under the breadcrumb and in place of the layout switch, then furniture's front
+ * (places/furniture-front.tsx), then what's in it; the cover photo, "Add here", the fields and the
+ * counts follow it. Its places and boxes are large
  * cards there, to walk from the room to the shelf to the box (components/places/walk.tsx), and the
  * breadcrumb is one line that scrolls sideways.
  */
@@ -72,6 +73,7 @@ import { ContentsList } from '@/components/places/contents-list';
 import { placeSearch } from '@/components/places/contents-search';
 import { ConvertToContainerDialog } from '@/components/places/convert-dialog';
 import { PlaceCover } from '@/components/places/cover';
+import { FurnitureFront } from '@/components/places/furniture-front';
 import { FurnitureForm } from '@/components/places/furniture-lazy';
 import {
   PLACE_KIND_ICONS,
@@ -261,6 +263,7 @@ function PlaceBody({ place, location }: { place: PlaceView; location: LocationDe
       locate={locate}
     />
   );
+  const front = <FurnitureFront key="front" place={place} />;
   const drawn = map ? (
     <LocationMapLazy
       key="map"
@@ -417,7 +420,7 @@ function PlaceBody({ place, location }: { place: PlaceView; location: LocationDe
   // Keyed, so turning a phone to a wider layout moves the blocks and keeps what is open in them.
   // Sort them stays above the list: it points at the Select under it.
   const blocks = contentsFirst
-    ? [excerpt, sortNotice, contents, cover, outline, addHere, fromPhotos, details]
+    ? [excerpt, front, sortNotice, contents, cover, outline, addHere, fromPhotos, details]
     : [cover, layoutSwitch, drawn, outline, addHere, fromPhotos, sortNotice, details, contents];
 
   return (
