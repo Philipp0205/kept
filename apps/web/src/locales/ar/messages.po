@@ -152,10 +152,14 @@ msgid "{0, plural, one {# box still to unpack} other {# boxes still to unpack}}"
 msgstr "{0, plural, zero {لا صناديق باقية للتفريغ} one {صندوق واحد باقٍ للتفريغ} two {صندوقان باقيان للتفريغ} few {# صناديق باقية للتفريغ} many {# صندوقًا باقيًا للتفريغ} other {# صندوق باقٍ للتفريغ}}"
 
 #. placeholder {0}: c.total
+#: src/components/moving/moves-screen.tsx
+msgid "{0, plural, one {# box} other {# boxes}}"
+msgstr "{0, plural, zero {لا صناديق} one {صندوق واحد} two {صندوقان} few {# صناديق} many {# صندوقًا} other {# صندوق}}"
+
 #. placeholder {0}: holds.boxes
 #: src/components/home/floor-plan.tsx
-#: src/components/moving/moves-screen.tsx
 #: src/components/places/walk.tsx
+msgctxt "in a place"
 msgid "{0, plural, one {# box} other {# boxes}}"
 msgstr "{0, plural, zero {لا صناديق} one {صندوق واحد} two {صندوقان} few {# صناديق} many {# صندوقًا} other {# صندوق}}"
 

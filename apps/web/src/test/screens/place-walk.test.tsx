@@ -103,6 +103,25 @@ describe('walking the house on a phone', () => {
     expectLogicalOnly();
   });
 
+  it('counts a place’s boxes as Kisten in German', async () => {
+    const state = office();
+    const { things } = state.inventory;
+    const box = things.find((x) => x.id === T.box3);
+    if (!box) throw new Error('the fixtures have a box');
+    for (let i = 0; i < 3; i++)
+      things.push({
+        ...box,
+        id: `01926f00-0000-7000-8000-0000000b000${i}`,
+        name: `Shelf box ${i}`,
+        shortCode: null,
+        placeId: SHELF,
+      });
+    await renderApp(PAGE, { state, locale: 'de' });
+    const [drawer, shelf] = await findCards(3);
+    await waitFor(() => expect(drawer).toHaveTextContent(/1 Kiste$/));
+    expect(shelf).toHaveTextContent(/3 Kisten$/);
+  });
+
   it.each([
     ['how many things it holds, not its notes', { tracked: true, notes: true }, '2 things'],
     [
