@@ -13,8 +13,8 @@
  * 6. Help's Things & places, on an empty location (the first shared one), makes one sample thing,
  *    and Discard at the end puts exactly that in the Trash. (No page has a Show me in its top bar
  *    since 1.14.3.)
- * 7. The Graph & 3D map chapter points at the view switch, the graph's 2D or 3D and the map's own
- *    controls (WebGL runs in Chromium here, not jsdom).
+ * 7. The Graph & 3D map chapter points at the view switch (not on a phone, whose location page has
+ *    none), the graph's 2D or 3D and the map's own controls (WebGL runs in Chromium here, not jsdom).
  *
  * No real device is touched: before any page script, getUserMedia and getDisplayMedia reject
  * with NotAllowedError, SpeechRecognition is gone and geolocation refuses (Capture opens with the
@@ -398,7 +398,10 @@ test('Stop here, then Continue the tour picks up at the first chapter not done',
   await page.goto('/help');
   await expect(await rowOnHelp(page, 'things')).toContainText('Done');
   await page.getByRole('button', { name: 'Continue the tour', exact: true }).click();
-  await expect(popover(page).locator('.driver-popover-title')).toHaveText(/^List, Grid, Graph/);
+  // A phone's location page has no view switch (the map is on top), so its first step is the graph.
+  await expect(popover(page).locator('.driver-popover-title')).toHaveText(
+    project() === 'phone' ? 'Graph, in 2D or 3D' : /^List, Grid, Graph/,
+  );
   await expect(progressOf(page)).toContainText(`Chapter 3 of ${chapters.length}, step 1 of`);
   await page.keyboard.press('Escape');
   await expect(popover(page)).toHaveCount(0);
@@ -499,7 +502,7 @@ test('The Graph & 3D map chapter points at the graph’s and the map’s own con
   }
   // Floors shows only for a location with more than one: the rest always.
   expect(anchors.filter((a) => a !== 'map-floors')).toEqual([
-    'location-layout',
+    ...(project() === 'phone' ? [] : ['location-layout']),
     'graph-dim',
     'map-view',
     'map-pins',

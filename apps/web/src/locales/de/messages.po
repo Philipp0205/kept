@@ -157,7 +157,7 @@ msgid "{0, plural, one {# box} other {# boxes}}"
 msgstr "{0, plural, one {# Karton} other {# Kartons}}"
 
 #. placeholder {0}: holds.boxes
-#: src/components/home/floor-plan.tsx
+#: src/components/home/plan.tsx
 #: src/components/places/walk.tsx
 msgctxt "in a place"
 msgid "{0, plural, one {# box} other {# boxes}}"
@@ -459,7 +459,7 @@ msgstr "{0, plural, one {# Gegenstand nutzt ihn} other {# Gegenstände nutzen ih
 #. placeholder {0}: c.found
 #. placeholder {0}: c.things
 #: src/components/device/keep-offline.tsx
-#: src/components/home/floor-plan.tsx
+#: src/components/home/plan.tsx
 #: src/components/import/enrich-offer.tsx
 #: src/components/incidents/incident-sheet.tsx
 #: src/components/incidents/incidents-screen.tsx
@@ -12116,7 +12116,7 @@ msgstr "Fehlerbehebungen und kleine Verbesserungen"
 msgid "Flood"
 msgstr "Überschwemmung"
 
-#: src/components/home/floor-plan.tsx
+#: src/components/home/plan.tsx
 #: src/components/places/labels.ts
 #: src/graph/floors-3d.tsx
 #: src/lib/labels.ts
@@ -17235,6 +17235,7 @@ msgstr "Karte"
 msgid "Map arranged"
 msgstr "Karte angeordnet"
 
+#: src/map/excerpt.tsx
 #: src/map/map-view.tsx
 msgid "Map of {name}"
 msgstr "Karte von {name}"
@@ -19708,7 +19709,7 @@ msgstr "Noch nicht gemessen"
 msgid "Not now"
 msgstr "Nicht jetzt"
 
-#: src/components/home/floor-plan.tsx
+#: src/components/home/plan.tsx
 #: src/map/map-view.tsx
 msgid "Not on a floor"
 msgstr "Auf keinem Stockwerk"

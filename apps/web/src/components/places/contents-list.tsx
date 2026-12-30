@@ -16,8 +16,9 @@
  * - A location's or place's Grid keeps List's sections, Places, N then Things, each folding away,
  *   in tiles of the Display menu's Size (Small, Medium, Large, `size`, remembered per person on
  *   the device; #139).
- * - With `walk` (a place on a phone, the box-first layout), List leads with the places and boxes as
- *   large cards in the order they stand on the map, the loose things as rows under them (walk.tsx).
+ * - With `walk` (a phone, the box-first layout), a place's List leads with its places and boxes, and
+ *   a location's with its places, as large cards in the order they stand on the map, the other
+ *   things as rows under them (walk.tsx).
  *   Searching, filtering, sorting, grouping and selecting show the plain list.
  *
  * With `canEdit`, things can be selected (with Select or a long press on one,
@@ -84,7 +85,7 @@ export type ContentsListProps = {
   view?: 'list' | 'photos' | 'grid';
   /** Shown instead of the default empty state ("Nothing here yet" / "Box 3 is empty"). */
   empty?: ReactNode;
-  /** A place's List as cards to walk through: its places and boxes large, loose things under. */
+  /** A location's or place's List as cards to walk through: what you go into large, things under. */
   walk?: boolean;
 };
 
@@ -254,13 +255,14 @@ export function ContentsList({ parent, canEdit, view, empty, walk = false }: Con
 
   // The cards, while the list is as it opens: any of its tools shows the plain list they work on.
   const asOpened = Object.keys(common).length === 0 && !thingFilter;
-  const canWalk = walk && isPlace && !grid && !selecting && stagedIds.size === 0 && asOpened;
+  const canWalk =
+    walk && parent.kind !== 'container' && !grid && !selecting && stagedIds.size === 0 && asOpened;
   const walked = useWalk(parent, canWalk, query);
   const shown = walked.data?.pages.flatMap((pg) => pg.items) ?? [];
-  const walking = canWalk && shown.some(isCard);
+  const walking = canWalk && shown.some((e) => isCard(e, parent.kind));
   // The things heading's count (#139): what has loaded, with "+" while more pages wait. A box that
   // is a card isn't under that heading.
-  const underThings = walking ? shown.filter((e) => !isCard(e)) : things;
+  const underThings = walking ? shown.filter((e) => !isCard(e, parent.kind)) : things;
   const thingCount = `${fmt.num(underThings.length)}${query.hasNextPage ? '+' : ''}`;
 
   // Dragging (#545, thing-drag.tsx): a row alone, or with Select on, a ticked row takes every
@@ -331,7 +333,7 @@ export function ContentsList({ parent, canEdit, view, empty, walk = false }: Con
         </div>
       );
     const thing = e.thing;
-    if (walking && isCard(e))
+    if (walking && isCard(e, parent.kind))
       return (
         // A box is a thing: a long press on its card starts selecting it, as on its row.
         <SelectableRow {...selectable(thing.id)}>
@@ -581,7 +583,7 @@ export function ContentsList({ parent, canEdit, view, empty, walk = false }: Con
               tileClass: (e: Entry) =>
                 cn(
                   'content-stretch overflow-hidden border border-line bg-surface',
-                  !isCard(e) && 'col-span-full',
+                  !isCard(e, parent.kind) && 'col-span-full',
                 ),
             }
           : {})}
@@ -602,7 +604,7 @@ export function ContentsList({ parent, canEdit, view, empty, walk = false }: Con
         // (#139): a location with 200 things stays navigable. Things get a heading only below
         // places. Cards need no heading; the loose things under them do.
         sections={(e) =>
-          walking && isCard(e)
+          walking && isCard(e, parent.kind)
             ? null
             : e.kind === 'place'
               ? {

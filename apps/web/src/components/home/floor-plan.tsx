@@ -10,23 +10,19 @@
  * - **Direction:** a plan is a picture of the flat, so it isn't mirrored right to left; the names
  *   and counts in it keep their own direction.
  *
- * The walls are an SVG; the links lie over it as HTML, so their text keeps its size and wraps.
+ * The drawing itself is plan.tsx.
  */
-import { plural } from '@lingui/core/macro';
-import { Trans, useLingui } from '@lingui/react/macro';
+import { Trans } from '@lingui/react/macro';
 import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
-import type { PlaceNode } from '@/api/inventory/types';
 import { useLocationMap } from '@/api/map/queries';
 import type { MapView } from '@/api/map/types';
 import type { LocationSummary } from '@/api/types';
 import { ChevronEndIcon } from '@/components/icons';
 import { KindIcon } from '@/components/kind-icon';
-import { holdsOf, usePlaceTree } from '@/components/places/api';
+import { usePlaceTree } from '@/components/places/api';
 import { usePlaceName } from '@/components/places/labels';
-import { Segmented } from '@/components/ui/segmented';
 import { addressOf, locationAddress } from '@/lib/address';
-import { sep } from '@/lib/format';
 import { useLocationName } from '@/lib/labels';
 import {
   LocationCard,
@@ -34,19 +30,8 @@ import {
   type LocationOverview,
   UnplacedPill,
 } from './location-card';
-import {
-  type ArrangedRoom,
-  boundsOf,
-  floorsOf,
-  frameOf,
-  isArranged,
-  type PlanFloor,
-  placeIn,
-} from './plan-geometry';
-
-/** The no-floor level's key in the switch. */
-const NO_FLOOR = '_';
-const keyOf = (floor: PlanFloor) => floor.id ?? NO_FLOOR;
+import { FloorSwitch, keyOf, Plan } from './plan';
+import { floorsOf, isArranged } from './plan-geometry';
 
 /** The tallest a plan gets, in pixels: a long, narrow flat is drawn narrower instead. */
 const MAX_HEIGHT = 480;
@@ -99,7 +84,6 @@ function FloorPlanCard({
   counts: LocationCounts | undefined;
   map: MapView;
 }) {
-  const { t } = useLingui();
   const nameOf = useLocationName();
   const placeName = usePlaceName();
   const tree = usePlaceTree(location.id);
@@ -130,17 +114,9 @@ function FloorPlanCard({
         <ChevronEndIcon className="ms-auto size-[18px] shrink-0 text-ink-3" />
       </Link>
       {floors.length > 1 ? (
-        <Segmented
-          aria-label={t`Floor`}
-          value={keyOf(floor)}
-          onChange={setPicked}
-          options={floors.map((f) => ({
-            id: keyOf(f),
-            label: f.id === null ? t`Not on a floor` : (f.name ?? ''),
-          }))}
-        />
+        <FloorSwitch floors={floors} floor={floor} onChange={setPicked} />
       ) : null}
-      <Plan rooms={floor.arranged} places={places} />
+      <Plan rooms={floor.arranged} places={places} maxHeight={MAX_HEIGHT} />
       {floor.unarranged.length > 0 ? (
         <div className="flex flex-wrap items-center gap-1.5 text-[13px] text-ink-2">
           <span>
@@ -171,107 +147,5 @@ function FloorPlanCard({
         ) : null}
       </div>
     </div>
-  );
-}
-
-/** One floor's arranged rooms; nothing where it has none. */
-function Plan({ rooms, places }: { rooms: ArrangedRoom[]; places: PlaceNode[] }) {
-  const bounds = boundsOf(rooms.map((r) => r.layout));
-  if (!bounds) return null;
-  const frame = frameOf(bounds);
-  const ratio = frame.w / frame.d;
-  // Outdoors first, so a wall it shares with a room is drawn solid.
-  const drawn = [...rooms].sort(
-    (a, b) => Number(a.layout.kind === 'room') - Number(b.layout.kind === 'room'),
-  );
-  return (
-    <div
-      dir="ltr"
-      className="relative mx-auto"
-      style={{ aspectRatio: ratio, width: `min(100%, ${Math.round(MAX_HEIGHT * ratio)}px)` }}
-    >
-      <svg
-        viewBox={`${frame.x} ${frame.z} ${frame.w} ${frame.d}`}
-        aria-hidden="true"
-        className="block size-full"
-      >
-        {drawn.map(({ id, layout: r }) => (
-          <rect
-            key={id}
-            x={r.x}
-            y={r.z}
-            width={r.w}
-            height={r.d}
-            data-kind={r.kind}
-            vectorEffect="non-scaling-stroke"
-            style={
-              r.kind === 'room'
-                ? { fill: 'var(--paper)', stroke: 'var(--ink-2)', strokeWidth: 2 }
-                : {
-                    fill: 'color-mix(in srgb, var(--ok) 8%, var(--surface))',
-                    stroke: 'var(--ink-3)',
-                    strokeWidth: 1.5,
-                    strokeDasharray: '5 4',
-                  }
-            }
-          />
-        ))}
-      </svg>
-      {rooms.map((room) => (
-        <RoomLink
-          key={room.id}
-          room={room}
-          holds={holdsOf(places, room.id)}
-          at={placeIn(frame, room.layout)}
-        />
-      ))}
-    </div>
-  );
-}
-
-/** A room on the plan: its name, and its boxes or else its things. A room too small for both
- * keeps the name; the link's own name always has both. */
-function RoomLink({
-  room,
-  holds,
-  at,
-}: {
-  room: ArrangedRoom;
-  /** Null while the place tree loads, and then there is no count. */
-  holds: ReturnType<typeof holdsOf>;
-  at: ReturnType<typeof placeIn>;
-}) {
-  const { t } = useLingui();
-  const name = usePlaceName()(room);
-  const count = !holds
-    ? null
-    : holds.boxes > 0
-      ? t({
-          message: plural(holds.boxes, { one: '# box', other: '# boxes' }),
-          context: 'in a place',
-        })
-      : plural(holds.things, { one: '# thing', other: '# things' });
-  return (
-    <Link
-      to="/p/$id"
-      params={{ id: addressOf(room) }}
-      aria-label={count ? `${name}${sep()}${count}` : name}
-      className="absolute flex flex-col items-center overflow-hidden px-0.5 py-1 text-center text-ink leading-tight outline-none [container-type:size] [justify-content:safe_center] hover:bg-sunken/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-info"
-      style={{
-        insetInlineStart: `${at.x}%`,
-        top: `${at.z}%`,
-        width: `${at.w}%`,
-        height: `${at.d}%`,
-      }}
-    >
-      <bdi className="max-w-full font-semibold text-[12.5px] hyphens-auto [overflow-wrap:anywhere] [@container(max-width:64px)]:text-[11px]">
-        {name}
-      </bdi>
-      {count ? (
-        <bdi className="max-w-full text-[11.5px] text-ink-2 tabular-nums [@container(max-height:44px)]:hidden [@container(max-width:52px)]:hidden">
-          {count}
-        </bdi>
-      ) : null}
-    </Link>
   );
 }

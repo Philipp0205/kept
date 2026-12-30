@@ -7,12 +7,13 @@
  * checked.
  */
 import { act, screen, waitFor, within } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PIXEL } from '@/api/inventory/mock/files';
 import { INV_IDS } from '@/api/inventory/mock/fixtures';
 import { mockMapView } from '@/api/map/mock';
 import { mapPaths } from '@/api/map/paths';
 import { IDS, type MockState, ownerScenario } from '@/api/mock/fixtures';
+import { setBoxFirst } from '@/lib/prefs';
 import { findHeading, pathOf, renderApp } from '@/test/app';
 
 type Sel = { type: 'room' | 'item'; id: string };
@@ -149,6 +150,10 @@ beforeEach(() => {
 });
 
 describe("a place's layouts", () => {
+  // The box-first phone has no layout switch (phone-map-nav.test.tsx).
+  beforeEach(() => setBoxFirst(false));
+  afterEach(() => setBoxFirst(true));
+
   it('offers List, Grid, Graph and Map on a room, and no Table', async () => {
     await renderApp(`/p/${P.kitchen}`);
     await findHeading('Kitchen');

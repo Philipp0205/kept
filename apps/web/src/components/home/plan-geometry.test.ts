@@ -1,7 +1,7 @@
 /** The floor plan's geometry: its floors, what is arranged on them, and how a floor fits. */
 import { describe, expect, it } from 'vitest';
 import type { MapRoomView } from '@/api/map/types';
-import { boundsOf, floorsOf, frameOf, isArranged, placeIn } from './plan-geometry';
+import { boundsOf, floorsOf, frameOf, isArranged, placeIn, rectInRoom } from './plan-geometry';
 
 const room = (
   id: string,
@@ -58,6 +58,29 @@ describe('boundsOf', () => {
 
   it('is nothing around no rooms', () => {
     expect(boundsOf([])).toBeNull();
+  });
+});
+
+describe('rectInRoom', () => {
+  const kitchen = { x: 300, z: 100, w: 400, d: 200 };
+
+  it('counts from the room’s corner', () => {
+    expect(rectInRoom(kitchen, { x: 20, z: 50, w: 100, d: 60 })).toEqual({
+      x: 320,
+      z: 150,
+      w: 100,
+      d: 60,
+    });
+  });
+
+  it('stays inside the walls, and no larger than the room', () => {
+    expect(rectInRoom(kitchen, { x: 390, z: -10, w: 100, d: 60 })).toEqual({
+      x: 600,
+      z: 100,
+      w: 100,
+      d: 60,
+    });
+    expect(rectInRoom(kitchen, { x: 50, z: 50, w: 900, d: 900 })).toEqual(kitchen);
   });
 });
 

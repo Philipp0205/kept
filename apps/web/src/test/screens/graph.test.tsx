@@ -11,6 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { graphPaths } from '@/api/graph/paths';
 import { INV_IDS } from '@/api/inventory/mock/fixtures';
 import { IDS, type MockState, ownerScenario } from '@/api/mock/fixtures';
+import { setBoxFirst } from '@/lib/prefs';
 import { findHeading, renderApp } from '@/test/app';
 
 const P = INV_IDS.place;
@@ -72,6 +73,10 @@ function withFloors(): MockState {
 }
 
 describe('the layout switch', () => {
+  // The box-first phone has no layout switch (phone-map-nav.test.tsx).
+  beforeEach(() => setBoxFirst(false));
+  afterEach(() => setBoxFirst(true));
+
   it('reads List, Grid, Graph, Map on a phone, each with its icon', async () => {
     await renderApp(`/loc/${IDS.home}`);
     const layouts = await screen.findByRole('radiogroup', { name: 'Layout' });

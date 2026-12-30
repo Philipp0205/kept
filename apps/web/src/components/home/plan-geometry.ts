@@ -58,6 +58,19 @@ export function frameOf(bounds: PlanRect): PlanRect {
   };
 }
 
+/** Where something in a room (`it`, from the room's own corner) is on the floor, kept inside the
+ * room's walls. */
+export function rectInRoom(room: PlanRect, it: PlanRect): PlanRect {
+  const w = Math.min(it.w, room.w);
+  const d = Math.min(it.d, room.d);
+  return {
+    x: room.x + Math.min(Math.max(0, it.x), room.w - w),
+    z: room.z + Math.min(Math.max(0, it.z), room.d - d),
+    w,
+    d,
+  };
+}
+
 /** Where a room is in the frame, in percent of the frame's own sides. */
 export function placeIn(frame: PlanRect, room: PlanRect): PlanRect {
   return {

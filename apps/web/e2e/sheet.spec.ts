@@ -188,6 +188,10 @@ test('a phone keeps the lists', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('link', { name: 'Garage' }).filter({ visible: true }).first().click();
   const layouts = page.getByRole('radiogroup', { name: 'Layout' });
+  // The page itself has no switch: its places are cards. The graph has one.
+  await expect(page.locator('[data-walk-card]').first()).toBeVisible();
+  await expect(layouts).toHaveCount(0);
+  await page.goto(`${new URL(page.url()).pathname}?view=graph`);
   await expect(layouts.getByText('Map', { exact: true })).toBeVisible();
   await expect(layouts.getByText('Table', { exact: true })).toHaveCount(0);
 });

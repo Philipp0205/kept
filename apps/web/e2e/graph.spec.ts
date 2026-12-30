@@ -1,7 +1,8 @@
 /**
  * The graph view (#207) against the real server, on the seeded `sheet` instance (e2e/instances.ts;
  * this spec only reads, and only Home, while sheet.spec.ts edits the Garage): the owner opens
- * Home's Graph from the layout switch, goes into the Living room with a second pick, comes back by
+ * Home's Graph (from the layout switch on a desktop, by its address on a phone), goes into the
+ * Living room with a second pick, comes back by
  * the path, opens a thing's card and follows Show on the map to the map's layout of its place;
  * then 3D draws the same places and stops turning when touched. On both projects (phone and
  * desktop).
@@ -76,15 +77,25 @@ async function signIn(page: Page) {
   await context.storageState({ path: file });
 }
 
-/** Home's page, by its id from the server. */
-async function openHome(page: Page) {
+/** Home's page, by its id from the server; with `view`, in that layout. */
+async function openHome(page: Page, view?: 'graph') {
   const res = await page.request.get('/api/v1/locations');
   expect(res.ok()).toBe(true);
   const { locations: list } = (await res.json()) as { locations: { id: string; name: string }[] };
   const home = list.find((l) => l.name === 'Home');
   expect(home, 'the seed has a Home').toBeTruthy();
-  await page.goto(`/loc/${home?.id}`);
+  await page.goto(`/loc/${home?.id}${view ? `?view=${view}` : ''}`);
   await expect(page.getByRole('heading', { name: 'Home', level: 1 })).toBeVisible();
+}
+
+/** Home's graph: from the layout switch, or on a phone, whose page has none, by its address. */
+async function openGraph(page: Page) {
+  if (test.info().project.name === 'phone') return openHome(page, 'graph');
+  await openHome(page);
+  await page
+    .getByRole('radiogroup', { name: 'Layout' })
+    .getByText('Graph', { exact: true })
+    .click();
 }
 
 const graph = (page: Page) => page.getByRole('group', { name: /^Graph of / });
@@ -93,12 +104,7 @@ const crumbs = (page: Page) => page.getByRole('navigation', { name: 'Where you a
 test('Graph: go in, come back, a thing’s card, Show on the map, and 3D', async ({ page }) => {
   test.setTimeout(120_000);
   await signIn(page);
-  await openHome(page);
-
-  await page
-    .getByRole('radiogroup', { name: 'Layout' })
-    .getByText('Graph', { exact: true })
-    .click();
+  await openGraph(page);
   await expect(page).toHaveURL(/view=graph/);
   const living = graph(page).getByRole('button', { name: /^Living room, Room, / });
   await expect(living).toBeVisible();
@@ -141,11 +147,7 @@ test('Graph: go in, come back, a thing’s card, Show on the map, and 3D', async
   await expect(page.getByRole('radio', { name: 'Map' })).toBeChecked();
 
   // 3D: the same places, turning until touched.
-  await openHome(page);
-  await page
-    .getByRole('radiogroup', { name: 'Layout' })
-    .getByText('Graph', { exact: true })
-    .click();
+  await openGraph(page);
   await page.getByRole('radiogroup', { name: '2D or 3D' }).getByText('3D', { exact: true }).click();
   await expect(page).toHaveURL(/dim=3d/);
   await expect(graph(page).getByRole('button', { name: /^Kitchen, Room, / })).toBeVisible();

@@ -6,7 +6,9 @@
  * insurance report where money shows, Incidents for owners and admins (D158), and Condition
  * reports in any location but Personal (D235).
  *
- * On a phone the places come first: "Add here" and the row of reports follow the settings links.
+ * On a phone the location map leads, small, once a room is arranged (places/map-excerpt.tsx), in
+ * place of the layout switch, and the places come next, as large cards: "Add here" and the row of
+ * reports follow the settings links.
  *
  * "Order of the floors" (#694) sits there too, for anyone who edits, once there are two floors at
  * the top: the order the map stacks them in.
@@ -53,6 +55,7 @@ import { AddHere } from '@/components/places/add-here-sheet';
 import { usePlaceTree } from '@/components/places/api';
 import { ContentsList } from '@/components/places/contents-list';
 import { locationSearch } from '@/components/places/contents-search';
+import { PlaceMapExcerpt } from '@/components/places/map-excerpt';
 import { FloorOrderSheet } from '@/components/places/sub-places-lazy';
 import { PlacesPanel, PlaceTree } from '@/components/places/tree';
 import { UnplacedCard } from '@/components/places/unplaced-sort';
@@ -143,15 +146,16 @@ function LocationBody({ location }: { location: LocationDetail }) {
   const access = accessOf(location);
   // 1.x (D237, M11): List, Grid, Graph, Table or Map, remembered per person and location; List by default.
   // 1.x (D250): Table, the spreadsheet view, from 1024 px; narrower, the list shows instead.
-  const remembered = useRememberedLayout(location.id);
+  // On a phone the map and the list come first, as you walk in and look at the shelves: the reports
+  // and Add here follow them, and no remembered layout takes their place. A map or a graph the
+  // address asks for leads its page already. Off in Settings → Me → Display, a phone keeps the
+  // desktop's order.
+  const wide = useMediaQuery(WIDE);
+  const boxFirst = useBoxFirst() && !wide;
+  const remembered = useRememberedLayout(location.id, undefined, boxFirst);
   const sheetFits = useMediaQuery(SHEET);
   const layout = remembered === 'table' && !sheetFits ? 'list' : remembered;
-  // On a phone the list or grid comes first, as you walk in and look at the shelves: the reports
-  // and Add here follow it. A map or a graph leads its page already. Off in Settings → Me →
-  // Display, a phone keeps the desktop's order.
-  const wide = useMediaQuery(WIDE);
-  const boxFirst = useBoxFirst();
-  const contentsFirst = boxFirst && !wide && layout !== 'map' && layout !== 'graph';
+  const contentsFirst = boxFirst && layout !== 'map' && layout !== 'graph';
 
   const meta = (
     <>
@@ -298,6 +302,7 @@ function LocationBody({ location }: { location: LocationDetail }) {
             unplacedId: unplaced?.id ?? null,
           }}
           canEdit={canEdit}
+          walk={contentsFirst}
         />
 
         <div>
@@ -357,7 +362,16 @@ function LocationBody({ location }: { location: LocationDetail }) {
   ) : null;
   // Keyed, so turning a phone to a wider layout moves the blocks and keeps what is open in them.
   const listBlocks = contentsFirst
-    ? [header, layoutSwitch, unplacedCard, contents, paperwork, settings, addHere, actions]
+    ? [
+        <PlaceMapExcerpt key="excerpt" locationId={location.id} name={name} />,
+        header,
+        unplacedCard,
+        contents,
+        paperwork,
+        settings,
+        addHere,
+        actions,
+      ]
     : [header, layoutSwitch, addHere, unplacedCard, contents, paperwork, settings];
 
   return (
