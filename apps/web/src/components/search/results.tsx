@@ -9,6 +9,9 @@
  * its **container's photo** beside the full path (D195). Things page with "Load more" under the
  * list standard; the smaller groups show their first five and a "Show all".
  *
+ * On a phone with the box-first layout, a thing in a room on the location map ends with "Show on
+ * the map" (./map-hint.tsx).
+ *
  * With nothing matched: "No match for 'hmdi'" and the server's did-you-mean.
  *
  * Step 6 (D200): a thing found only by meaning says "matched by meaning", and when the server
@@ -48,10 +51,13 @@ import { Button } from '@/components/ui/button';
 import { addressOf } from '@/lib/address';
 import { sep, useFormat } from '@/lib/format';
 import { useLocationName } from '@/lib/labels';
+import { useMediaQuery, WIDE } from '@/lib/media';
 import { useOnline } from '@/lib/online';
+import { useBoxFirst } from '@/lib/prefs';
 import { useOffline } from '@/offline/provider';
 import { useSearchGroup, useSearchPages } from './api';
 import { DocumentsGroup, DocumentsOffline } from './documents';
+import { MapHint } from './map-hint';
 import { OfflineResults } from './offline-results';
 import { MatchedByMeaning, SemanticNote } from './semantic-note';
 
@@ -104,6 +110,8 @@ export function SearchResults({ params, onOpen, onSuggest }: SearchResultsProps)
   const { t } = useLingui();
   const query = useSearchPages(params, true);
   const online = useOnline();
+  const wide = useMediaQuery(WIDE);
+  const mapHints = useBoxFirst() && !wide && online;
   const first = query.data?.pages[0];
   const things = query.data?.pages.flatMap((pg) => pg.things.items) ?? [];
   const forms = queryForms(params.q ?? '');
@@ -206,6 +214,7 @@ export function SearchResults({ params, onOpen, onSuggest }: SearchResultsProps)
                     forms={forms}
                     locationName={locName(th.locationId)}
                     onOpen={onOpen}
+                    mapHint={mapHints}
                   />
                 </>
               );
@@ -362,16 +371,19 @@ export function ThingResult({
   forms,
   locationName,
   onOpen,
+  mapHint = false,
 }: {
   thing: ThingRow;
   forms: string[];
   locationName: string;
   onOpen?: () => void;
+  /** End the row with "Show on the map", where the thing is on it. */
+  mapHint?: boolean;
 }) {
   const f = useFormat();
   // Captured offline and not synced yet: no short ID until the server allocates one (D112).
   const pending = thing.shortCode === null;
-  return (
+  const row = (
     <Link to="/t/$id" params={{ id: addressOf(thing) }} onClick={onOpen} className={rowLink}>
       <Tile>
         {thing.thumbUrl ? (
@@ -434,6 +446,13 @@ export function ThingResult({
         <TagChips tags={thing.tags ?? []} />
       </span>
     </Link>
+  );
+  if (!mapHint) return row;
+  return (
+    <div className="flex items-center">
+      {row}
+      <MapHint thing={thing} onOpen={onOpen} />
+    </div>
   );
 }
 

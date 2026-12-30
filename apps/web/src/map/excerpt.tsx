@@ -51,8 +51,21 @@ type Shown = {
   withinId?: string;
 };
 
-/** What a place's page shows of the map; null when the place isn't on an arranged part of it. */
-function shownFor(map: MapView, scope: MapScope): Shown | null {
+/** The furniture drawn in the room that holds a thing or a box, however deep; null when none does. */
+function holderOf(map: MapView, items: PlanItem[], id: string): string | null {
+  const parents = new Map([...map.things, ...map.nodes].map((x) => [x.id, x.parentId]));
+  let at: string | undefined = id;
+  for (let i = 0; at && i < 50; i++) {
+    const here = at;
+    if (items.some(({ node }) => node.id === here)) return here;
+    at = parents.get(here);
+  }
+  return null;
+}
+
+/** What a place's page shows of the map; null when the place isn't on an arranged part of it. On a
+ * room's page `locate` marks the furniture holding it. */
+function shownFor(map: MapView, scope: MapScope, locate: string | undefined): Shown | null {
   const on = scopeOn(map, scope);
   if (on.at === 'off') return null;
   const rooms = floorsOf(map).find((f) => levelKeyOf(f.id) === on.levelKey)?.arranged ?? [];
@@ -60,7 +73,12 @@ function shownFor(map: MapView, scope: MapScope): Shown | null {
   const room = rooms.find((r) => r.id === on.roomId);
   if (!room) return null;
   const items = furnitureOf(map, room);
-  if (on.at === 'room') return { rooms, items, currentId: room.id };
+  if (on.at === 'room') {
+    const holder = locate ? holderOf(map, items, locate) : null;
+    return holder
+      ? { rooms, items, currentId: holder, withinId: room.id }
+      : { rooms, items, currentId: room.id };
+  }
   const currentId = on.at === 'node' ? on.nodeId : on.holderId;
   return { rooms, items, currentId, withinId: room.id };
 }
@@ -139,18 +157,21 @@ export default function MapExcerpt({
   locationId,
   name,
   scope,
+  locate,
   map,
 }: {
   locationId: string;
   /** The location's. */
   name: string;
   scope?: MapScope;
+  /** A thing or box the page was opened to show. */
+  locate?: string | undefined;
   map: MapView;
 }) {
   const [picked, setPicked] = useState<string | null>(null);
   const floors = scope ? [] : floorsOf(map).filter((f) => f.arranged.length > 0);
   const floor = floors.find((f) => keyOf(f) === picked) ?? floors[0];
-  const shown = scope ? shownFor(map, scope) : floor ? { rooms: floor.arranged } : null;
+  const shown = scope ? shownFor(map, scope, locate) : floor ? { rooms: floor.arranged } : null;
   const target = shown && frameFor(shown);
   if (!target) return null;
   return (

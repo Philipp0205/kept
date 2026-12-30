@@ -61,4 +61,7 @@ export const placeSearch = listSearch(CONTENTS_FILTERS, {
    * 1 to 60 (RACK_LIMITS, not imported: this module is in the entry chunk). */
   u: z.optional(z.catch(z.optional(z.number().check(z.minimum(1), z.maximum(60))), undefined)),
   cover: word,
+  /** A thing or box in it to mark, on a phone's map and in the list: "Show on the map" on a search
+   * result (search/map-hint.tsx). */
+  locate: z.optional(z.catch(z.optional(z.string()), undefined)),
 });

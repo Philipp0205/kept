@@ -26721,6 +26721,7 @@ msgstr "带我看看"
 msgid "Show more"
 msgstr "显示更多"
 
+#: src/components/search/map-hint.tsx
 #: src/graph/card.tsx
 msgid "Show on the map"
 msgstr "在平面图上显示"

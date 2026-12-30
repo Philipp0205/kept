@@ -222,6 +222,10 @@ function PlaceBody({ place, location }: { place: PlaceView; location: LocationDe
   const unit = Route.useSearch({
     select: (s) => (typeof s.u === 'number' ? Math.floor(s.u) : undefined),
   });
+  // Found by search, "Show on the map": the box or thing to mark here.
+  const locate = Route.useSearch({
+    select: (s) => (typeof s.locate === 'string' ? s.locate : undefined),
+  });
   // #435: `?cover=add` opens the cover photo's sheet once, then leaves the address.
   const coverAsked = Route.useSearch().cover === 'add';
   const coverStarted = useCallback(
@@ -254,6 +258,7 @@ function PlaceBody({ place, location }: { place: PlaceView; location: LocationDe
       locationId={location.id}
       name={locationName}
       scope={{ placeId: place.id, path: place.path.map((s) => s.id) }}
+      locate={locate}
     />
   );
   const drawn = map ? (
@@ -397,6 +402,7 @@ function PlaceBody({ place, location }: { place: PlaceView; location: LocationDe
         parent={{ kind: 'place', id: place.id, locationId: location.id, name }}
         canEdit={canEdit}
         walk={contentsFirst}
+        locate={locate}
         empty={
           <EmptyState icon={<BoxIcon />} title={<Trans>Nothing here yet</Trans>}>
             {canEdit ? (
