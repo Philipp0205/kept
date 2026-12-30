@@ -287,7 +287,8 @@
     /* Its own top padding (py-2) plus the inset: with no inset, as in a browser tab. */
     padding-block-start: calc(0.5rem + env(safe-area-inset-top));
   }
-  /* The thing page's section tabs stick just below that taller header (3.5rem + the inset). */
+  /* The thing page's section tabs and a phone's map excerpt (map/excerpt.tsx) stick just below that
+     taller header (3.5rem + the inset). */
   .top-bar-tabs {
     top: calc(3.5rem + env(safe-area-inset-top));
   }

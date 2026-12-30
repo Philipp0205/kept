@@ -58,6 +58,46 @@ export function frameOf(bounds: PlanRect): PlanRect {
   };
 }
 
+/** A room with what is next to it: this share of its longer side all round, and nothing past the
+ * floor's own frame. */
+const AROUND_ROOM = 0.2;
+export function roomFrameOf(room: PlanRect, floor: PlanRect): PlanRect {
+  const pad = Math.max(room.w, room.d) * AROUND_ROOM;
+  const x = Math.max(floor.x, room.x - pad);
+  const z = Math.max(floor.z, room.z - pad);
+  return {
+    x,
+    z,
+    w: Math.min(floor.x + floor.w, room.x + room.w + pad) - x,
+    d: Math.min(floor.z + floor.d, room.z + room.d + pad) - z,
+  };
+}
+
+export const sameRect = (a: PlanRect, b: PlanRect) =>
+  a.x === b.x && a.z === b.z && a.w === b.w && a.d === b.d;
+
+export const overlaps = (a: PlanRect, b: PlanRect) =>
+  a.x < b.x + b.w && b.x < a.x + a.w && a.z < b.z + b.d && b.z < a.z + a.d;
+
+/** Whether a room is in the frame, all but this share of each side: enough to write its name. */
+const CUT_OFF = 0.02;
+export function fitsIn(frame: PlanRect, room: PlanRect): boolean {
+  const w = Math.min(frame.x + frame.w, room.x + room.w) - Math.max(frame.x, room.x);
+  const d = Math.min(frame.z + frame.d, room.z + room.d) - Math.max(frame.z, room.z);
+  return w >= room.w * (1 - CUT_OFF) && d >= room.d * (1 - CUT_OFF);
+}
+
+/** The rectangle `t` of the way from one to another, 0 to 1. */
+export function between(from: PlanRect, to: PlanRect, t: number): PlanRect {
+  const at = (a: number, b: number) => a + (b - a) * t;
+  return {
+    x: at(from.x, to.x),
+    z: at(from.z, to.z),
+    w: at(from.w, to.w),
+    d: at(from.d, to.d),
+  };
+}
+
 /** Where something in a room (`it`, from the room's own corner) is on the floor, kept inside the
  * room's walls. */
 export function rectInRoom(room: PlanRect, it: PlanRect): PlanRect {
