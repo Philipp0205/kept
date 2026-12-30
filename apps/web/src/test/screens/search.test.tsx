@@ -4,7 +4,7 @@
  * in the URL, recent searches per person, keyboard operation, RTL, and the viewer variant.
  */
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { INV_IDS } from '@/api/inventory/mock/fixtures';
 import { searchMatches } from '@/api/inventory/mock/search';
 import { inventoryPaths } from '@/api/inventory/paths';
@@ -12,6 +12,7 @@ import { IDS, type MockState, ownerScenario } from '@/api/mock/fixtures';
 import type { MockApi } from '@/api/mock/server';
 import { isPaletteShortcut } from '@/components/search/palette-host';
 import { readRecent, recentKey, withRecent } from '@/components/search/recent';
+import { activateLocale } from '@/i18n/i18n';
 import { findHeading, pathOf, renderApp } from '@/test/app';
 import { filterBy, openFilters } from '@/test/filters';
 import { expectLogicalOnly } from '@/test/render';
@@ -326,6 +327,35 @@ describe('search', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Save view' });
     expect(within(dialog).queryByRole('radio')).toBeNull();
     expect(within(dialog).queryByText(/Everyone in/)).toBeNull();
+  });
+
+  describe("result headings keep each language's comma, with no space before it", () => {
+    afterEach(async () => {
+      await activateLocale('en');
+    });
+
+    it.each([
+      ['en', 'Things, 2', 'Places, 1'],
+      ['de', 'Gegenstände, 2', 'Orte, 1'],
+      ['ar', 'الأشياء، 2', 'الأماكن، 1'],
+      ['zh', '物品，2', '位置，1'],
+    ] as const)('%s: "%s" and "%s"', async (locale, things, places) => {
+      await renderApp('/search?q=hdmi', { locale, digits: 'western' });
+      expect(await screen.findByRole('heading', { name: things })).toHaveTextContent(things);
+      await activateLocale('en');
+      await renderApp('/search?q=kitchen', { locale, digits: 'western' });
+      expect(await screen.findByRole('heading', { name: places })).toHaveTextContent(places);
+    });
+  });
+
+  it('the empty search page tip in German no longer lists languages', async () => {
+    await renderApp('/search', { locale: 'de' });
+    expect(
+      await screen.findByText(
+        'Suche nach Name, einem anderen Namen dafür, Marke, Modell oder Seriennummer oder der 6-stelligen ID auf dem Etikett. Filter grenzen auf einen Ort, einen Typ oder ein Schlagwort ein.',
+      ),
+    ).toBeInTheDocument();
+    await activateLocale('en');
   });
 
   it('renders right to left in Arabic, with logical CSS only', async () => {
