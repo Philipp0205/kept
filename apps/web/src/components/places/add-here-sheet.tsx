@@ -172,6 +172,38 @@ export function AddHere({
   );
 }
 
+/** An "Add a thing" button for an empty state: the same create sheet as Add here's Thing. */
+export function AddThingButton({
+  locationId,
+  target,
+  hereName,
+}: {
+  locationId: string;
+  target: MoveTarget;
+  hereName: string;
+}) {
+  const { t } = useLingui();
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button variant="secondary" onPress={() => setOpen(true)}>
+        <PlusIcon className="size-4" />
+        <Trans>Add a thing</Trans>
+      </Button>
+      {open ? (
+        <CreateThingSheet
+          isOpen
+          onClose={() => setOpen(false)}
+          locationId={locationId}
+          target={target}
+          title={t`Add a thing to ${hereName}`}
+          openAfter={false}
+        />
+      ) : null}
+    </>
+  );
+}
+
 /** The built-in Box / bin type's id (D154), from the caller's own account's type list. */
 function useBoxTypeId(): string | undefined {
   const accounts = useAccounts();

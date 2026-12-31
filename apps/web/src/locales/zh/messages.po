@@ -4244,6 +4244,7 @@ msgid "Add a tag"
 msgstr "添加分类标签"
 
 #: src/components/home/shortcuts.tsx
+#: src/components/places/add-here-sheet.tsx
 #: src/components/search/palette.tsx
 #: src/components/things/contents.tsx
 #: src/components/things/create-sheet.tsx
@@ -31723,14 +31724,6 @@ msgstr "使用示例平面图"
 #: src/components/capture/room-tray.tsx
 msgid "Use a sample room photo"
 msgstr "使用示例房间照片"
-
-#: src/routes/_app/p.$id.tsx
-msgid "Use Add here to put the first thing in <0>{name}</0>."
-msgstr "点击此处的“添加”，将第一件物品放入 <0>{name}</0>。"
-
-#: src/components/places/contents-list.tsx
-msgid "Use Add here to put the first thing in."
-msgstr "点击「在此添加」放入第一件物品。"
 
 #: src/components/scan/claim-sheet.tsx
 msgid "Use another label"
