@@ -60,7 +60,7 @@ import { SelectableRow } from '@/components/things/selectable-row';
 import { SelectionBar } from '@/components/things/selection-bar';
 import { Button } from '@/components/ui/button';
 import { useFormat } from '@/lib/format';
-import { SHEET, useMediaQuery } from '@/lib/media';
+import { PHONE, SHEET, useMediaQuery } from '@/lib/media';
 import { useOnline } from '@/lib/online';
 import { NO_SELECTION, pickRow, type RowSelection, toggleRow } from '@/lib/selection';
 import { firstOf, useListState } from '@/lib/url-state';
@@ -131,6 +131,7 @@ export function ContentsList({
   const fmt = useFormat();
   const [list] = useListState();
   const sheetFits = useMediaQuery(SHEET);
+  const phone = useMediaQuery(PHONE);
   const photos = (view ?? list.layout) === 'photos' && parent.kind === 'container';
   const where = firstOf(list, 'where');
   const f = useFilterRegistry();
@@ -490,6 +491,9 @@ export function ContentsList({
         <SelectionBar
           ids={selected}
           locationId={parent.locationId}
+          // On a phone: a compact bar above the bottom navigation, which stays while the list
+          // scrolls; Select all and Move stay in it, the rest is behind "More actions".
+          compact={phone}
           doneLabel={<Trans>Done</Trans>}
           onDone={stopSelecting}
           trash={
@@ -502,15 +506,19 @@ export function ContentsList({
               />
             ) : null
           }
+          selectAll={
+            <SelectAllButton order={order} ticked={selection.ids} onChange={setSelection} />
+          }
+          primary={
+            <Button
+              size="small"
+              isDisabled={selected.length === 0}
+              onPress={() => setMoving([...selected])}
+            >
+              <Trans>Move</Trans>
+            </Button>
+          }
         >
-          <SelectAllButton order={order} ticked={selection.ids} onChange={setSelection} />
-          <Button
-            size="small"
-            isDisabled={selected.length === 0}
-            onPress={() => setMoving([...selected])}
-          >
-            <Trans>Move</Trans>
-          </Button>
           {/* #209: tags added to the selection, or taken off, with one Undo. */}
           <BulkTagButtons
             thingIds={selected}
@@ -698,6 +706,11 @@ export function ContentsList({
         empty={inFront ? null : emptyState}
         controlsLast={!!inFront && !list.q && !thingFilter}
       />
+
+      {phone && canEdit && things.length && selecting ? (
+        // The compact selection bar stands over the page's end: room for the last row above it.
+        <div aria-hidden="true" className="h-[var(--selection-bar-h,0px)]" />
+      ) : null}
 
       {moving ? (
         <MoveThingsDialog

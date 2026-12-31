@@ -8,6 +8,12 @@ import { useEffect, useState } from 'react';
 export const WIDE = '(min-width: 768px)';
 
 /**
+ * The phone, positively: below `md`. Unlike `!WIDE`, it doesn't match where jsdom has no
+ * `matchMedia`, so a screen that changes only on a phone stays as it was in tests that don't opt in.
+ */
+export const PHONE = '(max-width: 767.98px)';
+
+/**
  * Where the assistant's panel docks beside the page (UI review steps 6–8, H1): from 1280 px, with
  * the sidebar as its icon rail, the page keeps the width its `lg:` layouts expect (816 px). From
  * 768 to 1279 px the panel floats over the page's end instead, and the page keeps its layout.
