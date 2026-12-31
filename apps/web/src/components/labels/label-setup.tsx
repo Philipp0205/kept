@@ -356,13 +356,13 @@ function SheetList({ scope, canWrite, onEdit, onChanged }: ListProps) {
         }
         renderRow={(s) => (
           <div className="flex min-h-14 flex-wrap items-center gap-x-3 gap-y-1 px-3.5 py-2.5">
-            <div className="grid min-w-0 flex-1 gap-0.5">
+            <div className="grid min-w-0 flex-1 basis-full gap-0.5 sm:basis-0">
               <span className="font-semibold text-[15px] leading-snug [overflow-wrap:anywhere]">
                 <bdi>{s.name}</bdi>
               </span>
               <span className="text-small text-ink-2 [overflow-wrap:anywhere]">{line(s)}</span>
             </div>
-            <div className="flex shrink-0 flex-wrap justify-end gap-1">
+            <div className="flex shrink-0 flex-wrap justify-start gap-1 sm:justify-end">
               {canWrite ? (
                 <>
                   <Button
@@ -495,13 +495,13 @@ function PrinterList({ scope, canWrite, onEdit, onChanged }: ListProps) {
         getKey={(p) => p.id}
         renderRow={(p) => (
           <div className="flex min-h-14 flex-wrap items-center gap-x-3 gap-y-1 px-3.5 py-2.5">
-            <div className="grid min-w-0 flex-1 gap-0.5">
+            <div className="grid min-w-0 flex-1 basis-full gap-0.5 sm:basis-0">
               <span className="font-semibold text-[15px] leading-snug [overflow-wrap:anywhere]">
                 <bdi>{p.name}</bdi>
               </span>
               <span className="text-small text-ink-2 [overflow-wrap:anywhere]">{line(p)}</span>
             </div>
-            <div className="flex shrink-0 flex-wrap justify-end gap-1">
+            <div className="flex shrink-0 flex-wrap justify-start gap-1 sm:justify-end">
               <LinkButton
                 size="small"
                 variant="ghost"
