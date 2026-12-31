@@ -8,7 +8,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { LabelTemplate, PrinterProfile } from '@/api/capture/types';
 import { INV_IDS } from '@/api/inventory/mock/fixtures';
-import { type MockState, ownerScenario } from '@/api/mock/fixtures';
+import { IDS, type MockState, ownerScenario } from '@/api/mock/fixtures';
 import { rememberedCutLines, resetCutLines } from '@/components/labels/cut-lines';
 import { renderApp } from '@/test/app';
 import { expectLogicalOnly } from '@/test/render';
@@ -78,6 +78,54 @@ const cutLinesOfSheet = (state: MockState, name: string) =>
   rememberedCutLines(customStockKey(savedSheet(state, name)?.id ?? ''));
 
 afterEach(resetCutLines);
+
+describe('Account → Labels: back to printing', () => {
+  const BACK = { name: 'Print labels' };
+
+  it('follows the builder to the settings and returns to the same selection', async () => {
+    const { user, router } = await renderApp(
+      `/labels?loc=${IDS.home}&things=${INV_IDS.thing.box3}`,
+      {
+        state: withSetup(),
+      },
+    );
+    await user.click(await screen.findByRole('link', { name: 'Your own sheets and printers' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/settings/account/labels'));
+    const back = await screen.findByRole('link', BACK);
+    expect(back.className).toContain('min-h-11');
+    // At the top: nothing else in the screen's content comes before it.
+    const main = screen.getByRole('main');
+    expect(main.querySelector('a[href^="/labels"]')).toBe(back);
+
+    await user.click(screen.getByRole('radio', { name: 'Printers' }));
+    await screen.findByText('Hall laser printer');
+    expect(screen.getByRole('link', BACK)).toBeTruthy();
+    await user.type(screen.getByRole('searchbox', { name: 'Search printers' }), 'Study');
+    await waitFor(() => expect(rows('Printers')).toHaveLength(1));
+    expect(router.state.location.search).toMatchObject({ q: 'Study', show: 'printers' });
+
+    await user.click(screen.getByRole('link', BACK));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/labels'));
+    expect(router.state.location.search).toEqual({ loc: IDS.home, things: INV_IDS.thing.box3 });
+    expect(await screen.findByRole('link', { name: 'Your own sheets and printers' })).toBeTruthy();
+  });
+
+  it('shows no back link when entered directly, or with a return that is not a print source', async () => {
+    for (const from of [
+      '',
+      '&from=https%3A%2F%2Fevil.example%2F',
+      '&from=place%3Dx',
+      '&from=%2Flabels',
+    ]) {
+      const { unmount } = await renderApp(`/settings/account/labels?account=${ACCOUNT}${from}`, {
+        state: withSetup(),
+      });
+      await screen.findByText('Hall cupboard sheet');
+      expect(screen.queryByRole('link', BACK)).toBeNull();
+      unmount();
+    }
+  });
+});
 
 describe('Account → Labels', () => {
   it('lists the sheet templates, filtered by what their labels print, from the URL', async () => {

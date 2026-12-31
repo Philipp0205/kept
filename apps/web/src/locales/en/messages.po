@@ -22738,6 +22738,7 @@ msgstr "Print label"
 #: src/components/things/selection-bar.tsx
 #: src/routes/_app/labels.tsx
 #: src/routes/_app/loc.$id.tsx
+#: src/routes/_app/settings.account.labels.tsx
 msgid "Print labels"
 msgstr "Print labels"
 

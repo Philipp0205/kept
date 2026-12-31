@@ -19,7 +19,7 @@ import {
 } from '@kept/shared';
 import { plural } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
-import { Link } from '@tanstack/react-router';
+import { Link, useSearch } from '@tanstack/react-router';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { ChoiceCards } from '@/components/ui/segmented';
@@ -27,6 +27,7 @@ import { TickBox } from '@/components/ui/tick-box';
 import { useFormat } from '@/lib/format';
 import { useUnitSystem } from '@/lib/units';
 import { setPrintPlace, usePrintPlace } from './print-place';
+import { printReturnOf } from './print-return';
 import { type QrContent, setQrContent, useQrContent } from './qr';
 
 const STOCK_KEY = 'kept.labels.stock';
@@ -121,6 +122,8 @@ export function StockPicker({
 }) {
   const { t } = useLingui();
   const text = useStockText();
+  // The builder's own selection, so the settings screen can return to it.
+  const from = printReturnOf(useSearch({ strict: false }) as Record<string, unknown>);
   const current = stocks.find((s) => s.key === value) ?? stocks[0];
   // Collapsed to the stock in use: a household has one printer, so it rarely changes.
   const [open, setOpen] = useState(false);
@@ -178,7 +181,7 @@ export function StockPicker({
       {accountId ? (
         <Link
           to="/settings/account/labels"
-          search={{ account: accountId }}
+          search={{ account: accountId, ...(from ? { from } : {}) } as never}
           className="justify-self-start font-semibold text-small text-ink underline underline-offset-2 outline-none focus-visible:outline-2 focus-visible:outline-info"
         >
           <Trans>Your own sheets and printers</Trans>
