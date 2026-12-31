@@ -11,6 +11,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { LabelBatch } from '@/api/capture/types';
 import { INV_IDS } from '@/api/inventory/mock/fixtures';
 import { IDS, ownerScenario } from '@/api/mock/fixtures';
+import { resetCutLines } from '@/components/labels/cut-lines';
 import { resetLabelLook } from '@/components/labels/label-look';
 import { resetPrintPlace } from '@/components/labels/print-place';
 import { setQrContent } from '@/components/labels/qr';
@@ -51,6 +52,9 @@ afterEach(() => {
   // And "What the label shows": each test starts with the whole label.
   localStorage.removeItem('kept.labels.look');
   resetLabelLook();
+  // "Print cut lines" is each stock's own: none remembered between tests.
+  localStorage.removeItem('kept.labels.cutLines.a4_8_105x74');
+  resetCutLines();
 });
 
 type User = Awaited<ReturnType<typeof renderApp>>['user'];
@@ -231,6 +235,41 @@ describe('the batch builder', () => {
     expect(printPlace()).toBeNull();
     await pickStock(user, /A4 sheet, 24 labels/);
     expect(printPlace()).toBeChecked();
+  });
+
+  it('offers "Print cut lines" before Print on a sheet, remembered per stock, and not on a roll', async () => {
+    const print = vi.spyOn(window, 'print').mockImplementation(() => {});
+    const cutLines = () => screen.queryByRole('checkbox', { name: /Print cut lines/ });
+    const { user, router } = await renderApp(`/labels?loc=${IDS.home}&things=${T.hdmiCable}`);
+    expect(await screen.findByRole('img', { name: '7KQ4MZ' })).toBeInTheDocument();
+    await pickStock(user, /A4 sheet, 8 labels/);
+    expect(cutLines()).not.toBeChecked();
+    // Just above the print actions.
+    const printButton = screen.getByRole('button', { name: 'Print 1 label' });
+    expect(
+      (cutLines() as HTMLElement).compareDocumentPosition(printButton) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    await user.click(cutLines() as HTMLElement);
+    expect(localStorage.getItem('kept.labels.cutLines.a4_8_105x74')).toBe('on');
+
+    // Another stock shows its own choice; a roll has none.
+    await pickStock(user, /A4 sheet, 24 labels/);
+    expect(cutLines()).not.toBeChecked();
+    await pickStock(user, /40 × 30 mm roll/);
+    expect(cutLines()).toBeNull();
+    await pickStock(user, /12 mm tape/);
+    expect(cutLines()).toBeNull();
+    await pickStock(user, /A4 sheet, 8 labels/);
+    expect(cutLines()).toBeChecked();
+
+    await user.click(screen.getByRole('button', { name: 'Print 1 label' }));
+    await waitFor(() => expect(pathOf(router)).toMatch(/^\/labels\/[\w-]+$/));
+    await screen.findByRole('dialog', { name: 'Printed OK?' });
+    expect(print).toHaveBeenCalledTimes(1);
+    const sheet = screen.getByRole('region', { name: 'Sheet 1 of 1', hidden: true });
+    expect(sheet.querySelectorAll('[data-slot="cut-line"]')).toHaveLength(8);
+    expect(screen.getByRole('checkbox', { name: /Print cut lines/, hidden: true })).toBeChecked();
   });
 
   it('a blank sheet has no "Print the place": no names, no places (#695)', async () => {
