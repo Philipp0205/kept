@@ -430,17 +430,26 @@ describe('the due point', () => {
   // catalogue: POST /api/v1/schedules/:id/skip
   it('skip moves the due point one interval on, audited and undoable', async () => {
     const car = await newCar('Skipper');
+    // Month arithmetic clamps at month ends (09-30 + 3 months = 12-30, not 12-31), so a
+    // "3 months back" anchor only lands exactly on today for some dates. Take the first
+    // interval whose anchor + interval round-trips to today: 3 months normally, 12 on days
+    // like the 29th-31st, 48 on a leap day.
+    const every = [3, 12, 48].find(
+      (n) => addMonthsClamped(addMonthsClamped(today, -n), n) === today,
+    );
+    if (every === undefined) throw new Error(`no whole-month interval lands on ${today}`);
+    const anchorOn = addMonthsClamped(today, -every);
     const s = await schedule(ibrahim, {
       subject: { thingId: car.thing.id },
       name: 'Detailing',
-      everyMonths: 3,
-      anchorOn: addMonthsClamped(today, -3),
+      everyMonths: every,
+      anchorOn,
     });
     expect(s.next).toMatchObject({ dueOn: today, state: 'due' });
     const skipped = ok(await post(louis, `/api/v1/schedules/${s.id}/skip`, {}, 1));
     expect(skipped).toMatchObject({
       skipNext: true,
-      next: { dueOn: addMonthsClamped(addMonthsClamped(today, -3), 6), state: 'upcoming' },
+      next: { dueOn: addMonthsClamped(anchorOn, 2 * every), state: 'upcoming' },
     });
     const events = await eventsOf(db, home.id, s.id);
     const skip = events.find((e) => e.action === 'schedule.skip');

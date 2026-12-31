@@ -17836,6 +17836,7 @@ msgstr "更多"
 
 #: src/components/inbox/overflow-actions.tsx
 #: src/components/things/action-menu.tsx
+#: src/components/things/selection-bar.tsx
 msgid "More actions"
 msgstr "更多操作"
 
