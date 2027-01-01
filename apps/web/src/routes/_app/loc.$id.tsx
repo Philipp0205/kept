@@ -6,9 +6,9 @@
  * insurance report where money shows, Incidents for owners and admins (D158), and Condition
  * reports in any location but Personal (D235).
  *
- * On a phone the location map leads, small, once a room is arranged (places/map-excerpt.tsx), in
- * place of the layout switch, and the places come next, as large cards: "Add here" and the row of
- * reports follow the settings links.
+ * On a phone the location map leads, small, once a room is arranged (places/map-excerpt.tsx), with
+ * a link to the 3D map, in place of the layout switch, and the places come next, as large cards:
+ * "Add here" and the row of reports follow the settings links.
  *
  * "Order of the floors" (#694) sits there too, for anyone who edits, once there are two floors at
  * the top: the order the map stacks them in.

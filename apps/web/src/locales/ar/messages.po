@@ -3044,6 +3044,10 @@ msgstr "30 يومًا"
 msgid "3D"
 msgstr "ثلاثي الأبعاد"
 
+#: src/components/places/map-excerpt.tsx
+msgid "3D map"
+msgstr "خريطة ثلاثية الأبعاد"
+
 #: src/components/hints/hint-copy.ts
 msgid "3D or plan"
 msgstr "ثلاثي الأبعاد أو مخطط"

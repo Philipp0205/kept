@@ -12,7 +12,7 @@ import { mapPaths } from '@/api/map/paths';
 import { mapKeys } from '@/api/map/queries';
 import type { LayoutBody } from '@/api/map/types';
 import { IDS, type MockState, ownerScenario } from '@/api/mock/fixtures';
-import { createMockApi } from '@/api/mock/server';
+import { createMockApi, MockReply } from '@/api/mock/server';
 import { setBoxFirst } from '@/lib/prefs';
 import { findHeading, pathOf, renderApp } from '@/test/app';
 import { expectLogicalOnly } from '@/test/render';
@@ -101,6 +101,7 @@ const findCard = async (name: string) => {
   return cards()[names().indexOf(name)] as HTMLElement;
 };
 const layouts = () => screen.queryByRole('radiogroup', { name: 'Layout' });
+const MAP_3D = { name: '3D map' };
 
 const wide = () => media('(min-width: 768px)');
 const media = (on: string) =>
@@ -318,8 +319,11 @@ describe('the map close up', () => {
       const svg = plan?.querySelector('svg[viewBox]');
       expect(svg).toBeInTheDocument();
       expect(svg).not.toHaveClass('overflow-visible');
-      // Every link is placed against that box, so none can be tapped beside it.
-      const links = within(excerpt).getAllByRole('link');
+      // Every link on the plan is placed against that box, so none can be tapped beside it. The
+      // one to the 3D map is beside the plan.
+      const links = within(excerpt)
+        .getAllByRole('link')
+        .filter((link) => link !== within(excerpt).getByRole('link', MAP_3D));
       expect(links).toHaveLength(4);
       for (const link of links) expect(link.parentElement).toBe(plan);
     };
@@ -452,12 +456,15 @@ describe('the cards under the map', () => {
     ['a room not on the map', `/p/${P.office}`, 'Desk drawer', [room(P.kitchen, 0, 300)]],
     ['a floor with nothing arranged', `/p/${UPSTAIRS}`, 'Office', [room(P.kitchen, 0, 300)]],
     ['furniture in such a room', `/p/${P.deskDrawer}`, 'Pen tray', [room(P.kitchen, 0, 300)]],
-  ] as const)('%s has the cards alone', async (_, path, card, rooms) => {
+  ] as const)('%s has the cards, and only the link to the map', async (_, path, card, rooms) => {
     // The chunk that draws it is in, so an excerpt that is there would show.
     await import('@/map/excerpt');
     const { queryClient } = await renderApp(path, { state: await arranged(house(), [...rooms]) });
     await waitFor(() => expect(queryClient.getQueryData(mapKeys.map(IDS.home))).toBeDefined());
     expect(await findCard(card)).toBeInTheDocument();
+    const link = await screen.findByRole('link', MAP_3D);
+    expect(link.getAttribute('href')).toMatch(/^\/(loc|p)\/[^?]+\?view=map$/);
+    expect(link).toHaveClass('min-h-11');
     expect(excerpts()).toHaveLength(0);
     expect(layouts()).toBeNull();
   });
@@ -467,6 +474,62 @@ describe('the cards under the map', () => {
     await renderApp(`/p/${P.homeUnplaced}`, { state: await mapped() });
     await findHeading('Unplaced');
     await screen.findByRole('list', { name: 'Contents of Unplaced' });
+    expect(excerpts()).toHaveLength(0);
+    expect(screen.queryByRole('link', MAP_3D)).toBeNull();
+  });
+});
+
+describe('the link to the 3D map', () => {
+  const scrolled = () => {
+    vi.stubGlobal('scrollY', 300);
+    fireEvent.scroll(window);
+  };
+
+  it.each(PAGES)('%s has it beside the plan, compact too', async (_, path, heading) => {
+    const { router } = await renderApp(path, { state: await mapped() });
+    await findHeading(heading);
+    const excerpt = await findExcerpt();
+    const link = within(excerpt).getByRole('link', MAP_3D);
+    expect(link).toHaveAttribute('href', `${pathOf(router)}?view=map`);
+    expect(link).toHaveClass('min-h-11', 'w-18', 'shrink-0');
+    scrolled();
+    expect(excerpt).toHaveAttribute('data-compact', 'true');
+    expect(within(excerpt).getByRole('link', MAP_3D)).toBe(link);
+  });
+
+  it('is called 3D-Karte in German', async () => {
+    await renderApp(HOME, { state: await mapped(), locale: 'de' });
+    expect(within(await findExcerpt()).getByRole('link', { name: '3D-Karte' })).toBeInTheDocument();
+  });
+
+  it.each([
+    ['the location', HOME, 'Home', 'q=a'],
+    ['a room', `/p/${P.office}`, 'Office', `locate=${T.cableBox}`],
+  ])('%s: opens its map, and Back returns to the same address', async (_, path, heading, kept) => {
+    const { user, router } = await renderApp(`${path}?${kept}`, { state: await mapped() });
+    await findHeading(heading);
+    const link = within(await findExcerpt()).getByRole('link', MAP_3D);
+    const before = router.state.location.href;
+    const entries = router.history.length;
+    await user.click(link);
+    expect(await screen.findByRole('region', { name: 'Map of Home' })).toBeInTheDocument();
+    expect(router.state.location.href).toBe(`${before}&view=map`);
+    expect(router.history.length).toBe(entries + 1);
+    expect(excerpts()).toHaveLength(0);
+    act(() => router.history.back());
+    await findExcerpt();
+    expect(router.state.location.href).toBe(before);
+    await findHeading(heading);
+  });
+
+  it('is there when the map can’t be read', async () => {
+    const { router } = await renderApp(HOME, {
+      state: await mapped(),
+      setup: (m) =>
+        m.on('GET', mapPaths.map(':id'), () => new MockReply(503, { error: 'x', code: 'x' })),
+    });
+    const link = await screen.findByRole('link', MAP_3D);
+    expect(link).toHaveAttribute('href', `${pathOf(router)}?view=map`);
     expect(excerpts()).toHaveLength(0);
   });
 });
@@ -508,6 +571,7 @@ describe('what the address and the settings say', () => {
     expect(await screen.findByRole('radiogroup', { name: 'Layout' })).toBeInTheDocument();
     await screen.findByRole('list', { name: `Contents of ${heading}` });
     expect(excerpts()).toHaveLength(0);
+    expect(screen.queryByRole('link', MAP_3D)).toBeNull();
     expect(cards()).toHaveLength(0);
     expect(mock.calls.some((c) => c.path === mapPaths.map(IDS.home))).toBe(false);
   });

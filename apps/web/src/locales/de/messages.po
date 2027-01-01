@@ -3044,6 +3044,10 @@ msgstr "30 Tage"
 msgid "3D"
 msgstr "3D"
 
+#: src/components/places/map-excerpt.tsx
+msgid "3D map"
+msgstr "3D-Karte"
+
 #: src/components/hints/hint-copy.ts
 msgid "3D or plan"
 msgstr "3D oder Grundriss"
