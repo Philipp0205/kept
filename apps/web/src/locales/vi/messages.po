@@ -63,6 +63,10 @@ msgstr "“{clash}” đã là một trường của loại này, một trườn
 msgid "“{typed}” isn't saved yet. Choose it in the list, or clear the box."
 msgstr "“{typed}” chưa được lưu. Hãy chọn trong danh sách hoặc xóa trường này."
 
+#: src/components/things/custom-input.tsx
+msgid "“{value}” is no longer a choice. Remove it to save."
+msgstr "“{value}” không còn là một lựa chọn. Hãy xóa để lưu."
+
 #. placeholder {0}: c.seen
 #: src/components/inbox/currency-item.tsx
 msgid "“<0>{0}</0>” can mean more than one currency. Which was it?"
@@ -1911,6 +1915,7 @@ msgid "{more, plural, one {# more thing is counted in its place but not drawn.} 
 msgstr "{more, plural, one {# đồ vật nữa được tính trong vị trí của nó nhưng không được vẽ.} other {# đồ vật nữa được tính trong vị trí của chúng nhưng không được vẽ.}}"
 
 #: src/components/labels/batch-summary.ts
+#: src/components/labels/pending-prompt.tsx
 msgid "{more, plural, one {# more} other {# more}}"
 msgstr "{more, plural, one {thêm #} other {thêm #}}"
 
@@ -3849,6 +3854,7 @@ msgid "A type's field…"
 msgstr "Trường của một loại…"
 
 #: src/components/money/value-section.tsx
+#: src/components/things/custom-input.tsx
 msgid "A value needs a currency."
 msgstr "Một giá trị cần một loại tiền tệ."
 
@@ -5272,6 +5278,10 @@ msgstr "Bất kỳ ai mở được Phím tắt trên điện thoại của bạ
 #: src/components/sharelinks/list.tsx
 msgid "Anyone who opens it sees \"This link has expired\" from now on. It can't be turned back on."
 msgstr "Từ giờ, bất kỳ ai mở liên kết này cũng sẽ thấy \"Liên kết này đã hết hạn\". Không thể bật lại được."
+
+#: src/routes/_app/admin.settings.tsx
+msgid "Anyone with an account can do so too, through a webhook, ntfy or Apprise channel of their own."
+msgstr "Bất kỳ ai có tài khoản cũng có thể làm vậy, qua kênh webhook, ntfy hoặc Apprise của riêng họ."
 
 #: src/routes/_app/admin.settings.tsx
 msgid "Anyone with the address can create an account"
@@ -9309,7 +9319,7 @@ msgstr "tiền tệ"
 #: src/components/money/value-section.tsx
 #: src/components/services/fields.tsx
 #: src/components/things/create-sheet.tsx
-#: src/components/things/edit-form.tsx
+#: src/components/things/custom-input.tsx
 #: src/components/things/lifecycle-sheet.tsx
 #: src/components/things/purchase-sheet.tsx
 #: src/components/vehicles/costs-tab.tsx
@@ -10005,6 +10015,7 @@ msgstr "Ổ đĩa"
 #: src/components/ai/prices.tsx
 #: src/components/inbox/claim-item.tsx
 #: src/components/inbox/sync-drop-item.tsx
+#: src/components/labels/pending-prompt.tsx
 #: src/components/sync-status.tsx
 #: src/map/phone.tsx
 #: src/pwa/insecure-banner.tsx
@@ -10699,6 +10710,7 @@ msgid "Edit {0}"
 msgstr "Sửa {0}"
 
 #: src/components/registries/registry-edit-sheet.tsx
+#: src/components/things/meters-section.tsx
 msgid "Edit {name}"
 msgstr "Sửa {name}"
 
@@ -10988,14 +11000,13 @@ msgstr "Nhập một số, ví dụ 60250."
 #: src/components/ai/prices.tsx
 #: src/components/labels/sheet-editor.tsx
 #: src/components/mailin/mailbox-settings.tsx
-#: src/components/places/place-fields.tsx
 #: src/components/templates/template-sheet.tsx
-#: src/components/things/edit-form.tsx
+#: src/components/things/custom-input.tsx
 #: src/components/things/size.tsx
 msgid "Enter a number."
 msgstr "Nhập một số."
 
-#: src/components/things/edit-form.tsx
+#: src/components/things/custom-input.tsx
 msgid "Enter a web address starting with https://."
 msgstr "Nhập địa chỉ web bắt đầu bằng https://."
 
@@ -11026,7 +11037,7 @@ msgstr "Nhập một số tiền lớn hơn 0."
 #: src/components/schedules/complete-sheet.tsx
 #: src/components/services/log-service-sheet.tsx
 #: src/components/things/create-sheet.tsx
-#: src/components/things/edit-form.tsx
+#: src/components/things/custom-input.tsx
 #: src/components/things/lifecycle-sheet.tsx
 #: src/components/things/purchase-sheet.tsx
 msgid "Enter an amount, like 1250 or 1250.50."
@@ -19822,6 +19833,7 @@ msgstr "Chưa thiết lập: {names}"
 msgid "Not set: name things by hand"
 msgstr "Chưa đặt: đặt tên đồ vật thủ công"
 
+#: src/components/places/place-fields.tsx
 #: src/components/things/purchase-section.tsx
 msgid "Not shown to viewers here"
 msgstr "Không hiển thị cho người xem tại đây"
@@ -20147,7 +20159,12 @@ msgstr "Không có gì được nhập"
 msgid "Nothing was imported, and no location was made."
 msgstr "Không có gì được nhập vào, và không có địa điểm nào được tạo."
 
+#: src/components/labels/pending-prompt.tsx
+msgid "Nothing was marked as printed. You can still print these labels from Labels."
+msgstr "Không có gì bị đánh dấu là đã in. Bạn vẫn có thể in các nhãn này từ mục Nhãn."
+
 #: src/components/registries/registry-page.tsx
+#: src/components/registries/type-things.tsx
 msgid "Nothing yet"
 msgstr "Chưa có gì"
 
@@ -20692,8 +20709,8 @@ msgid "One of the provider's addresses isn't https."
 msgstr "Một trong các địa chỉ của nhà cung cấp không phải là https."
 
 #: src/components/notifications/settings/channels.tsx
-msgid "One or more, separated by spaces or commas, like discord://… or mailto://…. Apprise's documentation lists every service."
-msgstr "Một hoặc nhiều URL, phân tách bằng dấu cách hoặc dấu phẩy, ví dụ discord://… hoặc mailto://…. Tài liệu của Apprise liệt kê mọi dịch vụ."
+msgid "One or more, separated by spaces or commas, like discord://… or tgram://…. Apprise's documentation lists every service."
+msgstr "Một hoặc nhiều URL, phân tách bằng dấu cách hoặc dấu phẩy, ví dụ discord://… hoặc tgram://…. Tài liệu của Apprise liệt kê mọi dịch vụ."
 
 #: src/components/import/source-step.tsx
 msgid "One thing per row, with a header row naming the columns."
@@ -20810,6 +20827,10 @@ msgstr "Chỉ một phần Kept của bạn có trên điện thoại này."
 #: src/routes/_app/admin.status.tsx
 msgid "Only say yes once the two keys from kept admin recovery-kit are stored away from this server. Kept can't check."
 msgstr "Chỉ đồng ý khi hai khóa từ kept admin recovery-kit đã được lưu ở nơi khác ngoài máy chủ này. Kept không thể kiểm tra việc này."
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Only services with an address of their own work here, written like discord://… or tgram://…. For any other, an instance admin has to allow private addresses first."
+msgstr "Ở đây chỉ dùng được các dịch vụ có địa chỉ riêng của chúng, viết như discord://… hoặc tgram://…. Với dịch vụ khác, quản trị viên máy chủ phải cho phép địa chỉ riêng tư trước."
 
 #: src/components/registries/registry-list.tsx
 #: src/components/tags/tag-page.tsx
@@ -20993,6 +21014,10 @@ msgstr "Mở trong bản đồ"
 #: src/components/paperless/documents.tsx
 msgid "Open in Paperless"
 msgstr "Mở trong Paperless"
+
+#: src/components/registries/type-things.tsx
+msgid "Open in Search"
+msgstr "Mở trong Tìm kiếm"
 
 #: src/components/moving/move-screen.tsx
 #: src/components/moving/unpack-answer.tsx
@@ -22017,9 +22042,11 @@ msgstr "Điện thoại"
 msgid "Photo"
 msgstr "Ảnh"
 
+#. placeholder {0}: fmt.num(at + 1)
 #. placeholder {0}: fmt.num(i + 1)
 #. placeholder {0}: fmt.num(index + 1)
 #. placeholder {1}: fmt.num(photos.length)
+#: src/components/inbox/draft-photo.tsx
 #: src/components/things/photo-viewer.tsx
 #: src/components/things/photos.tsx
 msgid "Photo {0} of {1}"
@@ -22758,6 +22785,10 @@ msgstr "Kích thước trang in"
 #: src/components/labels/pending-prompt.tsx
 msgid "Print pending labels ({n})"
 msgstr "In nhãn đang chờ ({n})"
+
+#: src/components/labels/pending-prompt.tsx
+msgid "Print reminder dismissed"
+msgstr "Đã đóng lời nhắc in"
 
 #: src/components/labels/label-options.tsx
 #: src/components/labels/stock-picker.tsx
@@ -23905,8 +23936,8 @@ msgid "Reminders that are due, loans that are overdue, and news about your locat
 msgstr "Các nhắc nhở đến hạn, các khoản cho mượn quá hạn, và tin tức về các địa điểm của bạn, với bước tiếp theo chỉ cách một lần chạm."
 
 #: src/components/notifications/settings/channels.tsx
-msgid "Reminders to Discord, Slack, Matrix, Signal and over 100 other services, through this server's Apprise."
-msgstr "Nhắc nhở tới Discord, Slack, Matrix, Signal và hơn 100 dịch vụ khác, thông qua Apprise của máy chủ này."
+msgid "Reminders to Discord, Slack, WhatsApp, Pushover and over 100 other services, through this server's Apprise."
+msgstr "Nhắc nhở tới Discord, Slack, WhatsApp, Pushover và hơn 100 dịch vụ khác, thông qua Apprise của máy chủ này."
 
 #: src/components/ai/caps.tsx
 #: src/components/claims/claim-sheet.tsx
@@ -23972,6 +24003,7 @@ msgid "Remove {roomName}"
 msgstr "Xóa {roomName}"
 
 #: src/components/codes/own-codes.tsx
+#: src/components/things/choices-input.tsx
 msgid "Remove {value}"
 msgstr "Xóa {value}"
 
@@ -26073,7 +26105,7 @@ msgstr "Đang gửi"
 msgid "Sending…"
 msgstr "Đang gửi…"
 
-#: src/components/things/edit-form.tsx
+#: src/components/things/custom-input.tsx
 msgid "Separate several with commas."
 msgstr "Phân tách nhiều mục bằng dấu phẩy."
 
@@ -26097,6 +26129,7 @@ msgstr "số sê-ri"
 #: src/assistant/confirm-card.tsx
 #: src/components/history/labels.ts
 #: src/components/import/labels.ts
+#: src/components/inbox/item-card.tsx
 #: src/components/scan/barcode-sheet.tsx
 #: src/components/sheet/labels.ts
 #: src/components/things/create-sheet.tsx
@@ -28758,6 +28791,10 @@ msgstr "Tệp vẫn đang được gửi đến. Thử lại sau giây lát."
 msgid "The file isn't in the archive, so it's left out."
 msgstr "Tệp không có trong bản lưu trữ nên bị bỏ qua."
 
+#: src/components/labels/pending-prompt.tsx
+msgid "The first {first} open together. The rest stay here until those are printed."
+msgstr "{first} mục đầu tiên được mở cùng nhau. Phần còn lại ở lại đây cho đến khi in xong các mục đó."
+
 #: src/components/ai/paste-key.tsx
 msgid "The first AI key is a secret Kept must be able to recover. Save the recovery kit on the status page, then paste the key again."
 msgstr "Khóa AI đầu tiên là một bí mật mà Kept phải có thể khôi phục. Hãy lưu bộ khôi phục trên trang trạng thái, rồi dán lại khóa."
@@ -29764,6 +29801,10 @@ msgstr "Đồ vật đã lập chỉ mục để tìm kiếm"
 msgid "Things moved"
 msgstr "Đồ vật đã di chuyển"
 
+#: src/components/registries/type-things.tsx
+msgid "Things of this type"
+msgstr "Đồ vật thuộc loại này"
+
 #: src/components/registries/registry-page.tsx
 msgid "Things show here when a purchase from here is recorded for them."
 msgstr "Đồ vật hiển thị ở đây khi một lần mua từ đây được ghi cho chúng."
@@ -29771,6 +29812,10 @@ msgstr "Đồ vật hiển thị ở đây khi một lần mua từ đây đư�
 #: src/components/registries/registry-page.tsx
 msgid "Things show here when you set their brand."
 msgstr "Đồ vật hiển thị ở đây khi bạn đặt hãng của chúng."
+
+#: src/components/registries/type-things.tsx
+msgid "Things show here when you set their type."
+msgstr "Đồ vật hiển thị ở đây khi bạn đặt loại của chúng."
 
 #: src/components/registries/registry-page.tsx
 msgid "Things show here when you set who they belong to, on the thing's page."
@@ -30162,7 +30207,7 @@ msgstr "Thao tác này di chuyển nó đến {target}"
 msgid "This needs a secure (HTTPS) connection to Kept."
 msgstr "Cần kết nối an toàn (HTTPS) tới Kept."
 
-#: src/components/things/edit-form.tsx
+#: src/components/things/custom-input.tsx
 msgid "This needs a value."
 msgstr "Mục này cần một giá trị."
 
@@ -31041,6 +31086,7 @@ msgstr "loại"
 #: src/components/history/labels.ts
 #: src/components/import/labels.ts
 #: src/components/inbox/item-card.tsx
+#: src/components/on-demand-route-error.tsx
 #: src/components/places/contents-list.tsx
 #: src/components/sharelinks/shared-view.tsx
 #: src/components/sheet/labels.ts
@@ -31217,6 +31263,7 @@ msgstr "Đã hoàn tác thay đổi đối với {name}"
 #: src/components/connections/recent-changes.tsx
 #: src/components/history/timeline.tsx
 #: src/components/history/undo.ts
+#: src/components/labels/pending-prompt.tsx
 #: src/components/moving/box-screen.tsx
 #: src/components/moving/box-write.tsx
 #: src/components/tray/tray.tsx
@@ -33151,6 +33198,10 @@ msgstr "Chỉ có hiệu lực cho tới khi hoàn tất thiết lập. Nó thay
 #: src/components/markdown/markdown-field.tsx
 msgid "Write"
 msgstr "Viết"
+
+#: src/components/things/custom-input.tsx
+msgid "Write each date as year-month-day, like 2026-03-14."
+msgstr "Viết mỗi ngày theo dạng năm-tháng-ngày, như 2026-03-14."
 
 #: src/components/ops/ops-words.ts
 msgid "Wrong password"

@@ -7,7 +7,7 @@
  * English and in Arabic (RTL).
  */
 import { screen, waitFor, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { householdPaths as hp } from '@/api/household/paths';
 import { INV_IDS } from '@/api/inventory/mock/fixtures';
 import { inventoryPaths as p } from '@/api/inventory/paths';
@@ -153,6 +153,27 @@ describe('the type tree and editor', { timeout: 20_000 }, () => {
       expect(call?.headers['if-match']).toBe('1');
     });
     expect(await editor('Tabletop game')).toBeInTheDocument();
+  });
+
+  it('keeps its list of things as it is through a Save (#874)', async () => {
+    const { user, router } = await renderApp(typesUrl(Y.boardGame));
+    const game = await editor('Board game');
+    const search = within(game).getByRole('searchbox');
+    await user.type(search, 'cat');
+    await waitFor(() => expect(router.state.location.search).toMatchObject({ q: 'cat' }));
+    const name = within(game).getByRole('textbox', { name: 'Name' });
+    await user.clear(name);
+    await user.type(name, 'Tabletop game');
+    await user.click(within(game).getByRole('button', { name: 'Review and save' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Save changes to Board game?' });
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+    const saved = await editor('Tabletop game');
+    // The very same list, not a new one at the top of the page with its saved view.
+    expect(within(saved).getByRole('searchbox')).toBe(search);
+    expect(search).toHaveValue('cat');
+    // And the form starts from what was saved: nothing is left to save.
+    expect(within(saved).getByRole('textbox', { name: 'Name' })).toHaveValue('Tabletop game');
+    expect(within(saved).queryByRole('button', { name: 'Review and save' })).toBeNull();
   });
 
   it('a cycle is refused with its own message', async () => {
@@ -360,6 +381,91 @@ describe('the type tree and editor', { timeout: 20_000 }, () => {
     const confirm = await screen.findByRole('alertdialog', { name: 'Delete Board game?' });
     await user.click(within(confirm).getByRole('button', { name: 'Delete' }));
     expect(await screen.findByText(/Board game is in use/)).toBeInTheDocument();
+  });
+
+  it('lists the things of the type, itself only, and links the same filter in Search', async () => {
+    const { user, router } = await renderApp(typesUrl(Y.tvDisplay, '&find=tv'));
+    const tv = await editor('TV / display');
+    expect(await within(tv).findByText(/Samsung TV/)).toBeInTheDocument();
+    // The count at the top goes to the list.
+    await user.click(within(tv).getByRole('button', { name: /uses? it/ }));
+    expect(document.activeElement).toContainElement(
+      within(tv).getByRole('heading', { name: 'Things of this type' }),
+    );
+    // Searching the list leaves the tree's own search alone.
+    await user.type(within(tv).getByRole('searchbox'), 'zzz');
+    await waitFor(() =>
+      expect(router.state.location.search).toMatchObject({ find: 'tv', q: 'zzz' }),
+    );
+    expect(screen.getByRole('searchbox', { name: 'Search types' })).toHaveValue('tv');
+    await user.clear(within(tv).getByRole('searchbox'));
+    await user.click(await within(tv).findByRole('link', { name: 'Open in Search' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/search'));
+    expect(router.state.location.search).toMatchObject({ 'f.type': [Y.tvDisplay] });
+  });
+
+  // The list is far down the page: the router puts a new address at its top.
+  it('stays where it is on the page while you search the list, and keeps the way to Search', async () => {
+    const { user, router } = await renderApp(typesUrl(Y.tvDisplay));
+    const tv = await editor('TV / display');
+    await within(tv).findByText(/Samsung TV/);
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    await user.type(within(tv).getByRole('searchbox'), 'zzz');
+    await waitFor(() => expect(router.state.location.search).toMatchObject({ q: 'zzz' }));
+    await waitFor(() => expect(within(tv).queryByText(/Samsung TV/)).toBeNull());
+    expect(scrollTo).not.toHaveBeenCalled();
+    expect(within(tv).getByRole('link', { name: 'Open in Search' })).toBeInTheDocument();
+    // The tree's own search as well.
+    await user.type(screen.getByRole('searchbox', { name: 'Search types' }), 'tv');
+    await waitFor(() => expect(router.state.location.search).toMatchObject({ find: 'tv' }));
+    expect(scrollTo).not.toHaveBeenCalled();
+    scrollTo.mockRestore();
+  });
+
+  // The view may bring a filter for the type, which this list has no button for.
+  it('says "Nothing yet" for an empty type with a default view that names another one (#874)', async () => {
+    const state = ownerScenario();
+    state.inventory.savedViews.push({
+      id: 'v-tvs',
+      name: 'TVs',
+      surface: 'things',
+      query: { filters: { type: [Y.tvDisplay] } },
+      sharedLocationId: null,
+      createdBy: { displayName: state.me.user.displayName },
+      mine: true,
+      rowVersion: 1,
+    });
+    state.inventory.savedViewPrefs = { things: { defaultViewId: 'v-tvs', pinned: [] } };
+    const { router } = await renderApp(typesUrl(Y.electronics), { state });
+    const electronics = await editor('Electronics');
+    await waitFor(() => expect(router.state.location.search).toMatchObject({ saved: 'v-tvs' }));
+    expect(await within(electronics).findByText('Nothing yet')).toBeInTheDocument();
+    expect(within(electronics).queryByText(/Nothing matches/)).toBeNull();
+  });
+
+  it('does not list the things of the types below it', async () => {
+    await renderApp(typesUrl(Y.electronics));
+    const electronics = await editor('Electronics');
+    expect(await within(electronics).findByText('Nothing yet')).toBeInTheDocument();
+    expect(within(electronics).queryByText(/Samsung TV/)).toBeNull();
+  });
+
+  it('another type starts its list afresh and keeps the search of the tree', async () => {
+    const { user, router } = await renderApp(typesUrl(Y.tvDisplay, '&find=e&q=sams'));
+    await editor('TV / display');
+    const tree = screen.getByRole('navigation', { name: 'Types' });
+    await user.click(within(tree).getByRole('link', { name: /^Phone/ }));
+    await editor('Phone');
+    const search = router.state.location.search as Record<string, unknown>;
+    expect(search.find).toBe('e');
+    expect(search.q).toBeUndefined();
+  });
+
+  it('a field group has no list of things', async () => {
+    const { user } = await renderApp(typesUrl());
+    await user.click(await screen.findByRole('link', { name: /Device/ }, { timeout: 3000 }));
+    await editor(/Device/);
+    expect(screen.queryByRole('heading', { name: 'Things of this type' })).toBeNull();
   });
 
   it('/types/<id> shows the same editor on its own page', async () => {

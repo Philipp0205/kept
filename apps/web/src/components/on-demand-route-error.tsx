@@ -102,6 +102,12 @@ export function ScanSessionRouteError(props: ErrorComponentProps) {
   return <OnDemandError {...props} title={t`Scan session`} />;
 }
 
+/** A type's own page (/types/<id>): the type editor reads the server, so it loads on demand. */
+export function TypeRouteError(props: ErrorComponentProps) {
+  const { t } = useLingui();
+  return <OnDemandError {...props} title={t`Type`} />;
+}
+
 /** A tag's page (#209): it reads the server, so it loads on demand. */
 export function TagRouteError(props: ErrorComponentProps) {
   const { t } = useLingui();

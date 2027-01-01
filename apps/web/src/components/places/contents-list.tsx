@@ -26,7 +26,8 @@
  *   filtering puts them over their results; a search finds the places in the front too.
  *
  * With `canEdit`, things can be selected (with Select or a long press on one,
- * things/selectable-row.tsx; Shift-click or Shift+Space selects every row from the one ticked
+ * things/selectable-row.tsx; while selecting a click anywhere on the row ticks it; Shift-click or
+ * Shift+Space selects every row from the one ticked
  * last, #366) and moved together (D45), tagged, given one value for a field ("Set a
  * field…", staged behind "Save N changes" as the spreadsheet stages it, #366), picked up together
  * into the carrying tray (D175, design frame 7a: the tray is on this phone, so it works offline),
@@ -262,17 +263,20 @@ export function ContentsList({
   // Shift+Space on a box: the keyboard's Shift-click (the change event doesn't say it was held).
   const shiftSpace = useRef(false);
   const pick = (id: string, shift: boolean) => setSelection((s) => pickRow(s, order, id, shift));
-  const selectable = (id: string) => ({
+  const [onPhotos, setOnPhotos] = useState(false);
+  const selectable = (id: string, fromPhoto = false) => ({
     canSelect: canEdit,
     selecting,
     onStart: () => {
       setSelecting(true);
+      setOnPhotos(fromPhoto);
       setSelection(toggleRow(NO_SELECTION, id));
     },
     onToggle: (shift: boolean) => pick(id, shift),
   });
   const stopSelecting = () => {
     setSelecting(false);
+    setOnPhotos(false);
     setSelection(NO_SELECTION);
     setSettingField(false);
   };
@@ -392,7 +396,13 @@ export function ContentsList({
         </SelectableRow>
       );
     const checkbox = selecting ? (
-      <label className="grid size-11 shrink-0 cursor-pointer place-items-center ps-2">
+      <label
+        // Shift-click selects rows, not the text between them.
+        onMouseDown={(ev) => {
+          if (ev.shiftKey) ev.preventDefault();
+        }}
+        className="grid min-h-11 w-11 shrink-0 cursor-pointer place-items-center self-stretch ps-2"
+      >
         <input
           type="checkbox"
           checked={selection.ids.has(thing.id)}
@@ -407,10 +417,6 @@ export function ContentsList({
             setTimeout(() => {
               shiftSpace.current = false;
             });
-          }}
-          // Shift-click selects rows, not the text between them.
-          onMouseDown={(ev) => {
-            if (ev.shiftKey) ev.preventDefault();
           }}
           aria-label={t`Select ${thing.name ?? ''}`}
           className="size-5 accent-ink"
@@ -431,6 +437,7 @@ export function ContentsList({
             thing={thing}
             showPath={parent.kind === 'location'}
             leading={checkbox}
+            onPick={selecting ? (shift) => pick(thing.id, shift) : undefined}
             contentCount={boxes.get(thing.id)?.contentCount}
             contentNotes={boxes.get(thing.id)?.notes}
             {...(stagedIds.has(thing.id)
@@ -484,14 +491,17 @@ export function ContentsList({
   const name = parent.name;
   return (
     <div ref={root} className="grid min-w-0 gap-3">
-      {photos && things.length ? (
+      {/* Selecting from the Select button leaves the rows to tick, as a grid does: a photo would
+          open its thing. A selection started by a long press on a photo keeps the photos above the
+          rows, where SelectableRow ticks them and a ring says which are ticked. */}
+      {photos && things.length && (!selecting || onPhotos) ? (
         <section aria-label={t`Photos of what's in ${name}`} className="grid gap-2">
           <ul className="m-0 grid list-none grid-cols-3 gap-2 p-0 md:grid-cols-5">
             {things.map((thing) => (
               <li key={thing.id}>
-                {/* The photos stay while selecting, above the rows: a ring says which are ticked. */}
+                {/* Photos stay while a long press on one selects, above the rows: a ring says which are ticked. */}
                 <SelectableRow
-                  {...selectable(thing.id)}
+                  {...selectable(thing.id, true)}
                   className={cn(
                     selection.ids.has(thing.id) && 'rounded-[10px] outline-2 outline-ink',
                   )}

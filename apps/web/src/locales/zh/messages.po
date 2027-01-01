@@ -63,6 +63,10 @@ msgstr "「{clash}」已是此类型、其父类型或子类型的字段。请�
 msgid "“{typed}” isn't saved yet. Choose it in the list, or clear the box."
 msgstr "「{typed}」尚未保存。请在列表中选择，或清空此字段。"
 
+#: src/components/things/custom-input.tsx
+msgid "“{value}” is no longer a choice. Remove it to save."
+msgstr "「{value}」已不是可选项。请移除后再保存。"
+
 #. placeholder {0}: c.seen
 #: src/components/inbox/currency-item.tsx
 msgid "“<0>{0}</0>” can mean more than one currency. Which was it?"
@@ -1911,6 +1915,7 @@ msgid "{more, plural, one {# more thing is counted in its place but not drawn.} 
 msgstr "{more, plural, one {另有 # 件物品已计入对应位置但未绘制。} other {另有 # 件物品已计入对应位置但未绘制。}}"
 
 #: src/components/labels/batch-summary.ts
+#: src/components/labels/pending-prompt.tsx
 msgid "{more, plural, one {# more} other {# more}}"
 msgstr "{more, plural, one {另外 # 项} other {另外 # 项}}"
 
@@ -3849,6 +3854,7 @@ msgid "A type's field…"
 msgstr "类型字段…"
 
 #: src/components/money/value-section.tsx
+#: src/components/things/custom-input.tsx
 msgid "A value needs a currency."
 msgstr "估值需要指定货币。"
 
@@ -5272,6 +5278,10 @@ msgstr "任何能打开你手机上该快捷指令的人都可以在该空间中
 #: src/components/sharelinks/list.tsx
 msgid "Anyone who opens it sees \"This link has expired\" from now on. It can't be turned back on."
 msgstr "此后任何人打开此链接都会看到“此链接已过期”，且无法重新启用。"
+
+#: src/routes/_app/admin.settings.tsx
+msgid "Anyone with an account can do so too, through a webhook, ntfy or Apprise channel of their own."
+msgstr "任何拥有账户的人也可以通过自己的 webhook、ntfy 或 Apprise 渠道做到这一点。"
 
 #: src/routes/_app/admin.settings.tsx
 msgid "Anyone with the address can create an account"
@@ -9309,7 +9319,7 @@ msgstr "币种"
 #: src/components/money/value-section.tsx
 #: src/components/services/fields.tsx
 #: src/components/things/create-sheet.tsx
-#: src/components/things/edit-form.tsx
+#: src/components/things/custom-input.tsx
 #: src/components/things/lifecycle-sheet.tsx
 #: src/components/things/purchase-sheet.tsx
 #: src/components/vehicles/costs-tab.tsx
@@ -10005,6 +10015,7 @@ msgstr "磁盘"
 #: src/components/ai/prices.tsx
 #: src/components/inbox/claim-item.tsx
 #: src/components/inbox/sync-drop-item.tsx
+#: src/components/labels/pending-prompt.tsx
 #: src/components/sync-status.tsx
 #: src/map/phone.tsx
 #: src/pwa/insecure-banner.tsx
@@ -10699,6 +10710,7 @@ msgid "Edit {0}"
 msgstr "编辑 {0}"
 
 #: src/components/registries/registry-edit-sheet.tsx
+#: src/components/things/meters-section.tsx
 msgid "Edit {name}"
 msgstr "编辑 {name}"
 
@@ -10988,14 +11000,13 @@ msgstr "输入数字，例如 60250。"
 #: src/components/ai/prices.tsx
 #: src/components/labels/sheet-editor.tsx
 #: src/components/mailin/mailbox-settings.tsx
-#: src/components/places/place-fields.tsx
 #: src/components/templates/template-sheet.tsx
-#: src/components/things/edit-form.tsx
+#: src/components/things/custom-input.tsx
 #: src/components/things/size.tsx
 msgid "Enter a number."
 msgstr "请输入数字。"
 
-#: src/components/things/edit-form.tsx
+#: src/components/things/custom-input.tsx
 msgid "Enter a web address starting with https://."
 msgstr "请输入以 https:// 开头的网址。"
 
@@ -11026,7 +11037,7 @@ msgstr "请输入大于零的金额。"
 #: src/components/schedules/complete-sheet.tsx
 #: src/components/services/log-service-sheet.tsx
 #: src/components/things/create-sheet.tsx
-#: src/components/things/edit-form.tsx
+#: src/components/things/custom-input.tsx
 #: src/components/things/lifecycle-sheet.tsx
 #: src/components/things/purchase-sheet.tsx
 msgid "Enter an amount, like 1250 or 1250.50."
@@ -19822,6 +19833,7 @@ msgstr "尚未设置：{names}"
 msgid "Not set: name things by hand"
 msgstr "未设置：手动命名物品"
 
+#: src/components/places/place-fields.tsx
 #: src/components/things/purchase-section.tsx
 msgid "Not shown to viewers here"
 msgstr "此处不对查看者显示"
@@ -20147,7 +20159,12 @@ msgstr "未导入任何内容"
 msgid "Nothing was imported, and no location was made."
 msgstr "未导入任何内容，也未创建任何空间。"
 
+#: src/components/labels/pending-prompt.tsx
+msgid "Nothing was marked as printed. You can still print these labels from Labels."
+msgstr "没有任何内容被标记为已打印。你仍可在“标签”中打印这些标签。"
+
 #: src/components/registries/registry-page.tsx
+#: src/components/registries/type-things.tsx
 msgid "Nothing yet"
 msgstr "暂无内容"
 
@@ -20692,8 +20709,8 @@ msgid "One of the provider's addresses isn't https."
 msgstr "该服务商的某个地址未使用 https。"
 
 #: src/components/notifications/settings/channels.tsx
-msgid "One or more, separated by spaces or commas, like discord://… or mailto://…. Apprise's documentation lists every service."
-msgstr "可填写一个或多个地址，用空格或逗号分隔，例如 discord://… 或 mailto://…。所有支持的服务请参见 Apprise 文档。"
+msgid "One or more, separated by spaces or commas, like discord://… or tgram://…. Apprise's documentation lists every service."
+msgstr "可填写一个或多个地址，用空格或逗号分隔，例如 discord://… 或 tgram://…。所有支持的服务请参见 Apprise 文档。"
 
 #: src/components/import/source-step.tsx
 msgid "One thing per row, with a header row naming the columns."
@@ -20810,6 +20827,10 @@ msgstr "仅部分 Kept 数据离线保存在此手机上。"
 #: src/routes/_app/admin.status.tsx
 msgid "Only say yes once the two keys from kept admin recovery-kit are stored away from this server. Kept can't check."
 msgstr "请仅在通过 kept admin recovery-kit 导出的两份密钥已安全存放在本服务器之外的地点后再选「是」。Kept 无法自行核验。"
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Only services with an address of their own work here, written like discord://… or tgram://…. For any other, an instance admin has to allow private addresses first."
+msgstr "此处仅支持有固定地址的服务，写法如 discord://… 或 tgram://…。其他服务需要实例管理员先允许内网地址。"
 
 #: src/components/registries/registry-list.tsx
 #: src/components/tags/tag-page.tsx
@@ -20993,6 +21014,10 @@ msgstr "在地图中打开"
 #: src/components/paperless/documents.tsx
 msgid "Open in Paperless"
 msgstr "在 Paperless 中打开"
+
+#: src/components/registries/type-things.tsx
+msgid "Open in Search"
+msgstr "在搜索中打开"
 
 #: src/components/moving/move-screen.tsx
 #: src/components/moving/unpack-answer.tsx
@@ -22017,9 +22042,11 @@ msgstr "手机"
 msgid "Photo"
 msgstr "照片"
 
+#. placeholder {0}: fmt.num(at + 1)
 #. placeholder {0}: fmt.num(i + 1)
 #. placeholder {0}: fmt.num(index + 1)
 #. placeholder {1}: fmt.num(photos.length)
+#: src/components/inbox/draft-photo.tsx
 #: src/components/things/photo-viewer.tsx
 #: src/components/things/photos.tsx
 msgid "Photo {0} of {1}"
@@ -22758,6 +22785,10 @@ msgstr "打印页面尺寸"
 #: src/components/labels/pending-prompt.tsx
 msgid "Print pending labels ({n})"
 msgstr "打印待处理标签（{n}）"
+
+#: src/components/labels/pending-prompt.tsx
+msgid "Print reminder dismissed"
+msgstr "已忽略打印提醒"
 
 #: src/components/labels/label-options.tsx
 #: src/components/labels/stock-picker.tsx
@@ -23905,8 +23936,8 @@ msgid "Reminders that are due, loans that are overdue, and news about your locat
 msgstr "到期提醒、逾期未还记录以及空间动态，轻点一下即可处理下一步。"
 
 #: src/components/notifications/settings/channels.tsx
-msgid "Reminders to Discord, Slack, Matrix, Signal and over 100 other services, through this server's Apprise."
-msgstr "通过此服务器的 Apprise，将提醒推送至 Discord、Slack、Matrix、Signal 等 100 多种服务。"
+msgid "Reminders to Discord, Slack, WhatsApp, Pushover and over 100 other services, through this server's Apprise."
+msgstr "通过此服务器的 Apprise，将提醒推送至 Discord、Slack、WhatsApp、Pushover 等 100 多种服务。"
 
 #: src/components/ai/caps.tsx
 #: src/components/claims/claim-sheet.tsx
@@ -23972,6 +24003,7 @@ msgid "Remove {roomName}"
 msgstr "移除 {roomName}"
 
 #: src/components/codes/own-codes.tsx
+#: src/components/things/choices-input.tsx
 msgid "Remove {value}"
 msgstr "移除 {value}"
 
@@ -26073,7 +26105,7 @@ msgstr "正在发送"
 msgid "Sending…"
 msgstr "正在发送…"
 
-#: src/components/things/edit-form.tsx
+#: src/components/things/custom-input.tsx
 msgid "Separate several with commas."
 msgstr "多个项目请用英文逗号分隔。"
 
@@ -26097,6 +26129,7 @@ msgstr "序列号"
 #: src/assistant/confirm-card.tsx
 #: src/components/history/labels.ts
 #: src/components/import/labels.ts
+#: src/components/inbox/item-card.tsx
 #: src/components/scan/barcode-sheet.tsx
 #: src/components/sheet/labels.ts
 #: src/components/things/create-sheet.tsx
@@ -28758,6 +28791,10 @@ msgstr "文件仍在传输中，请稍后再试。"
 msgid "The file isn't in the archive, so it's left out."
 msgstr "归档包中没有此文件，因此未导入。"
 
+#: src/components/labels/pending-prompt.tsx
+msgid "The first {first} open together. The rest stay here until those are printed."
+msgstr "前 {first} 个会一起打开。其余的会留在这里，直到这些打印完成。"
+
 #: src/components/ai/paste-key.tsx
 msgid "The first AI key is a secret Kept must be able to recover. Save the recovery kit on the status page, then paste the key again."
 msgstr "配置首个 AI 密钥前，Kept 必须能够恢复加密数据。请先在状态页保存恢复工具包，再重新粘贴密钥。"
@@ -29764,6 +29801,10 @@ msgstr "已建立搜索索引的物品"
 msgid "Things moved"
 msgstr "物品已移动"
 
+#: src/components/registries/type-things.tsx
+msgid "Things of this type"
+msgstr "此类型的物品"
+
 #: src/components/registries/registry-page.tsx
 msgid "Things show here when a purchase from here is recorded for them."
 msgstr "当物品记录了来自此处的购买信息时，就会显示在这里。"
@@ -29771,6 +29812,10 @@ msgstr "当物品记录了来自此处的购买信息时，就会显示在这里
 #: src/components/registries/registry-page.tsx
 msgid "Things show here when you set their brand."
 msgstr "为物品设置品牌后，它们会显示在这里。"
+
+#: src/components/registries/type-things.tsx
+msgid "Things show here when you set their type."
+msgstr "为物品设置类型后，它们会显示在这里。"
 
 #: src/components/registries/registry-page.tsx
 msgid "Things show here when you set who they belong to, on the thing's page."
@@ -30162,7 +30207,7 @@ msgstr "这会将其移至 {target}"
 msgid "This needs a secure (HTTPS) connection to Kept."
 msgstr "这需要通过安全连接 (HTTPS) 访问 Kept。"
 
-#: src/components/things/edit-form.tsx
+#: src/components/things/custom-input.tsx
 msgid "This needs a value."
 msgstr "此项需要填写内容。"
 
@@ -31041,6 +31086,7 @@ msgstr "类型"
 #: src/components/history/labels.ts
 #: src/components/import/labels.ts
 #: src/components/inbox/item-card.tsx
+#: src/components/on-demand-route-error.tsx
 #: src/components/places/contents-list.tsx
 #: src/components/sharelinks/shared-view.tsx
 #: src/components/sheet/labels.ts
@@ -31217,6 +31263,7 @@ msgstr "已撤销对 {name} 的更改"
 #: src/components/connections/recent-changes.tsx
 #: src/components/history/timeline.tsx
 #: src/components/history/undo.ts
+#: src/components/labels/pending-prompt.tsx
 #: src/components/moving/box-screen.tsx
 #: src/components/moving/box-write.tsx
 #: src/components/tray/tray.tsx
@@ -33151,6 +33198,10 @@ msgstr "仅在完成初始设置前有效。它会替换旧验证码并解除输
 #: src/components/markdown/markdown-field.tsx
 msgid "Write"
 msgstr "编写"
+
+#: src/components/things/custom-input.tsx
+msgid "Write each date as year-month-day, like 2026-03-14."
+msgstr "每个日期请按“年-月-日”填写，例如 2026-03-14。"
 
 #: src/components/ops/ops-words.ts
 msgid "Wrong password"

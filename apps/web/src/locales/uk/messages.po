@@ -63,6 +63,10 @@ msgstr "«{clash}» уже є полем цього типу, типу, який
 msgid "“{typed}” isn't saved yet. Choose it in the list, or clear the box."
 msgstr "«{typed}» ще не збережено. Виберіть зі списку або очистьте поле."
 
+#: src/components/things/custom-input.tsx
+msgid "“{value}” is no longer a choice. Remove it to save."
+msgstr "«{value}» більше немає серед варіантів. Видаліть, щоб зберегти."
+
 #. placeholder {0}: c.seen
 #: src/components/inbox/currency-item.tsx
 msgid "“<0>{0}</0>” can mean more than one currency. Which was it?"
@@ -1911,6 +1915,7 @@ msgid "{more, plural, one {# more thing is counted in its place but not drawn.} 
 msgstr "{more, plural, one {ще # річ зараховується у своєму місці, але не намальована.} few {ще # речі зараховуються у своїх місцях, але не намальовані.} many {ще # речей зараховуються у своїх місцях, але не намальовані.} other {ще # речі зараховуються у своїх місцях, але не намальовані.}}"
 
 #: src/components/labels/batch-summary.ts
+#: src/components/labels/pending-prompt.tsx
 msgid "{more, plural, one {# more} other {# more}}"
 msgstr "{more, plural, one {ще #} few {ще #} many {ще #} other {ще #}}"
 
@@ -3849,6 +3854,7 @@ msgid "A type's field…"
 msgstr "Поле типу…"
 
 #: src/components/money/value-section.tsx
+#: src/components/things/custom-input.tsx
 msgid "A value needs a currency."
 msgstr "Значенню потрібна валюта."
 
@@ -5272,6 +5278,10 @@ msgstr "Будь-хто, хто може відкрити швидку кома�
 #: src/components/sharelinks/list.tsx
 msgid "Anyone who opens it sees \"This link has expired\" from now on. It can't be turned back on."
 msgstr "Той, хто його відкриє, відтепер побачить «Термін дії цього посилання минув». Повернути його неможливо."
+
+#: src/routes/_app/admin.settings.tsx
+msgid "Anyone with an account can do so too, through a webhook, ntfy or Apprise channel of their own."
+msgstr "Це може зробити й будь-хто з обліковим записом через власний канал вебхука, ntfy або Apprise."
 
 #: src/routes/_app/admin.settings.tsx
 msgid "Anyone with the address can create an account"
@@ -9309,7 +9319,7 @@ msgstr "валюта"
 #: src/components/money/value-section.tsx
 #: src/components/services/fields.tsx
 #: src/components/things/create-sheet.tsx
-#: src/components/things/edit-form.tsx
+#: src/components/things/custom-input.tsx
 #: src/components/things/lifecycle-sheet.tsx
 #: src/components/things/purchase-sheet.tsx
 #: src/components/vehicles/costs-tab.tsx
@@ -10005,6 +10015,7 @@ msgstr "Диск"
 #: src/components/ai/prices.tsx
 #: src/components/inbox/claim-item.tsx
 #: src/components/inbox/sync-drop-item.tsx
+#: src/components/labels/pending-prompt.tsx
 #: src/components/sync-status.tsx
 #: src/map/phone.tsx
 #: src/pwa/insecure-banner.tsx
@@ -10699,6 +10710,7 @@ msgid "Edit {0}"
 msgstr "Редагувати {0}"
 
 #: src/components/registries/registry-edit-sheet.tsx
+#: src/components/things/meters-section.tsx
 msgid "Edit {name}"
 msgstr "Редагувати {name}"
 
@@ -10988,14 +11000,13 @@ msgstr "Введіть число, як-от 60250."
 #: src/components/ai/prices.tsx
 #: src/components/labels/sheet-editor.tsx
 #: src/components/mailin/mailbox-settings.tsx
-#: src/components/places/place-fields.tsx
 #: src/components/templates/template-sheet.tsx
-#: src/components/things/edit-form.tsx
+#: src/components/things/custom-input.tsx
 #: src/components/things/size.tsx
 msgid "Enter a number."
 msgstr "Введіть число."
 
-#: src/components/things/edit-form.tsx
+#: src/components/things/custom-input.tsx
 msgid "Enter a web address starting with https://."
 msgstr "Введіть веб-адресу, що починається з https://."
 
@@ -11026,7 +11037,7 @@ msgstr "Введіть суму більшу за нуль."
 #: src/components/schedules/complete-sheet.tsx
 #: src/components/services/log-service-sheet.tsx
 #: src/components/things/create-sheet.tsx
-#: src/components/things/edit-form.tsx
+#: src/components/things/custom-input.tsx
 #: src/components/things/lifecycle-sheet.tsx
 #: src/components/things/purchase-sheet.tsx
 msgid "Enter an amount, like 1250 or 1250.50."
@@ -19822,6 +19833,7 @@ msgstr "Ще не налаштовано: {names}"
 msgid "Not set: name things by hand"
 msgstr "Не задано: називайте речі вручну"
 
+#: src/components/places/place-fields.tsx
 #: src/components/things/purchase-section.tsx
 msgid "Not shown to viewers here"
 msgstr "Тут не показується спостерігачам"
@@ -20147,7 +20159,12 @@ msgstr "Нічого не імпортовано"
 msgid "Nothing was imported, and no location was made."
 msgstr "Нічого не імпортовано, і жодної локації не створено."
 
+#: src/components/labels/pending-prompt.tsx
+msgid "Nothing was marked as printed. You can still print these labels from Labels."
+msgstr "Нічого не позначено як надруковане. Ці етикетки й далі можна надрукувати в розділі «Етикетки»."
+
 #: src/components/registries/registry-page.tsx
+#: src/components/registries/type-things.tsx
 msgid "Nothing yet"
 msgstr "Ще нічого"
 
@@ -20692,8 +20709,8 @@ msgid "One of the provider's addresses isn't https."
 msgstr "Одна з адрес провайдера не https."
 
 #: src/components/notifications/settings/channels.tsx
-msgid "One or more, separated by spaces or commas, like discord://… or mailto://…. Apprise's documentation lists every service."
-msgstr "Одна або кілька, розділені пробілами чи комами, як-от discord://… або mailto://…. Документація Apprise описує кожен сервіс."
+msgid "One or more, separated by spaces or commas, like discord://… or tgram://…. Apprise's documentation lists every service."
+msgstr "Одна або кілька, розділені пробілами чи комами, як-от discord://… або tgram://…. Документація Apprise описує кожен сервіс."
 
 #: src/components/import/source-step.tsx
 msgid "One thing per row, with a header row naming the columns."
@@ -20810,6 +20827,10 @@ msgstr "На цьому телефоні є лише частина вашого
 #: src/routes/_app/admin.status.tsx
 msgid "Only say yes once the two keys from kept admin recovery-kit are stored away from this server. Kept can't check."
 msgstr "Погоджуйтеся, лише коли два ключі з kept admin recovery-kit збережено поза цим сервером. Kept не може це перевірити."
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Only services with an address of their own work here, written like discord://… or tgram://…. For any other, an instance admin has to allow private addresses first."
+msgstr "Тут працюють лише сервіси з власною адресою, записані як discord://… або tgram://…. Для будь-якого іншого адміністратор сервера має спершу дозволити приватні адреси."
 
 #: src/components/registries/registry-list.tsx
 #: src/components/tags/tag-page.tsx
@@ -20993,6 +21014,10 @@ msgstr "Відкрити на мапі"
 #: src/components/paperless/documents.tsx
 msgid "Open in Paperless"
 msgstr "Відкрити в Paperless"
+
+#: src/components/registries/type-things.tsx
+msgid "Open in Search"
+msgstr "Відкрити в пошуку"
 
 #: src/components/moving/move-screen.tsx
 #: src/components/moving/unpack-answer.tsx
@@ -22017,9 +22042,11 @@ msgstr "Телефон"
 msgid "Photo"
 msgstr "Фото"
 
+#. placeholder {0}: fmt.num(at + 1)
 #. placeholder {0}: fmt.num(i + 1)
 #. placeholder {0}: fmt.num(index + 1)
 #. placeholder {1}: fmt.num(photos.length)
+#: src/components/inbox/draft-photo.tsx
 #: src/components/things/photo-viewer.tsx
 #: src/components/things/photos.tsx
 msgid "Photo {0} of {1}"
@@ -22758,6 +22785,10 @@ msgstr "Розміри сторінок для друку"
 #: src/components/labels/pending-prompt.tsx
 msgid "Print pending labels ({n})"
 msgstr "Надрукувати етикетки в очікуванні ({n})"
+
+#: src/components/labels/pending-prompt.tsx
+msgid "Print reminder dismissed"
+msgstr "Нагадування про друк закрито"
 
 #: src/components/labels/label-options.tsx
 #: src/components/labels/stock-picker.tsx
@@ -23905,8 +23936,8 @@ msgid "Reminders that are due, loans that are overdue, and news about your locat
 msgstr "Нагадування, термін яких настав, прострочені позики та новини про ваші локації — наступний крок за один дотик."
 
 #: src/components/notifications/settings/channels.tsx
-msgid "Reminders to Discord, Slack, Matrix, Signal and over 100 other services, through this server's Apprise."
-msgstr "Нагадування в Discord, Slack, Matrix, Signal та понад 100 інших сервісів через Apprise цього сервера."
+msgid "Reminders to Discord, Slack, WhatsApp, Pushover and over 100 other services, through this server's Apprise."
+msgstr "Нагадування в Discord, Slack, WhatsApp, Pushover та понад 100 інших сервісів через Apprise цього сервера."
 
 #: src/components/ai/caps.tsx
 #: src/components/claims/claim-sheet.tsx
@@ -23972,6 +24003,7 @@ msgid "Remove {roomName}"
 msgstr "Видалити {roomName}"
 
 #: src/components/codes/own-codes.tsx
+#: src/components/things/choices-input.tsx
 msgid "Remove {value}"
 msgstr "Видалити {value}"
 
@@ -26073,7 +26105,7 @@ msgstr "Надсилання"
 msgid "Sending…"
 msgstr "Надсилання…"
 
-#: src/components/things/edit-form.tsx
+#: src/components/things/custom-input.tsx
 msgid "Separate several with commas."
 msgstr "Кілька значень розділяйте комами."
 
@@ -26097,6 +26129,7 @@ msgstr "серійний номер"
 #: src/assistant/confirm-card.tsx
 #: src/components/history/labels.ts
 #: src/components/import/labels.ts
+#: src/components/inbox/item-card.tsx
 #: src/components/scan/barcode-sheet.tsx
 #: src/components/sheet/labels.ts
 #: src/components/things/create-sheet.tsx
@@ -28758,6 +28791,10 @@ msgstr "Файл ще в дорозі. Спробуйте ще раз за ми�
 msgid "The file isn't in the archive, so it's left out."
 msgstr "Файл не в архіві, тому його не перенесено."
 
+#: src/components/labels/pending-prompt.tsx
+msgid "The first {first} open together. The rest stay here until those are printed."
+msgstr "Перші {first} відкриваються разом. Решта залишається тут, доки ці не буде надруковано."
+
 #: src/components/ai/paste-key.tsx
 msgid "The first AI key is a secret Kept must be able to recover. Save the recovery kit on the status page, then paste the key again."
 msgstr "Перший ШІ-ключ — це секрет, який Kept має вміти відновити. Збережіть набір для відновлення на сторінці стану, а потім вставте ключ ще раз."
@@ -29764,6 +29801,10 @@ msgstr "Речі, проіндексовані для пошуку"
 msgid "Things moved"
 msgstr "Переміщені речі"
 
+#: src/components/registries/type-things.tsx
+msgid "Things of this type"
+msgstr "Речі цього типу"
+
 #: src/components/registries/registry-page.tsx
 msgid "Things show here when a purchase from here is recorded for them."
 msgstr "Речі з’являються тут, коли для них записано покупку звідси."
@@ -29771,6 +29812,10 @@ msgstr "Речі з’являються тут, коли для них запи
 #: src/components/registries/registry-page.tsx
 msgid "Things show here when you set their brand."
 msgstr "Речі з’являються тут, коли ви задаєте їхній бренд."
+
+#: src/components/registries/type-things.tsx
+msgid "Things show here when you set their type."
+msgstr "Речі з’являються тут, коли ви задаєте їхній тип."
 
 #: src/components/registries/registry-page.tsx
 msgid "Things show here when you set who they belong to, on the thing's page."
@@ -30162,7 +30207,7 @@ msgstr "Це перемістить його в {target}"
 msgid "This needs a secure (HTTPS) connection to Kept."
 msgstr "Це потребує захищеного (HTTPS) з’єднання з Kept."
 
-#: src/components/things/edit-form.tsx
+#: src/components/things/custom-input.tsx
 msgid "This needs a value."
 msgstr "Це потребує значення."
 
@@ -31041,6 +31086,7 @@ msgstr "тип"
 #: src/components/history/labels.ts
 #: src/components/import/labels.ts
 #: src/components/inbox/item-card.tsx
+#: src/components/on-demand-route-error.tsx
 #: src/components/places/contents-list.tsx
 #: src/components/sharelinks/shared-view.tsx
 #: src/components/sheet/labels.ts
@@ -31217,6 +31263,7 @@ msgstr "Скасовано зміну до {name}"
 #: src/components/connections/recent-changes.tsx
 #: src/components/history/timeline.tsx
 #: src/components/history/undo.ts
+#: src/components/labels/pending-prompt.tsx
 #: src/components/moving/box-screen.tsx
 #: src/components/moving/box-write.tsx
 #: src/components/tray/tray.tsx
@@ -33151,6 +33198,10 @@ msgstr "Працює лише до завершення налаштування
 #: src/components/markdown/markdown-field.tsx
 msgid "Write"
 msgstr "Написати"
+
+#: src/components/things/custom-input.tsx
+msgid "Write each date as year-month-day, like 2026-03-14."
+msgstr "Пишіть кожну дату як рік-місяць-день, наприклад 2026-03-14."
 
 #: src/components/ops/ops-words.ts
 msgid "Wrong password"

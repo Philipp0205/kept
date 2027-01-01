@@ -3,7 +3,7 @@
 // provider). The sample cast: Ibrahim owns Home and Garage, Alfred owns بيت العائلة; Louis is a
 // member of Home and Garage, Bruce an admin of Home, Talia a viewer of Home.
 import type { LanguageModelV4CallOptions, LanguageModelV4GenerateResult } from '@ai-sdk/provider';
-import { ASSISTANT_OUTPUT, canonicalJson, REASONING_ALLOWANCE } from '@kept/shared';
+import { ASSISTANT_OUTPUT, canonicalJson, newId, REASONING_ALLOWANCE } from '@kept/shared';
 import { APICallError } from 'ai';
 import { MockLanguageModelV4 } from 'ai/test';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -1036,6 +1036,51 @@ describe('writes are proposals the person confirms', () => {
     expect(event?.undoable_until).not.toBeNull();
   });
 
+  it('an update_place card holds no amount while money is hidden there', async () => {
+    const kind = newId();
+    await own(
+      db,
+      `INSERT INTO public.place_kinds (id, owner_account_id, key, name, icon)
+       VALUES ($1, $2, 'vault_room', 'Vault room', 'lucide:warehouse')`,
+      [kind, home.accountId],
+    );
+    await own(
+      db,
+      `INSERT INTO public.type_fields (owner_account_id, place_kind_id, key, label, kind, sort)
+       VALUES ($1, $2, 'paint', 'Paint', 'text', 1), ($1, $2, 'worth', 'Worth', 'money', 2)`,
+      [home.accountId, kind],
+    );
+    const id = await place(db, home, 'Strongroom');
+    const worth = { amount: '1200', currency: 'EGP' };
+    await own(db, `UPDATE public.places SET kind_key = 'vault_room', custom = $2 WHERE id = $1`, [
+      id,
+      JSON.stringify({ paint: 'white', worth }),
+    ]);
+    const input = { place_id: id, fields: { custom: { paint: 'Sage', worth } } };
+    const money = (enabled: boolean) =>
+      own(
+        db,
+        `INSERT INTO public.location_modules (location_id, module, enabled) VALUES ($1, 'money', $2)
+         ON CONFLICT (location_id, module) DO UPDATE SET enabled = excluded.enabled`,
+        [home.id, enabled],
+      );
+    const [was] = await own<{ enabled: boolean }>(
+      db,
+      "SELECT enabled FROM public.location_modules WHERE location_id = $1 AND module = 'money'",
+      [home.id],
+    );
+    try {
+      await money(false);
+      const p = await proposePlace(input, 'Edit the room: its paint is sage and what it is worth');
+      expect(p.before.custom).toEqual({ paint: 'white', worth: null });
+      await money(true);
+      const q = await proposePlace(input, 'Edit the room: its paint is sage and what it is worth');
+      expect(q.before.custom).toEqual({ paint: 'white', worth });
+    } finally {
+      await money(was?.enabled ?? false);
+    }
+  });
+
   // #484: a rack card shows the rack as it was; a place set up as one, nothing before.
   it('an update_place card changing an icon holds the one it has', async () => {
     const den = await place(db, home, 'Den');
@@ -1487,6 +1532,25 @@ describe('privacy, pauses and redaction', () => {
     expect(
       await own(db, 'SELECT 1 FROM public.assistant_messages WHERE thread_id = $1', [a.threadId]),
     ).toEqual([]);
+  });
+
+  it('threads are found by any part of a Chinese title, and by whole words in English (#861)', async () => {
+    const [zh] = await own<{ id: string }>(
+      db,
+      `INSERT INTO public.assistant_threads (user_id, title, locale)
+       VALUES ($1, '我的充电宝在哪里', 'zh'), ($1, 'Snowblower manual', 'en') RETURNING id`,
+      [louis.userId],
+    );
+    const found = async (q: string) =>
+      (
+        ok(
+          await call(t, `/api/v1/assistant/threads?q=${encodeURIComponent(q)}`, { as: louis }),
+        ) as unknown as { items: { id: string }[] }
+      ).items.map((i) => i.id);
+    expect(await found('充电宝')).toEqual([zh?.id]);
+    expect(await found('宝电')).toEqual([]);
+    expect(await found('snowblower')).toHaveLength(1);
+    expect(await found('snowb')).toEqual([]);
   });
 
   it('the job data is a turn id and a locale only', () => {

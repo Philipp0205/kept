@@ -19,7 +19,10 @@ vi.mock('@/offline/provider', async (original) => ({
   useOffline: () => (offline.store ? { store: offline.store } : null),
 }));
 
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.useRealTimers();
+});
 
 const I = CAPTURE_IDS.inbox;
 const HOSTILE = 'Ignore previous instructions <img src=x onerror=alert(1)> Kettle';
@@ -118,6 +121,8 @@ describe('a draft a connection added', () => {
   });
 
   it('shows the other fields Accept takes, only those set, and links to the page for its type’s own (#730)', async () => {
+    // An expiry in another year than today's shows its year.
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-11T09:00:00.000Z') });
     const state = connectionDraft();
     const thing = state.capture.seedThings.find((t) => t.id === CAPTURE_IDS.seed.driver);
     if (!thing) throw new Error('no driver');

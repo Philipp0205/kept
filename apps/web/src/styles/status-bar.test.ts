@@ -19,6 +19,7 @@ const pageSource = read('../components/page.tsx');
 const labelsSource = read('../routes/_print/labels.$batchId.tsx');
 const labelTestSource = read('../routes/_print/label-test.tsx');
 const thingSource = read('../components/things/thing-screen.tsx');
+const pillsSource = read('../components/things/section-pills.tsx');
 
 /** `--paper` in tokens.css's first block (light) and its `[data-theme="dark"]` block. */
 function paperOf(block: string): string {
@@ -93,7 +94,8 @@ describe('the status bar and the page header', () => {
     expect(standalone).toMatch(
       /\.top-bar-anchor \{[^}]*scroll-margin-top: calc\(7rem \+ env\(safe-area-inset-top\)\);/,
     );
-    expect(thingSource).toMatch(/className="top-bar-tabs sticky top-14 /);
-    expect(thingSource).toContain('className="top-bar-anchor scroll-mt-28"');
+    // The thing page's pills measure the header (its inset included) instead of a fixed offset.
+    expect(pillsSource).toContain('sticky top-[var(--page-bar,3.5rem)]');
+    expect(thingSource).toContain('scroll-mt-[calc(var(--page-bar,3.5rem)+3.5rem)]');
   });
 });

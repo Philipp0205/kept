@@ -17,6 +17,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { INV_IDS } from '@/api/inventory/mock/fixtures';
 import { inventoryPaths } from '@/api/inventory/paths';
+import type { ResolvedField } from '@/api/inventory/types';
 import { IDS, type MockState, ownerScenario } from '@/api/mock/fixtures';
 import { PASS } from '@/api/mock/kit';
 import { createMockApi, MockReply } from '@/api/mock/server';
@@ -704,6 +705,70 @@ describe('select and move', () => {
   });
 });
 
+describe('select by clicking the row', () => {
+  const start = async () => {
+    const app = await renderApp(`/loc/${IDS.home}`);
+    const contents = await list('Contents of Home');
+    await app.user.click(screen.getByRole('button', { name: 'Select' }));
+    const row = (name: RegExp) => within(contents).getByRole('link', { name });
+    const box = (name: string) => screen.getByRole('checkbox', { name: `Select ${name}` });
+    return { ...app, contents, row, box, path: () => app.router.state.location.pathname };
+  };
+
+  it('ticks and unticks the thing, and stays on the list', async () => {
+    const { user, row, box, path } = await start();
+    await user.click(row(/Galaxy S23/));
+    expect(box('Galaxy S23')).toBeChecked();
+    expect(path()).toMatch(/^\/loc\//);
+    await user.click(row(/Galaxy S23/));
+    expect(box('Galaxy S23')).not.toBeChecked();
+    // The checkbox ticks once, not twice.
+    await user.click(box('Galaxy S23'));
+    expect(box('Galaxy S23')).toBeChecked();
+  });
+
+  it('ticks every row from the last one with Shift', async () => {
+    const { user, contents } = await start();
+    const things = within(contents)
+      .getAllByRole('link')
+      .filter((a) => a.getAttribute('href')?.startsWith('/t/'));
+    const boxes = within(contents).getAllByRole('checkbox');
+    await user.click(things[0] as HTMLElement);
+    await user.keyboard('{Shift>}');
+    await user.click(things[3] as HTMLElement);
+    await user.keyboard('{/Shift}');
+    for (const b of boxes.slice(0, 4)) expect(b).toBeChecked();
+    expect(boxes[4]).not.toBeChecked();
+    // Beside a checkbox too, Shift is for rows: text selected there kept Chrome from ticking.
+    const label = boxes[5]?.closest('label') as HTMLElement;
+    expect(fireEvent.mouseDown(label, { shiftKey: true })).toBe(false);
+    expect(fireEvent.mouseDown(label)).toBe(true);
+  });
+
+  it('leaves Cmd/Ctrl-click to the browser, and Enter opens the thing', async () => {
+    const { user, row, box, path } = await start();
+    const link = row(/Galaxy S23/);
+    for (const key of ['ctrlKey', 'metaKey']) {
+      // True: nothing prevented it, so the browser opens its new tab.
+      expect(fireEvent.click(link, { detail: 1, [key]: true })).toBe(true);
+      expect(box('Galaxy S23')).not.toBeChecked();
+    }
+    link.focus();
+    await user.keyboard('{Enter}');
+    await waitFor(() => expect(path()).toMatch(/^\/t\//));
+  });
+
+  it('still opens a place, which can’t be selected, and a thing once Select is off', async () => {
+    const { user, row, path, router } = await start();
+    await user.click(row(/^Kitchen/));
+    await waitFor(() => expect(path()).toMatch(/^\/p\//));
+    await router.navigate({ to: '/loc/$id', params: { id: IDS.home } });
+    const contents = await list('Contents of Home');
+    await user.click(within(contents).getByRole('link', { name: /Galaxy S23/ }));
+    await waitFor(() => expect(path()).toMatch(/^\/t\//));
+  });
+});
+
 describe('select and trash (#294)', () => {
   const pick = async (user: Awaited<ReturnType<typeof renderApp>>['user'], names: string[]) => {
     await list('Contents of Home');
@@ -1358,6 +1423,443 @@ describe('place fields', () => {
     expect(screen.queryByText('Changed since you opened it')).not.toBeInTheDocument();
   });
 
+  /** The closet kind's only field is Several choices. */
+  function withSeasons(value?: string[], options: string[] | null = ['Winter', 'Summer', 'Rain']) {
+    const state = withClosetFields();
+    for (const kinds of Object.values(state.inventory.placeKinds))
+      for (const k of kinds)
+        if (k.key === 'closet')
+          k.fields = k.fields.slice(0, 1).map((f) => ({
+            ...f,
+            id: 'f-seasons',
+            key: 'seasons',
+            label: 'Seasons',
+            kind: 'multi_select' as const,
+            options,
+          }));
+    const closet = state.inventory.places.find((p) => p.id === P.hallwayCloset);
+    if (!closet) throw new Error('fixture');
+    if (value) closet.custom = { seasons: value };
+    return { state, closet };
+  }
+  const chosen = () =>
+    within(screen.getByRole('list', { name: 'Seasons' }))
+      .getAllByRole('listitem')
+      .map((li) => li.textContent);
+
+  it('Several choices as the only field: Edit is there, and several are kept and saved', async () => {
+    const { user, mock } = await renderApp(`/p/${P.hallwayCloset}`, withSeasons());
+    await findHeading('Hallway closet');
+    await user.click(screen.getByRole('button', { name: 'Edit' }));
+    await user.click(screen.getByRole('combobox', { name: 'Seasons' }));
+    await user.click(await screen.findByRole('option', { name: 'Winter' }));
+    await user.click(screen.getByRole('option', { name: 'Rain' }));
+    await user.keyboard('{Escape}');
+    expect(chosen()).toEqual(['Winter', 'Rain']);
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() =>
+      expect(mock.lastCall('PATCH', inventoryPaths.place(P.hallwayCloset))?.body).toEqual({
+        custom: { seasons: ['Winter', 'Rain'] },
+      }),
+    );
+    expect(await screen.findByText('Winter, Rain')).toBeInTheDocument();
+  });
+
+  it('taking the last choice off empties the field', async () => {
+    const { user, mock } = await renderApp(`/p/${P.hallwayCloset}`, withSeasons(['Rain']));
+    await findHeading('Hallway closet');
+    await user.click(screen.getByRole('button', { name: 'Edit' }));
+    await user.click(screen.getByRole('button', { name: 'Remove Rain' }));
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() =>
+      expect(mock.lastCall('PATCH', inventoryPaths.place(P.hallwayCloset))?.body).toEqual({
+        custom: { seasons: null },
+      }),
+    );
+  });
+
+  it('a choice the kind no longer offers has to go before a change is saved', async () => {
+    const { user, mock } = await renderApp(
+      `/p/${P.hallwayCloset}`,
+      withSeasons(['Autumn', 'Winter']),
+    );
+    await findHeading('Hallway closet');
+    await user.click(screen.getByRole('button', { name: 'Edit' }));
+    await user.click(screen.getByRole('button', { name: 'Remove Winter' }));
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    expect(
+      await screen.findByText('“Autumn” is no longer a choice. Remove it to save.'),
+    ).toBeInTheDocument();
+    expect(mock.lastCall('PATCH', inventoryPaths.place(P.hallwayCloset))).toBeUndefined();
+    await user.click(screen.getByRole('button', { name: 'Remove Autumn' }));
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() =>
+      expect(mock.lastCall('PATCH', inventoryPaths.place(P.hallwayCloset))?.body).toEqual({
+        custom: { seasons: null },
+      }),
+    );
+  });
+
+  it('a stale save asks about choices both changed, and Keep theirs takes them', async () => {
+    const { state, closet } = withSeasons(['Winter']);
+    const { user } = await renderApp(`/p/${P.hallwayCloset}`, { state });
+    await findHeading('Hallway closet');
+    await user.click(screen.getByRole('button', { name: 'Edit' }));
+    await user.click(screen.getByRole('button', { name: 'Remove Winter' }));
+    closet.custom = { seasons: ['Winter', 'Summer'] };
+    closet.rowVersion = 2;
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    const notice = await screen.findByText('Changed since you opened it');
+    expect(notice.closest('[class*="border-warn"]')).toHaveTextContent(
+      'Alfred changed it to Winter, Summer; you have (empty).',
+    );
+    await user.click(screen.getByRole('button', { name: 'Keep theirs' }));
+    expect(chosen()).toEqual(['Winter', 'Summer']);
+  });
+
+  it('Several choices reads as a list in the language, and an empty one as no value', async () => {
+    const { state, closet } = withSeasons(['Winter', 'Rain']);
+    const { unmount } = await renderApp(`/p/${P.hallwayCloset}`, { state, locale: 'ar' });
+    expect(await screen.findByText('Winter، Rain')).toBeInTheDocument();
+    unmount();
+    closet.custom = { seasons: [] };
+    await renderApp(`/p/${P.hallwayCloset}`, { state });
+    await findHeading('Hallway closet');
+    expect(screen.getByText('Seasons').nextElementSibling).toHaveTextContent('—');
+  });
+
+  it('a required field that is emptied says so, and nothing is sent', async () => {
+    const { state } = withSeasons(['Rain']);
+    for (const kinds of Object.values(state.inventory.placeKinds))
+      for (const k of kinds) k.fields = k.fields.map((f) => ({ ...f, required: true }));
+    const { user, mock } = await renderApp(`/p/${P.hallwayCloset}`, { state });
+    await findHeading('Hallway closet');
+    await user.click(screen.getByRole('button', { name: 'Edit' }));
+    await user.click(screen.getByRole('button', { name: 'Remove Rain' }));
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    expect(await screen.findByText('This needs a value.')).toBeInTheDocument();
+    expect(mock.lastCall('PATCH', inventoryPaths.place(P.hallwayCloset))).toBeUndefined();
+  });
+
+  it('a required choice that is cleared says so too', async () => {
+    const { state, closet } = withSeasons();
+    for (const kinds of Object.values(state.inventory.placeKinds))
+      for (const k of kinds)
+        k.fields = k.fields.map((f) => ({ ...f, kind: 'select' as const, required: true }));
+    closet.custom = { seasons: 'Rain' };
+    const { user, mock } = await renderApp(`/p/${P.hallwayCloset}`, { state });
+    await findHeading('Hallway closet');
+    await user.click(screen.getByRole('button', { name: 'Edit' }));
+    await user.clear(screen.getByRole('combobox', { name: 'Seasons' }));
+    // The open list hides the page behind it.
+    await user.tab();
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    expect(await screen.findByText('This needs a value.')).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Seasons' })).toBeInvalid();
+    expect(screen.getByRole('combobox', { name: 'Seasons' })).toHaveFocus();
+    expect(mock.lastCall('PATCH', inventoryPaths.place(P.hallwayCloset))).toBeUndefined();
+  });
+
+  it('Several choices without options leaves no Edit', async () => {
+    await renderApp(`/p/${P.hallwayCloset}`, withSeasons(undefined, null));
+    await findHeading('Hallway closet');
+    expect(screen.getByText('Seasons')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument();
+  });
+
+  /** The closet kind's fields, as given, and the closet's values for them (#862). */
+  function withFields(
+    fields: ({
+      key: string;
+      label: string;
+      kind: ResolvedField['kind'];
+    } & Partial<ResolvedField>)[],
+    custom: Record<string, unknown> = {},
+    state = ownerScenario(),
+  ) {
+    for (const kinds of Object.values(state.inventory.placeKinds))
+      for (const k of kinds)
+        if (k.key === 'closet')
+          k.fields = fields.map((f, sort) => ({
+            id: `f-${f.key}`,
+            labelKey: null,
+            unit: null,
+            options: null,
+            repeatable: false,
+            required: false,
+            secret: false,
+            sort,
+            archivedAt: null,
+            source: { typeId: k.id, via: 'own' as const },
+            rowVersion: 1,
+            ...f,
+          }));
+    const closet = state.inventory.places.find((p) => p.id === P.hallwayCloset);
+    const home = state.locations.find((l) => l.id === IDS.home);
+    if (!closet || !home) throw new Error('fixture');
+    closet.custom = custom;
+    return { state, closet, home };
+  }
+  const WORTH = { key: 'worth', label: 'Worth', kind: 'money' as const };
+  const NOTE = { key: 'note', label: 'Note', kind: 'text' as const };
+  const openFields = async (state: MockState, locale: 'en' | 'ar' | 'de' = 'en') => {
+    const r = await renderApp(`/p/${P.hallwayCloset}`, { state, locale });
+    await findHeading('Hallway closet');
+    return r;
+  };
+  type Rendered = Awaited<ReturnType<typeof openFields>>;
+  const saveFields = (user: Rendered['user']) =>
+    user.click(screen.getByRole('button', { name: 'Save' }));
+  const patched = (mock: Rendered['mock']) =>
+    mock.lastCall('PATCH', inventoryPaths.place(P.hallwayCloset))?.body;
+  const shownAs = (label: string) => screen.getByText(label).nextElementSibling;
+
+  describe('a Money field (#862)', () => {
+    const EGP = { amount: '1250.5', currency: 'EGP' };
+
+    it('shows as an amount, and is edited as one with its currency', async () => {
+      const { user, mock } = await openFields(withFields([WORTH], { worth: EGP }).state);
+      expect(shownAs('Worth')).toHaveTextContent(/1,250\.50/);
+      expect(screen.queryByText(/object Object/)).toBeNull();
+      await user.click(screen.getByRole('button', { name: 'Edit' }));
+      const amount = screen.getByRole('textbox', { name: 'Worth' });
+      expect(amount).toHaveValue('1250.5');
+      // Its currencies come from the server, a moment after the form.
+      await waitFor(() =>
+        expect(screen.getByRole('combobox', { name: 'Currency' })).toHaveValue('EGP'),
+      );
+      await user.clear(amount);
+      await user.type(amount, '1300');
+      await saveFields(user);
+      await waitFor(() =>
+        expect(patched(mock)).toEqual({ custom: { worth: { amount: '1300', currency: 'EGP' } } }),
+      );
+      await waitFor(() => expect(shownAs('Worth')).toHaveTextContent(/1,300/));
+    });
+
+    it("a first amount starts in the location's currency", async () => {
+      const { state, home } = withFields([WORTH]);
+      home.currency = 'USD';
+      const { user, mock } = await openFields(state);
+      expect(shownAs('Worth')).toHaveTextContent('—');
+      await user.click(screen.getByRole('button', { name: 'Edit' }));
+      await user.type(screen.getByRole('textbox', { name: 'Worth' }), '99.5');
+      await saveFields(user);
+      await waitFor(() =>
+        expect(patched(mock)).toEqual({ custom: { worth: { amount: '99.5', currency: 'USD' } } }),
+      );
+    });
+
+    it('an emptied amount removes the value; what is no amount is refused', async () => {
+      const { user, mock } = await openFields(withFields([WORTH], { worth: EGP }).state);
+      await user.click(screen.getByRole('button', { name: 'Edit' }));
+      const amount = screen.getByRole('textbox', { name: 'Worth' });
+      await user.clear(amount);
+      await user.type(amount, 'a lot');
+      await saveFields(user);
+      expect(await screen.findByText('Enter an amount, like 1250 or 1250.50.')).toBeInTheDocument();
+      expect(amount).toBeInvalid();
+      expect(amount).toHaveFocus();
+      expect(patched(mock)).toBeUndefined();
+      await user.clear(amount);
+      await saveFields(user);
+      await waitFor(() => expect(patched(mock)).toEqual({ custom: { worth: null } }));
+    });
+
+    it("is read in the reader's format", async () => {
+      const { user, mock } = await openFields(withFields([WORTH], { worth: EGP }).state, 'de');
+      await user.click(screen.getByRole('button', { name: 'Bearbeiten' }));
+      const amount = screen.getByRole('textbox', { name: 'Worth' });
+      expect(amount).toHaveValue('1250,5');
+      await user.clear(amount);
+      await user.type(amount, '1.234,75');
+      await user.click(screen.getByRole('button', { name: 'Speichern' }));
+      await waitFor(() =>
+        expect(patched(mock)).toEqual({
+          custom: { worth: { amount: '1234.75', currency: 'EGP' } },
+        }),
+      );
+    });
+
+    it('a stale save asks about an amount both changed, and says it as an amount', async () => {
+      const { state, closet } = withFields([WORTH], { worth: EGP });
+      const { user } = await openFields(state);
+      await user.click(screen.getByRole('button', { name: 'Edit' }));
+      const amount = screen.getByRole('textbox', { name: 'Worth' });
+      await user.clear(amount);
+      await user.type(amount, '1300');
+      closet.custom = { worth: { amount: '2000', currency: 'EGP' } };
+      closet.rowVersion = 2;
+      await saveFields(user);
+      const notice = await screen.findByText('Changed since you opened it');
+      expect(notice.closest('[class*="border-warn"]')).toHaveTextContent(
+        /Alfred changed it to .*2,000.*; you have .*1,300/,
+      );
+      await user.click(screen.getByRole('button', { name: 'Keep theirs' }));
+      expect(amount).toHaveValue('2000');
+    });
+
+    it('a viewer is told it is not shown, never that there is none', async () => {
+      // As the server answers someone who may not see money: without the value.
+      const { state } = withFields([WORTH, NOTE], {}, asRole('viewer'));
+      await openFields(state);
+      expect(shownAs('Worth')).toHaveTextContent('Not shown to viewers here');
+      expect(shownAs('Note')).toHaveTextContent('—');
+      expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull();
+    });
+
+    it('a value of another shape than its field’s is still readable, and its box starts empty', async () => {
+      const { state } = withFields([NOTE], { note: EGP }, asRole('member'));
+      const { user } = await openFields(state);
+      expect(shownAs('Note')).toHaveTextContent(/1,250\.50/);
+      await user.click(screen.getByRole('button', { name: 'Edit' }));
+      expect(screen.getByRole('textbox', { name: 'Note' })).toHaveValue('');
+    });
+
+    it('a viewer sees it where the location shows viewers money', async () => {
+      const { state, home } = withFields([WORTH], { worth: EGP }, asRole('viewer'));
+      home.moneyVisibleToViewers = true;
+      await openFields(state);
+      expect(shownAs('Worth')).toHaveTextContent(/1,250\.50/);
+    });
+
+    it('with the Money module off it is on neither the page nor the form', async () => {
+      const { state, home } = withFields([WORTH, NOTE]);
+      home.modules = home.modules.filter((m) => m !== 'money');
+      home.effectiveModules = home.effectiveModules?.filter((m) => m !== 'money');
+      const { user, unmount } = await openFields(state);
+      expect(screen.queryByText('Worth')).toBeNull();
+      await user.click(screen.getByRole('button', { name: 'Edit' }));
+      expect(screen.getByRole('textbox', { name: 'Note' })).toBeInTheDocument();
+      expect(screen.queryByRole('textbox', { name: 'Worth' })).toBeNull();
+      unmount();
+      // Its only field: no empty Details.
+      const alone = withFields([WORTH], {}, state);
+      await openFields(alone.state);
+      expect(screen.queryByRole('heading', { name: 'Details' })).toBeNull();
+    });
+  });
+
+  describe('a field that holds several values (#862)', () => {
+    const PIPES = { key: 'pipes', label: 'Pipes', kind: 'text' as const, repeatable: true };
+
+    it('is one box, saved as a list', async () => {
+      const { user, mock } = await openFields(withFields([PIPES]).state);
+      await user.click(screen.getByRole('button', { name: 'Edit' }));
+      const box = screen.getByRole('textbox', { name: 'Pipes' });
+      expect(box).toHaveAccessibleDescription('Separate several with commas.');
+      await user.type(box, 'Copper, hot water,PEX');
+      await saveFields(user);
+      await waitFor(() =>
+        expect(patched(mock)).toEqual({ custom: { pipes: ['Copper', 'hot water', 'PEX'] } }),
+      );
+      expect(await screen.findByText('Copper, hot water, PEX')).toBeInTheDocument();
+    });
+
+    it('left alone, it is not sent; emptied, it is removed', async () => {
+      const { state } = withFields([PIPES, NOTE], { pipes: ['Copper', 'PEX'] });
+      const { user, mock } = await openFields(state);
+      await user.click(screen.getByRole('button', { name: 'Edit' }));
+      expect(screen.getByRole('textbox', { name: 'Pipes' })).toHaveValue('Copper, PEX');
+      await user.type(screen.getByRole('textbox', { name: 'Note' }), 'Dry');
+      await saveFields(user);
+      await waitFor(() => expect(patched(mock)).toEqual({ custom: { note: 'Dry' } }));
+      await user.click(await screen.findByRole('button', { name: 'Edit' }));
+      await user.clear(screen.getByRole('textbox', { name: 'Pipes' }));
+      await saveFields(user);
+      await waitFor(() => expect(patched(mock)).toEqual({ custom: { pipes: null } }));
+    });
+
+    it('numbers, web addresses and dates are each checked', async () => {
+      const { state } = withFields([
+        { key: 'widths', label: 'Widths', kind: 'number', repeatable: true },
+        { key: 'links', label: 'Links', kind: 'url', repeatable: true },
+        { key: 'checks', label: 'Checks', kind: 'date', repeatable: true },
+      ]);
+      const { user, mock } = await openFields(state);
+      await user.click(screen.getByRole('button', { name: 'Edit' }));
+      const box = (name: string) => screen.getByRole('textbox', { name });
+      await user.type(box('Widths'), '1.5, wide');
+      await user.type(box('Links'), 'https://example.com, example.com');
+      await user.type(box('Checks'), '2026-03-14, 2026-02-30');
+      await saveFields(user);
+      expect(await screen.findByText('Enter a number.')).toBeInTheDocument();
+      expect(box('Widths')).toHaveFocus();
+      expect(box('Links')).toBeInvalid();
+      expect(box('Checks')).toBeInvalid();
+      expect(
+        screen.getByText('Write each date as year-month-day, like 2026-03-14.'),
+      ).toBeInTheDocument();
+      expect(patched(mock)).toBeUndefined();
+      for (const [name, value] of [
+        ['Widths', '1.5, 2'],
+        ['Links', 'https://example.com'],
+        ['Checks', '2026-03-14, 2026-09-14'],
+      ] as const) {
+        await user.clear(box(name));
+        await user.type(box(name), value);
+      }
+      await saveFields(user);
+      await waitFor(() =>
+        expect(patched(mock)).toEqual({
+          custom: {
+            widths: [1.5, 2],
+            links: ['https://example.com'],
+            checks: ['2026-03-14', '2026-09-14'],
+          },
+        }),
+      );
+    });
+  });
+
+  it('a date is a date field, and stays the day it was', async () => {
+    const { state } = withFields([{ key: 'painted', label: 'Painted', kind: 'date' }, NOTE], {
+      painted: '2026-03-14',
+    });
+    const { user, mock } = await openFields(state);
+    await user.click(screen.getByRole('button', { name: 'Edit' }));
+    const day = within(screen.getByRole('group', { name: 'Painted' })).getByRole('spinbutton', {
+      name: /^day/,
+    });
+    await user.click(day);
+    await user.keyboard('15');
+    await saveFields(user);
+    await waitFor(() => expect(patched(mock)).toEqual({ custom: { painted: '2026-03-15' } }));
+  });
+
+  it('spaces are no value: refused where one is required, else nothing is saved', async () => {
+    const { state } = withFields([
+      { key: 'breaker', label: 'Breaker', kind: 'text', required: true },
+      NOTE,
+    ]);
+    const { user, mock } = await openFields(state);
+    await user.click(screen.getByRole('button', { name: 'Edit' }));
+    const breaker = screen.getByRole('textbox', { name: 'Breaker' });
+    await user.type(breaker, '   ');
+    await user.type(screen.getByRole('textbox', { name: 'Note' }), '  ');
+    await saveFields(user);
+    expect(await screen.findByText('This needs a value.')).toBeInTheDocument();
+    expect(breaker).toBeInvalid();
+    expect(breaker).toHaveFocus();
+    expect(patched(mock)).toBeUndefined();
+    await user.type(breaker, 'B12 ');
+    await saveFields(user);
+    await waitFor(() => expect(patched(mock)).toEqual({ custom: { breaker: 'B12' } }));
+  });
+
+  it('a value of only spaces reads as none', async () => {
+    await openFields(withFields([NOTE], { note: '  ' }).state);
+    expect(shownAs('Note')).toHaveTextContent('—');
+  });
+
+  it('the form mirrors right to left', async () => {
+    const { state } = withFields([WORTH, { ...NOTE, repeatable: true }]);
+    const { user } = await openFields(state, 'ar');
+    await user.click(screen.getByRole('button', { name: 'تعديل' }));
+    expect(screen.getByRole('textbox', { name: 'Worth' })).toHaveAttribute('dir', 'ltr');
+    expectLogicalOnly();
+  });
+
   it('a viewer sees the fields but no Edit', async () => {
     await renderApp(`/p/${P.hallwayCloset}`, { state: asRole('viewer', withClosetFields()) });
     await findHeading('Hallway closet');
@@ -1411,6 +1913,16 @@ describe('ContentsList for a container', () => {
     await renderContainer('?view=photos');
     const grid = await screen.findByRole('region', { name: "Photos of what's in Cable box" });
     expect(within(grid).getByRole('link', { name: /HDMI cable/ })).toBeInTheDocument();
+  });
+
+  it('the photos go while selecting, as a grid does: they would open the thing', async () => {
+    const { user } = await renderContainer('?view=photos');
+    const photos = { name: "Photos of what's in Cable box" };
+    await screen.findByRole('region', photos);
+    await user.click(screen.getByRole('button', { name: 'Select' }));
+    expect(screen.queryByRole('region', photos)).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Done' }));
+    expect(screen.getByRole('region', photos)).toBeInTheDocument();
   });
 
   it("list or photos is the Display menu's Layout, not a link of its own", async () => {

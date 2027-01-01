@@ -73,14 +73,15 @@ function tryHtml(): Plugin {
  * Chunks the service worker caches when first used instead of precaching (sw.ts):
  * - lucide-react/dynamic's one chunk per icon (about 1,800), and its name → import map
  *   (DynamicIcon, about 290 KB), which only custom type icons and the icon picker load: assets/icons/;
- * - the Lingui catalogues, one per language, of which a person uses one: assets/locales/;
+ * - the Lingui catalogues, one per language, of which a person uses one: assets/locales/. The
+ *   manifest lists them, so a new worker can keep the language in use, but none is precached;
  * - the thing page's step-4 sections (warranties, claims, value, loans, schedules), the
  *   notification centre and Me → Notifications, incidents, reports and exchange rates,
  *   Schedules, Lending, Paperwork, Expiring and a brand's logo, and settings, admin,
  *   AI settings and usage, the import, Activity and Trash, which all read the server, so they're
  *   no use offline before their first load; and the hints' driver.js, which a hint can do
  *   without: assets/household/. The folder and the `kept-household` cache keep their step-4 name.
- * scripts/check-bundle.mjs fails the build if either reaches the precache.
+ * scripts/check-bundle.mjs fails the build if an icon or an on-demand chunk reaches the precache.
  */
 const LUCIDE_ICON = '/lucide-react/dist/esm/icons/';
 const LUCIDE_DYNAMIC = '/lucide-react/dist/esm/DynamicIcon.mjs';
@@ -147,6 +148,8 @@ const HOUSEHOLD_ROUTES = [
   '/src/routes/_app/counts.box.$id.tsx?tsr-split=component',
   // 1.x (#209): a tag's page reads the server; its chips and filter work offline elsewhere.
   '/src/routes/_app/tags.$id.tsx?tsr-split=component',
+  // A type's own page: the type editor reads and writes the server only.
+  '/src/routes/_app/types.$id.tsx?tsr-split=component',
   // #389: the printer test page reads the account's sheets and printers.
   '/src/routes/_print/label-test.tsx?tsr-split=component',
   // 1.5 (D233): a share link's public page needs the server; its error screen stays precached.
@@ -242,6 +245,7 @@ const COMPONENT_ONLY_ROUTES = new Set<string>([
   '/_app/counts/$id',
   '/_app/counts/box/$id',
   '/_app/tags/$id',
+  '/_app/types/$id',
 ]);
 /**
  * On-demand chunks named by their entry module: driver.js behind the hints and the tour
@@ -283,6 +287,10 @@ const ON_DEMAND_ENTRIES = [
   // #503: a thing's Edit photos, the cover, the order and Remove (things/photo-edit-lazy.tsx); it
   // writes the server only.
   '/src/components/things/photo-edit.tsx',
+  // The type editor (Account settings → Types, /types/<id>) and its secret-policy sheet (also
+  // Place kinds): they read and write the server only.
+  '/src/components/registries/type-editor.tsx',
+  '/src/components/registries/secret-policy-sheet.tsx',
   '/papaparse/papaparse.min.js',
   '/src/components/import/parse-config.ts',
 ];
@@ -398,6 +406,11 @@ const HOUSEHOLD_SHARED = [
   // page and Settings' preview); a vehicle's and the fuel log's words; the import's file parser
   // (the import, a vehicle's fuel import); Admin's Home Assistant backups; the authenticator's
   // setup; the export's, condition reports' and counts' own helpers.
+  '/src/components/registries/type-editor.tsx',
+  '/src/components/registries/secret-policy-sheet.tsx',
+  '/src/components/registries/convert-field-sheet.tsx',
+  '/src/components/registries/impact-preview.tsx',
+  '/src/components/registries/type-things.tsx',
   '/src/components/ai/caps.tsx',
   '/src/api/assistant/paths.ts',
   '/packages/shared/src/assistant.ts',
@@ -426,7 +439,9 @@ const HOUSEHOLD_SHARED = [
   '/src/components/private-address-link.tsx',
 ];
 const chunkFileName = (chunk: { facadeModuleId: string | null; moduleIds: string[] }) => {
-  if (chunk.facadeModuleId?.endsWith('/messages.po')) return 'assets/locales/[name]-[hash].js';
+  // Named by language, which the service worker reads back (cataloguesToKeep, sw-routes.ts).
+  const language = /\/locales\/([a-z]{2})\/messages\.po$/.exec(chunk.facadeModuleId ?? '')?.[1];
+  if (language) return `assets/locales/${language}-[hash].js`;
   if (
     HOUSEHOLD_SECTIONS.some((m) => chunk.facadeModuleId?.endsWith(m)) ||
     HOUSEHOLD_ROUTES.some((r) => chunk.facadeModuleId?.endsWith(r)) ||
@@ -487,10 +502,9 @@ export default defineConfig(({ command }) => ({
         // The default is only '**/*.{js,css,html}', which leaves out the fonts and the wasm.
         globPatterns: ['**/*.{js,css,html,woff2,wasm,svg,png,webmanifest}'],
         globIgnores: [
-          // Cached when first used (sw.ts): lucide's icons and its DynamicIcon map, and the
-          // catalogues, of which the shell needs only the one in use.
+          // Cached when first used (sw.ts): lucide's icons and its DynamicIcon map. The catalogues
+          // are listed, and sw.ts keeps them out of the precache.
           'assets/icons/**',
-          'assets/locales/**',
           'assets/household/**',
           'sw.js',
           // What's new's pictures and clips (whats-new-plugin.ts): fetched when the card opens.
