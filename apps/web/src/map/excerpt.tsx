@@ -1,7 +1,8 @@
 /**
  * What components/places/map-excerpt.tsx loads: one floor of the location map, small. On the
  * location's page the floors take turns; on a place's page it is that place's floor, or its room
- * close up, marked and with its furniture drawn; nothing when its room isn't arranged.
+ * close up, marked and with its furniture drawn; only the link to the 3D map when its room isn't
+ * arranged. That link is beside the plan, so it takes no height of its own, small or not.
  *
  * It stays under the top bar while the cards scroll, and shrinks once they are under it. From one
  * page to the next it zooms from what the last one showed.
@@ -23,6 +24,7 @@ import {
   sameRect,
 } from '@/components/home/plan-geometry';
 import { usePlaceTree } from '@/components/places/api';
+import type { ExcerptProps } from '@/components/places/map-excerpt';
 import { useMediaQuery } from '@/lib/media';
 import { fp, levelKeyOf, modelOf } from './layout';
 import { type MapScope, scopeOn } from './scope';
@@ -33,6 +35,8 @@ const MAX_HEIGHT = 184;
 const COMPACT_HEIGHT = 100;
 /** The card's padding and border, both sides, in pixels. */
 const CARD_INSET = 18;
+/** The link beside the plan (w-18) and the gap between them (gap-2), in pixels. */
+const LINK_INSET = 80;
 const ZOOM_MS = 300;
 
 /** The places arranged in a room, each on its own footprint. */
@@ -159,23 +163,17 @@ export default function MapExcerpt({
   scope,
   locate,
   map,
-}: {
-  locationId: string;
-  /** The location's. */
-  name: string;
-  scope?: MapScope;
-  /** A thing or box the page was opened to show. */
-  locate?: string | undefined;
-  map: MapView;
-}) {
+  link,
+  alone,
+}: ExcerptProps) {
   const [picked, setPicked] = useState<string | null>(null);
   const floors = scope ? [] : floorsOf(map).filter((f) => f.arranged.length > 0);
   const floor = floors.find((f) => keyOf(f) === picked) ?? floors[0];
   const shown = scope ? shownFor(map, scope, locate) : floor ? { rooms: floor.arranged } : null;
   const target = shown && frameFor(shown);
-  if (!target) return null;
+  if (!target) return alone;
   return (
-    <StickyPlan locationId={locationId} name={name} shown={shown} target={target}>
+    <StickyPlan locationId={locationId} name={name} shown={shown} target={target} link={link}>
       {floor && floors.length > 1 ? (
         <FloorSwitch floors={floors} floor={floor} onChange={setPicked} />
       ) : null}
@@ -190,12 +188,15 @@ function StickyPlan({
   name,
   shown,
   target,
+  link,
   children,
 }: {
   locationId: string;
   name: string;
   shown: Shown;
   target: PlanRect;
+  /** Beside the plan. */
+  link: ReactNode;
   /** Over the plan. */
   children: ReactNode;
 }) {
@@ -205,7 +206,7 @@ function StickyPlan({
   const { compact, top } = useStuck(ref);
   const frame = useZoom(locationId, target);
   const heightAt = (max: number) =>
-    `min(${max}px, calc((100cqw - ${CARD_INSET}px) * ${target.d / target.w}))`;
+    `min(${max}px, calc((100cqw - ${CARD_INSET + LINK_INSET}px) * ${target.d / target.w}))`;
   const height = heightAt(compact ? COMPACT_HEIGHT : MAX_HEIGHT);
   return (
     <nav
@@ -223,11 +224,14 @@ function StickyPlan({
       >
         <div className="grid min-w-0 gap-2 rounded-xl border border-line bg-surface p-2">
           {children}
-          <div
-            className="grid min-w-0 place-items-center overflow-clip transition-[height] duration-200 ease-out [container-type:size] motion-reduce:transition-none"
-            style={{ height }}
-          >
-            <Plan {...shown} places={places} frame={frame} />
+          <div className="flex min-w-0 items-center gap-2">
+            <div
+              className="grid min-w-0 flex-1 place-items-center overflow-clip transition-[height] duration-200 ease-out [container-type:size] motion-reduce:transition-none"
+              style={{ height }}
+            >
+              <Plan {...shown} places={places} frame={frame} />
+            </div>
+            {link}
           </div>
         </div>
       </div>
