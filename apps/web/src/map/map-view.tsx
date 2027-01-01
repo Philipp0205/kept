@@ -576,6 +576,7 @@ function MapBody({
   useEffect(() => {
     const card = phone && es.focusedItem ? stageRef.current?.querySelector('.kmap-panel') : null;
     if (!card) return;
+    if (typeof ResizeObserver === 'undefined') return;
     let height = card.getBoundingClientRect().height;
     const ro = new ResizeObserver(() => {
       const now = card.getBoundingClientRect().height;
