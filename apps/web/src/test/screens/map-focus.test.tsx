@@ -177,6 +177,15 @@ describe('the camera on what is selected', () => {
     expect(crumb()).toHaveTextContent(/›Office$/);
   });
 
+  it('goes back from a compartment to all of the furniture when the map says so', async () => {
+    const { e } = await open();
+    act(() => e.select(desk));
+    act(() => e.events.onPart(DESK, CELL));
+    act(() => e.events.onPart(DESK, null));
+    expect(e.moves).toEqual([`item ${DESK}`, `item ${DESK} ${CELL}`, `item ${DESK}`]);
+    expect(crumb()).toHaveTextContent(/›Office›Desk drawer$/);
+  });
+
   it('goes back to the room when the card closes', async () => {
     const { user, e } = await open();
     act(() => e.select(desk));

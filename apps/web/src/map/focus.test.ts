@@ -1,7 +1,16 @@
 import { turnOffset } from '@kept/shared';
 import { describe, expect, it } from 'vitest';
 import type { MapCompartment, MapThingView } from '@/api/map/types';
-import { excerptAim, type FocusState, focusFor, frontAz, hasFront, upStep } from './focus';
+import {
+  excerptAim,
+  type FocusState,
+  focusFor,
+  framePad,
+  frontAz,
+  hasFront,
+  tapsInside,
+  upStep,
+} from './focus';
 import type { Item } from './layout';
 
 // What the 3D map's camera frames for what is selected, and the steps back out of it.
@@ -91,6 +100,47 @@ describe('focusFor', () => {
     expect(focusFor(plan, { type: 'room', id: 'room' }, null, 'hidden')).toBeNull();
     expect(focusFor(plan, null, null, null)).toBeNull();
     expect(focusFor(plan, { type: 'item', id: 'gone' }, null, null)).toBeNull();
+  });
+});
+
+describe('tapsInside', () => {
+  it('is only for the item the camera is on', () => {
+    expect(tapsInside({ focusedItem: null, selected: null }, 'shelf')).toBe(false);
+    expect(tapsInside({ focusedItem: 'shelf', selected: shelf }, 'shelf')).toBe(true);
+    expect(tapsInside({ focusedItem: 'shelf', selected: shelf }, 'rack')).toBe(false);
+  });
+
+  it('isn’t for selected furniture while the camera is on a box opened inside it', () => {
+    expect(tapsInside({ focusedItem: 'box', selected: shelf }, 'shelf')).toBe(false);
+  });
+
+  it('is for the selected item where the camera frames none', () => {
+    expect(tapsInside({ focusedItem: null, selected: shelf }, 'shelf')).toBe(true);
+    expect(tapsInside({ focusedItem: null, selected: { type: 'room', id: 'room' } }, 'room')).toBe(
+      false,
+    );
+  });
+});
+
+describe('framePad', () => {
+  it('leaves the same room around a compartment and a box, wherever it stands', () => {
+    expect(framePad(item('shelf'), 'top')).toBe(1.8);
+    for (const model of ['box', 'cardboard', 'crate', 'basket'] as const) {
+      expect(framePad(item('box', { model }), null), model).toBe(1.8);
+      expect(framePad(item('box', { model, on: 'shelf' }), null), model).toBe(1.8);
+    }
+    const tin = item('tin', { model: 'item', isContainer: true, on: 'desk' });
+    expect(framePad(tin, null)).toBe(1.8);
+  });
+
+  it('frames furniture and other things closer, containers or not', () => {
+    for (const model of ['bookcase', 'wardrobe', 'bedside', 'rack_24u', 'sofa'] as const) {
+      expect(framePad(item('it', { model }), null), model).toBe(1.3);
+      // In a zone of the room, not straight in it.
+      const inZone = item('it', { model, isContainer: true, parentId: 'zone' });
+      expect(framePad(inZone, null), model).toBe(1.3);
+    }
+    expect(framePad(item('tv', { model: 'monitor', on: 'desk' }), null)).toBe(1.3);
   });
 });
 

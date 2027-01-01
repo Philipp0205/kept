@@ -140,6 +140,7 @@ const PLAN: Plan = {
   items: [SHELF],
 };
 
+let width = W;
 let height = 184;
 let hidden = false;
 let frames: FrameRequestCallback[] = [];
@@ -161,16 +162,17 @@ function play(most = 50): number {
 beforeEach(() => {
   renderers.length = 0;
   frames = [];
+  width = W;
   height = 184;
   hidden = false;
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
-  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(() => W);
+  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(() => width);
   vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockImplementation(() => height);
   // A label's.
   vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(40);
   vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(16);
   vi.spyOn(HTMLCanvasElement.prototype, 'getBoundingClientRect').mockImplementation(
-    () => new DOMRect(0, 0, W, height),
+    () => new DOMRect(0, 0, width, height),
   );
   vi.spyOn(document, 'hidden', 'get').mockImplementation(() => hidden);
   vi.stubGlobal('devicePixelRatio', 3);
@@ -237,18 +239,18 @@ function make(compact: boolean, events: Partial<EngineEvents> = {}, plan = PLAN)
 type Made = ReturnType<typeof make>;
 
 /** Where a compartment is on the canvas, from −1 to 1 either way: its front, or its middle. */
-function onScreen({ renderer }: Made, id: string, middle = false): THREE.Vector3 {
+function onScreen({ renderer }: Made, id: string, middle = false, x = SHELF.x): THREE.Vector3 {
   const box = compartmentBoxes(SHELF.model, { columns: 1, rows: 3 }, SHELF.compartments ?? []).get(
     id,
   );
   if (!box) throw new Error(`no ${id}`);
   const front = middle ? 0 : box.d / 2;
-  const at = new THREE.Vector3(SHELF.x + box.x, box.y, SHELF.z + box.z + front);
+  const at = new THREE.Vector3(x + box.x, box.y, SHELF.z + box.z + front);
   return at.project(renderer.camera as THREE.Camera);
 }
 function tap(made: Made, at: THREE.Vector3, pointerType = 'touch') {
   const init = {
-    clientX: ((at.x + 1) / 2) * W,
+    clientX: ((at.x + 1) / 2) * width,
     clientY: ((1 - at.y) / 2) * height,
     pointerId: 1,
     isPrimary: true,
@@ -360,6 +362,21 @@ describe('a compact map', () => {
     expect(onTap).toHaveBeenCalledTimes(2);
   });
 
+  it('a tap on furniture opens it at once, framed or not, and never a compartment', () => {
+    const onTap = vi.fn();
+    const onPart = vi.fn();
+    const made = make(true, { onTap, onPart });
+    play();
+    for (const part of [null, 'level-2']) {
+      made.engine.focusItem('shelf', part);
+      play();
+      tap(made, onScreen(made, 'level-2'));
+      expect(onTap).toHaveBeenLastCalledWith({ type: 'item', id: 'shelf' });
+    }
+    expect(onTap).toHaveBeenCalledTimes(2);
+    expect(onPart).not.toHaveBeenCalled();
+  });
+
   it('names the rooms on a floor, and nothing in a room', () => {
     const { engine, labels } = make(true);
     const shown = () => [...labels.children].filter((l) => !(l as HTMLElement).hidden);
@@ -402,24 +419,127 @@ describe('a compartment on the map', () => {
       expect(Math.abs(onScreen(made, id, true).y), id).toBeLessThan(1);
   });
 
-  it('is picked by a finger’s second tap: the first selects the furniture', () => {
-    const onPart = vi.fn();
-    const made = make(false, { onPart });
+  describe.each(['touch', 'mouse', 'pen'])('by %s', (pointer) => {
+    const other: Item = { ...SHELF, id: 'other', name: 'Other', x: 2.6 };
+    const box: Item = { ...SHELF, id: 'box', name: 'Box', model: 'box', x: 0.4, z: 2.5 };
+    delete box.grid;
+    delete box.compartments;
+    const plan = { ...PLAN, items: [SHELF, other, box] };
+
+    it('is picked by the second tap: the first selects the furniture', () => {
+      const onPart = vi.fn();
+      const made = make(false, { onPart });
+      play();
+      const at = onScreen(made, 'level-2');
+      tap(made, at, pointer);
+      expect(made.engine.state.selected).toEqual({ type: 'item', id: 'shelf' });
+      expect(onPart).not.toHaveBeenCalled();
+      tap(made, at, pointer);
+      expect(onPart.mock.calls).toEqual([['shelf', 'level-2']]);
+    });
+
+    it('is picked at once in furniture the camera is on, from one to the next', () => {
+      const onPart = vi.fn();
+      const made = make(false, { onPart }, plan);
+      play();
+      made.engine.select({ type: 'item', id: 'shelf' });
+      made.engine.focusItem('shelf', 'level-2');
+      play();
+      tap(made, onScreen(made, 'level-1'), pointer);
+      expect(onPart.mock.calls).toEqual([['shelf', 'level-1']]);
+    });
+
+    it('isn’t picked by the first tap on other furniture', () => {
+      const onPart = vi.fn();
+      const made = make(false, { onPart }, plan);
+      play();
+      made.engine.select({ type: 'item', id: 'shelf' });
+      made.engine.focusItem('shelf');
+      play();
+      tap(made, onScreen(made, 'level-2', false, other.x), pointer);
+      expect(made.engine.state.selected).toEqual({ type: 'item', id: 'other' });
+      expect(onPart).not.toHaveBeenCalled();
+      made.engine.focusItem('other');
+      play();
+      tap(made, onScreen(made, 'level-2', false, other.x), pointer);
+      expect(onPart.mock.calls).toEqual([['other', 'level-2']]);
+    });
+
+    it('isn’t picked from a box opened in the furniture: that goes back to all of it', () => {
+      const onPart = vi.fn();
+      const made = make(false, { onPart }, plan);
+      play();
+      made.engine.drill('room');
+      play();
+      made.engine.select({ type: 'item', id: 'shelf' });
+      // The camera is on its way to the box, the shelf still in view.
+      made.engine.focusItem('box');
+      tap(made, onScreen(made, 'level-2'), pointer);
+      expect(onPart.mock.calls).toEqual([['shelf', null]]);
+    });
+  });
+});
+
+describe.each([
+  ['a phone', 390, 700],
+  ['a desktop', 1200, 800],
+])('what the camera frames on %s', (_, w, h) => {
+  const plain = (id: string, over: Partial<Item>): Item => {
+    const it: Item = { ...SHELF, id, name: id, ...over };
+    delete it.grid;
+    delete it.compartments;
+    return it;
+  };
+  const desk = plain('desk', { model: 'desk', x: 0.4, z: 2 });
+  const plan: Plan = {
+    ...PLAN,
+    items: [
+      SHELF,
+      desk,
+      plain('box', { model: 'box', x: 2.5, z: 2 }),
+      plain('crate', { model: 'box', x: 0.6, z: 2.1, on: 'desk' }),
+    ],
+  };
+  /** The share of the clear part of the map it fills, the way that is fullest. */
+  const filled = (id: string, part: string | null = null) => {
+    width = w;
+    height = h;
+    const made = make(false, {}, plan);
     play();
-    const at = onScreen(made, 'level-2');
-    tap(made, at);
-    expect(made.engine.state.selected).toEqual({ type: 'item', id: 'shelf' });
-    expect(onPart).not.toHaveBeenCalled();
-    tap(made, at);
-    expect(onPart.mock.calls).toEqual([['shelf', 'level-2']]);
+    made.engine.focusItem(id, part);
+    play();
+    const camera = made.renderer.camera as THREE.OrthographicCamera;
+    const it = plan.items.find((i) => i.id === id) as Item;
+    const cells = compartmentBoxes(SHELF.model, { columns: 1, rows: 3 }, SHELF.compartments ?? []);
+    const c = part ? cells.get(part) : undefined;
+    const whole = id === 'shelf' ? { w: 0.8, d: 0.3, h: 1.8 } : { w: 0.6, d: 0.4, h: 0.34 };
+    const size = c ?? whole;
+    const mid = c
+      ? new THREE.Vector3(it.x + c.x, c.y, it.z + c.z)
+      : new THREE.Vector3(it.x + size.w / 2, size.h / 2, it.z + size.d / 2);
+    const px: THREE.Vector3[] = [];
+    for (const x of [-0.5, 0.5])
+      for (const y of [-0.5, 0.5])
+        for (const z of [-0.5, 0.5])
+          px.push(new THREE.Vector3(x * size.w, y * size.h, z * size.d).add(mid).project(camera));
+    const run = (v: number[]) => (Math.max(...v) - Math.min(...v)) / 2;
+    // 8 px are left clear at the top and at the bottom.
+    return Math.max(run(px.map((p) => p.x)), (run(px.map((p) => p.y)) * h) / (h - 16));
+  };
+
+  it('is a compartment or a box at 50 to 60%, on the floor or on a desk', () => {
+    for (const [id, part] of [
+      ['shelf', 'level-2'],
+      ['box', null],
+      ['crate', null],
+    ] as const) {
+      expect(filled(id, part), id).toBeGreaterThan(0.5);
+      expect(filled(id, part), id).toBeLessThan(0.6);
+    }
   });
 
-  it('is picked by a mouse’s first click', () => {
-    const onPart = vi.fn();
-    const made = make(false, { onPart });
-    play();
-    tap(made, onScreen(made, 'level-2'), 'mouse');
-    expect(onPart.mock.calls).toEqual([['shelf', 'level-2']]);
+  it('is whole furniture at 77%, as before', () => {
+    expect(filled('shelf')).toBeCloseTo(1 / 1.3, 2);
   });
 });
 

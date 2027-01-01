@@ -40,6 +40,33 @@ export function focusFor(
   return target(it, it.rack ? inner : innerPart);
 }
 
+/**
+ * Whether a tap on an item goes on to its compartments: only once the camera is on it. The first
+ * tap, from across the room or from a box opened inside it, goes to the item as a whole. Where the
+ * camera frames nothing (the plan view) the selected item counts.
+ */
+export const tapsInside = (
+  s: { focusedItem: string | null; selected: Selected },
+  itemId: string,
+): boolean => (s.focusedItem ?? (s.selected?.type === 'item' ? s.selected.id : null)) === itemId;
+
+/** The room left around furniture the camera frames, as a share of its size. */
+const ITEM_PAD = 1.3;
+/** The same around a compartment or a box, which then fills 55%: enough to see what is beside it. */
+const PART_PAD = 1.8;
+
+/** A storage box (a crate, a basket), or a container standing on something; not furniture. */
+const isBox = (it: Pick<Item, 'model' | 'on' | 'isContainer'>): boolean => {
+  const m = mapModel(it.model);
+  return (m.kind === 'storage' && m.small === true) || (it.isContainer && it.on !== null);
+};
+
+/** How much wider than the framed item, or its compartment `partId`, the camera's view is. */
+export const framePad = (
+  it: Pick<Item, 'model' | 'on' | 'isContainer'>,
+  partId: string | null,
+): number => (partId || isBox(it) ? PART_PAD : ITEM_PAD);
+
 /** What the small 3D map on a phone's page frames: a floor, a room on it, or something in there. */
 export type ExcerptAim = { levelKey: string; roomId: string | null; target: FocusTarget | null };
 
