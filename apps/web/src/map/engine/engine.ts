@@ -20,6 +20,8 @@
  *   wall stands behind it (on any side), tall enough, and drops with what hangs on it as the view
  *   turns (walls.ts). Dragged, it goes to the nearest wall. In the plan view it is a thin strip
  *   along its wall, so it doesn't hide what stands under it, and what is on it isn't drawn.
+ * - Compact (../excerpt-3d.tsx): a small picture of the map in a page that scrolls. It only answers
+ *   taps, has no shadows and fewer pixels, and draws nothing while nobody can see it.
  */
 import { carryOf, type MapWall, mapModel, snapStep, turnOffset, wallOfTurn } from '@kept/shared';
 import * as THREE from 'three';
@@ -74,8 +76,9 @@ import {
   rb,
   rgeo,
 } from './draw';
-import { hasGlb, loadModel, modelStats, readyModel, wasRequested } from './models';
+import { hasGlb, loadModel, modelStats, readyModel } from './models';
 import { type Corner, cornerNear } from './reach';
+import { watchTaps } from './tap';
 
 export type Sel = { type: 'room' | 'item'; id: string };
 /** A floor plan's image under its proposals (D266): the map's metres, its middle and size, its
@@ -155,6 +158,8 @@ export type EngineEvents = {
   onStats?: (s: EngineStats) => void;
   /** #238: a tap on furniture with compartments, and the compartment it hit (null: none). */
   onPart?: (itemId: string, partId: string | null) => void;
+  /** Compact: a tap on a thing in the room in view, or on a room. */
+  onTap?: (sel: Sel) => void;
 };
 
 type Pick = { type: 'room' | 'item' | 'handle'; id: string };
@@ -172,6 +177,11 @@ const MAX_ZOOM = 10;
 const ITEM_ZOOM = 40;
 /** The room left around a thing the camera frames, as a share of its size. */
 const ITEM_PAD = 1.3;
+/** The same around a compartment: enough to see the ones beside it. */
+const PART_PAD = 1.8;
+/** The most device pixels drawn per CSS pixel, and the same for a compact map. */
+const MAX_RATIO = 2;
+const COMPACT_RATIO = 1.5;
 /** How deep a wall thing is drawn in the plan view, along its wall (metres): a strip. */
 const STRIP = 0.05;
 /** A room's walls, in the order they are built. */
@@ -324,6 +334,9 @@ export class MapEngine {
   private readonly ray = new THREE.Raycaster();
   private readonly plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
   private readonly coarse = matchMedia('(pointer: coarse)').matches;
+  private readonly compact: boolean;
+  /** The models this map waits for; another map on the page may have asked for them first. */
+  private readonly awaited = new Set<string>();
   private readonly cleanup: (() => void)[] = [];
   private disposed = false;
 
@@ -337,7 +350,10 @@ export class MapEngine {
     events: EngineEvents;
     quality: Quality;
     levelKey: string;
+    compact?: boolean;
   }) {
+    this.compact = opts.compact === true;
+    this.shadows = !this.compact;
     this.stage = opts.stage;
     this.canvas = opts.canvas;
     this.labelsEl = opts.labels;
@@ -359,10 +375,12 @@ export class MapEngine {
     };
 
     const renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true });
-    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+    renderer.setPixelRatio(
+      Math.min(window.devicePixelRatio || 1, this.compact ? COMPACT_RATIO : MAX_RATIO),
+    );
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.05;
-    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.enabled = this.shadows;
     renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer = renderer;
     const pmrem = new THREE.PMREMGenerator(renderer);
@@ -373,7 +391,7 @@ export class MapEngine {
     this.BUILD = drawnModels(this.F);
 
     const sun = this.sun;
-    sun.castShadow = true;
+    sun.castShadow = this.shadows;
     sun.shadow.mapSize.set(2048, 2048);
     sun.shadow.bias = -0.0005;
     sun.shadow.normalBias = 0.02;
@@ -435,6 +453,8 @@ export class MapEngine {
     this.partLine.dispose();
     this.partFill.dispose();
     this.renderer.dispose();
+    // A phone allows few WebGL contexts at once, and the full map may be next.
+    if (this.compact) this.renderer.forceContextLoss();
     this.labelsEl.replaceChildren();
   }
 
@@ -1117,10 +1137,11 @@ export class MapEngine {
       this.s.allFloors ? this.plan.levels.map((l) => l.key) : [this.s.levelKey],
     );
     for (const it of this.plan.items) {
-      if (!hasGlb(it.model) || wasRequested(it.model)) continue;
+      const glb = mapModel(it.model).glb;
+      if (!glb || !hasGlb(it.model) || readyModel(it.model) || this.awaited.has(glb)) continue;
       const lvl = this.itemLevel(it);
       if (!lvl || !inView.has(lvl)) continue;
-      const glb = mapModel(it.model).glb;
+      this.awaited.add(glb);
       void loadModel(it.model).then(() => {
         if (this.disposed || !readyModel(it.model)) return;
         const touched = new Set<string>();
@@ -1303,7 +1324,10 @@ export class MapEngine {
           -Math.cos(az ?? this.view.az),
         ).multiplyScalar(units / Math.sin(ELEV));
     const across = ((this.view.span / zoom) * ((side.east - side.west) / 2)) / full;
-    const target = new THREE.Vector3(c.x + across, this.s.allFloors ? c.y - 1 : 0, c.z).add(away);
+    // A compact map has no room to spare: the middle of what it frames is in its middle, so what
+    // stands at a room's back wall isn't cut off.
+    const y = this.s.allFloors ? c.y - 1 : this.compact ? c.y : 0;
+    const target = new THREE.Vector3(c.x + across, y, c.z).add(away);
     this.tween({ target, zoom, ...(az === undefined ? {} : { az }) }, animate);
   }
 
@@ -1390,12 +1414,13 @@ export class MapEngine {
     const across = s.x * Math.abs(cos) + s.z * Math.abs(sin);
     const deep = s.x * Math.abs(sin) + s.z * Math.abs(cos);
     const high = deep * Math.sin(ELEV) + s.y * Math.cos(ELEV);
+    const pad = this.s.focusedPart ? PART_PAD : ITEM_PAD;
     const zoom = Math.max(
       0.2,
       Math.min(
         ITEM_ZOOM,
-        (this.view.span * (Math.max(80, w - card.west - card.east) / full)) / (across * ITEM_PAD),
-        (this.view.span * (Math.max(80, full - top - low) / full)) / (high * ITEM_PAD),
+        (this.view.span * (Math.max(80, w - card.west - card.east) / full)) / (across * pad),
+        (this.view.span * (Math.max(80, full - top - low) / full)) / (high * pad),
       ),
     );
     // Centred in that part, as fitTo does: away from the camera, and to its right.
@@ -1499,17 +1524,30 @@ export class MapEngine {
   // ---- Render on demand, and measure it --------------------------------------------------------
 
   request = (): void => {
-    if (this.pending || this.disposed) return;
+    if (this.pending || this.disposed || this.asleep()) return;
     this.pending = true;
     requestAnimationFrame(this.frame);
   };
 
-  private frame = (now: number): void => {
-    this.pending = false;
-    if (this.disposed) return;
-    this.stepTween(now);
+  /** Compact, and nobody can see it: the app is in the background, or it is between two pages. */
+  private asleep = (): boolean => this.compact && (document.hidden || !this.stage.isConnected);
+
+  /** Compact, and it can be seen again: drawn, and a camera on its way goes on from where it is. */
+  wake = (): void => {
+    if (this.tw) this.tw = { ...this.tw, from: this.here(), start: null };
+    this.request();
+  };
+
+  private draw(): void {
     this.placeCamera();
     this.renderer.render(this.scene, this.camera);
+  }
+
+  private frame = (now: number): void => {
+    this.pending = false;
+    if (this.disposed || this.asleep()) return;
+    this.stepTween(now);
+    this.draw();
     if (this.firstDraw === null) this.firstDraw = performance.now() - T0;
     if (this.last && now - this.last < 250) {
       this.frames.push(now);
@@ -1536,6 +1574,13 @@ export class MapEngine {
     if (this.busy > 0 || this.tw) this.request();
   };
 
+  /** Where the camera is now. */
+  private here = () => ({
+    target: this.view.target.clone(),
+    zoom: this.view.zoom,
+    az: this.view.az,
+  });
+
   private tween(to: { target?: THREE.Vector3; zoom?: number; az?: number }, animate = true): void {
     if (!animate || reducedMotion()) {
       this.tw = null;
@@ -1546,7 +1591,7 @@ export class MapEngine {
       return;
     }
     this.tw = {
-      from: { target: this.view.target.clone(), zoom: this.view.zoom, az: this.view.az },
+      from: this.here(),
       to,
       start: null,
       dur: 420,
@@ -1603,6 +1648,8 @@ export class MapEngine {
       const size = this.info.text.roomSize;
       for (const r of this.plan.rooms) {
         if (r.levelKey !== levelKey || (focused && focused !== r.id)) continue;
+        // In a room the page's own heading names it.
+        if (focused && this.compact) continue;
         want.push({
           html:
             planView && size
@@ -1619,7 +1666,7 @@ export class MapEngine {
         });
       }
       const close = this.view.zoom > 1.8 || !!focused;
-      if (focused || planView) {
+      if ((focused || planView) && !this.compact) {
         for (const it of this.plan.items) {
           if (this.itemLevel(it) !== levelKey || this.ghosted(it)) continue;
           const n = this.info.countIn(it);
@@ -2130,6 +2177,31 @@ export class MapEngine {
   }
 
   private listen(): void {
+    if (this.compact) {
+      this.cleanup.push(watchTaps(this.canvas, this.tap));
+      document.addEventListener('visibilitychange', this.wake);
+      this.cleanup.push(() => document.removeEventListener('visibilitychange', this.wake));
+    } else this.listenPointer();
+    const ro = new ResizeObserver(() => this.resize());
+    ro.observe(this.stage);
+    this.cleanup.push(() => ro.disconnect());
+    const mq = matchMedia('(prefers-color-scheme: dark)');
+    mq.addEventListener('change', this.applyColours);
+    this.cleanup.push(() => mq.removeEventListener('change', this.applyColours));
+    const mo = new MutationObserver(this.applyColours);
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    this.cleanup.push(() => mo.disconnect());
+  }
+
+  /** Compact: what is under a tap. On a whole floor that is a room, as on the 2D plan. */
+  private tap = (x: number, y: number): void => {
+    const p = this.pick(x, y);
+    if (!p || p.type === 'handle') return;
+    const roomId = this.s.focused ? undefined : this.roomIdOf(p);
+    this.events.onTap?.(roomId ? { type: 'room', id: roomId } : { type: p.type, id: p.id });
+  };
+
+  private listenPointer(): void {
     const on = <K extends keyof HTMLElementEventMap>(
       el: HTMLElement,
       type: K,
@@ -2171,19 +2243,21 @@ export class MapEngine {
       },
       { passive: false },
     );
-    const ro = new ResizeObserver(() => this.resize());
-    ro.observe(this.stage);
-    this.cleanup.push(() => ro.disconnect());
-    const mq = matchMedia('(prefers-color-scheme: dark)');
-    mq.addEventListener('change', this.applyColours);
-    this.cleanup.push(() => mq.removeEventListener('change', this.applyColours));
-    const mo = new MutationObserver(this.applyColours);
-    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-    this.cleanup.push(() => mo.disconnect());
   }
 
   private resize(): void {
-    this.renderer.setSize(this.stage.clientWidth, this.stage.clientHeight, false);
+    const { clientWidth: w, clientHeight: h } = this.stage;
+    // Between two pages a compact map is nowhere, and keeps its size.
+    if (this.compact && !(w && h)) return;
+    this.renderer.setSize(w, h, false);
+    if (this.compact && this.firstDraw !== null) {
+      // It shrinks as the page scrolls. A new size clears the canvas, so it is drawn again at once:
+      // a frame later it would flicker all the way.
+      this.refit();
+      this.draw();
+      this.placeLabels();
+      return;
+    }
     this.request();
   }
 
@@ -2517,6 +2591,9 @@ export class MapEngine {
       const sel: Sel | null =
         p && p.type !== 'handle' && !still ? { type: p.type, id: p.id } : null;
       const key = sel ? `${sel.type}:${sel.id}` : '';
+      // A finger covers several compartments of furniture seen from across the room: its first tap
+      // selects the furniture, and the camera goes there; the next one picks in it.
+      const first = e.pointerType === 'touch' && !same(sel, this.s.selected);
       const now = performance.now();
       if (sel && key === this.lastTap.key && now - this.lastTap.t < 320) {
         const rid = this.roomIdOf(sel);
@@ -2526,7 +2603,8 @@ export class MapEngine {
       if (gesture.cut && !this.tw) this.tween(gesture.cut.to);
       this.lastTap = { t: now, key };
       // #238: a tap on furniture picks the compartment it hit, outside Arrange.
-      const furn = sel?.type === 'item' && !this.s.arranging ? this.itemOf(sel.id) : undefined;
+      const furn =
+        sel?.type === 'item' && !this.s.arranging && !first ? this.itemOf(sel.id) : undefined;
       if (furn?.compartments?.length) {
         this.events.onPart?.(furn.id, this.partAt(e.clientX, e.clientY, furn));
       }

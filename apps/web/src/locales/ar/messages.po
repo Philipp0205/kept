@@ -3048,6 +3048,10 @@ msgstr "ثلاثي الأبعاد"
 msgid "3D map"
 msgstr "خريطة ثلاثية الأبعاد"
 
+#: src/components/display-prefs.tsx
+msgid "3D map on top"
+msgstr "خريطة ثلاثية الأبعاد في الأعلى"
+
 #: src/components/hints/hint-copy.ts
 msgid "3D or plan"
 msgstr "ثلاثي الأبعاد أو مخطط"
@@ -20523,6 +20527,10 @@ msgstr "مُعار"
 #: src/routes/_app/settings.location.$id.track.tsx
 msgid "On once an AI provider is connected. Turn off to keep {name} out of AI."
 msgstr "يعمل بمجرد ربط مزوّد ذكاء اصطناعي. أوقفه لإبقاء «{name}» بعيدًا عن الذكاء الاصطناعي."
+
+#: src/components/display-prefs.tsx
+msgid "On phones, the small map above a room or shelf is in 3D. Off, it’s a flat plan."
+msgstr "على الهاتف، تظهر الخريطة الصغيرة فوق الغرفة أو الرف بثلاثة أبعاد. عند إيقافها تظهر كمخطط مسطّح."
 
 #: src/components/notifications/settings/scheduled-reports.tsx
 msgid "On the 1st of every month"

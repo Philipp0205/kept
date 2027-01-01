@@ -449,6 +449,25 @@ describe('Settings → Me → Display', () => {
     expectLogicalOnly();
   });
 
+  it('turns the 3D map on top off and on, right below the box-first layout', async () => {
+    const { user } = await renderApp('/settings');
+    await findHeading('Settings');
+    const toggle = screen.getByRole('switch', { name: '3D map on top' });
+    const boxFirst = screen.getByRole('switch', { name: 'Box-first layout on phones' });
+    const switches = screen.getAllByRole('switch');
+    expect(switches.indexOf(toggle)).toBe(switches.indexOf(boxFirst) + 1);
+    expect(toggle).toBeChecked();
+    await user.click(toggle);
+    expect(toggle).not.toBeChecked();
+    expect(localStorage.getItem('kept.mapExcerpt3d')).toBe('off');
+    await user.click(toggle);
+    expect(toggle).toBeChecked();
+    expect(localStorage.getItem('kept.mapExcerpt3d')).toBeNull();
+    cleanup();
+    await renderApp('/settings', { locale: 'de' });
+    expect(await screen.findByRole('switch', { name: '3D-Karte oben' })).toBeChecked();
+  });
+
   it('lets lists, search, activity and trash use the width; forms keep theirs', async () => {
     for (const path of ['/activity', '/search', '/trash', `/loc/${IDS.home}`]) {
       await renderApp(path);

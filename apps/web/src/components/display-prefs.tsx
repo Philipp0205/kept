@@ -1,9 +1,10 @@
 /**
  * Language, theme, digits, region, date format, content width, where the place tree goes (#505)
- * and the box-first layout on phones: device preferences kept in localStorage (lib/prefs.ts),
- * applied before first paint by index.html (region and date format when React draws dates, #362;
- * the place tree and the phone layout when React draws the page). Used on Settings → Me → Display
- * (D203, D204), the sign-in pages (language only) and the gallery. Signed in, Units too (#385):
+ * and the box-first layout on phones with its map in 3D: device preferences kept in localStorage
+ * (lib/prefs.ts), applied before first paint by index.html (region and date format when React draws
+ * dates, #362; the place tree and the phone layout when React draws the page). Used on Settings →
+ * Me → Display (D203, D204), the sign-in pages (language only) and the gallery. Signed in, Units
+ * too (#385):
  * metric or imperial, kept on the account rather than the device, so every device and the PDFs
  * follow it; and the region (#500), on the device and the account, so mail, reminders and PDFs
  * write dates and numbers its way.
@@ -34,6 +35,7 @@ import {
   setDateFormat,
   setDigits,
   setLocale,
+  setMapExcerpt3d,
   setPlaceTreeBeside,
   setRegion,
   setThemePref,
@@ -92,6 +94,7 @@ export function DisplayPrefs({ signedIn = false }: { signedIn?: boolean }) {
     width,
     placeTreeBeside,
     boxFirst,
+    mapExcerpt3d,
   } = usePrefs();
   const qc = useQueryClient();
   const change = useSwitchLocale(digits);
@@ -243,6 +246,16 @@ export function DisplayPrefs({ signedIn = false }: { signedIn?: boolean }) {
         <p className="m-0 text-small text-ink-2">
           <Trans>
             Rooms, shelves and boxes come first; buttons and reports follow further down.
+          </Trans>
+        </p>
+      </div>
+      <div className="grid gap-1">
+        <Switch isSelected={mapExcerpt3d} onChange={setMapExcerpt3d}>
+          <Trans>3D map on top</Trans>
+        </Switch>
+        <p className="m-0 text-small text-ink-2">
+          <Trans>
+            On phones, the small map above a room or shelf is in 3D. Off, it’s a flat plan.
           </Trans>
         </p>
       </div>

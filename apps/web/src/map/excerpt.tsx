@@ -6,10 +6,20 @@
  *
  * It stays under the top bar while the cards scroll, and shrinks once they are under it. From one
  * page to the next it zooms from what the last one showed.
+ *
+ * Unless that is turned off on this device, the same in 3D goes over the plan (excerpt-3d.tsx, a
+ * chunk of its own): the plan is the picture until it is here, and wherever it can't be.
  */
 import { mToCm } from '@kept/shared';
 import { useLingui } from '@lingui/react/macro';
-import { type ReactNode, type RefObject, useEffect, useRef, useState } from 'react';
+import {
+  type ComponentType,
+  type ReactNode,
+  type RefObject,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import type { MapView } from '@/api/map/types';
 import { FloorSwitch, keyOf, Plan, type PlanItem } from '@/components/home/plan';
 import {
@@ -26,8 +36,10 @@ import {
 import { usePlaceTree } from '@/components/places/api';
 import type { ExcerptProps } from '@/components/places/map-excerpt';
 import { useMediaQuery } from '@/lib/media';
+import { useMapExcerpt3d } from '@/lib/prefs';
+import type { Excerpt3dProps } from './excerpt-3d';
 import { fp, levelKeyOf, modelOf } from './layout';
-import { type MapScope, scopeOn } from './scope';
+import { type ScopeAt, scopeOn } from './scope';
 
 /** The tallest the plan gets, in pixels: about 200 with the card around it. */
 const MAX_HEIGHT = 184;
@@ -69,8 +81,7 @@ function holderOf(map: MapView, items: PlanItem[], id: string): string | null {
 
 /** What a place's page shows of the map; null when the place isn't on an arranged part of it. On a
  * room's page `locate` marks the furniture holding it. */
-function shownFor(map: MapView, scope: MapScope, locate: string | undefined): Shown | null {
-  const on = scopeOn(map, scope);
+function shownFor(map: MapView, on: ScopeAt, locate: string | undefined): Shown | null {
   if (on.at === 'off') return null;
   const rooms = floorsOf(map).find((f) => levelKeyOf(f.id) === on.levelKey)?.arranged ?? [];
   if (on.at === 'floor') return rooms.length > 0 ? { rooms } : null;
@@ -157,6 +168,47 @@ function useStuck(ref: RefObject<HTMLElement | null>) {
   return { compact, top };
 }
 
+/** Whether this browser draws WebGL, asked once; the context it takes to ask is given back. */
+let webgl: boolean | undefined;
+function drawsWebgl(): boolean {
+  if (typeof WebGL2RenderingContext === 'undefined') return false;
+  if (webgl === undefined) {
+    const gl = document.createElement('canvas').getContext('webgl2');
+    webgl = gl !== null;
+    gl?.getExtension('WEBGL_lose_context')?.loseContext();
+  }
+  return webgl;
+}
+
+/** The 3D picture once it was loaded: the next page has it from its first draw. */
+let loaded: ComponentType<Excerpt3dProps> | null = null;
+
+/** The 3D picture, null while it loads; `wanted` is false where the plan is the picture. A page
+ * that couldn't load or draw it leaves the next one to try again. */
+function usePicture() {
+  const on = useMapExcerpt3d();
+  const [failed, setFailed] = useState(false);
+  const [Picture, setPicture] = useState(() => loaded);
+  const wanted = on && !failed && drawsWebgl();
+  useEffect(() => {
+    if (!wanted || Picture) return;
+    let gone = false;
+    import('./excerpt-3d').then(
+      (m) => {
+        loaded = m.default;
+        if (!gone) setPicture(() => m.default);
+      },
+      () => {
+        if (!gone) setFailed(true);
+      },
+    );
+    return () => {
+      gone = true;
+    };
+  }, [wanted, Picture]);
+  return { wanted, Picture: wanted ? Picture : null, fail: () => setFailed(true) };
+}
+
 export default function MapExcerpt({
   locationId,
   name,
@@ -169,11 +221,23 @@ export default function MapExcerpt({
   const [picked, setPicked] = useState<string | null>(null);
   const floors = scope ? [] : floorsOf(map).filter((f) => f.arranged.length > 0);
   const floor = floors.find((f) => keyOf(f) === picked) ?? floors[0];
-  const shown = scope ? shownFor(map, scope, locate) : floor ? { rooms: floor.arranged } : null;
+  const at: ScopeAt = scope
+    ? scopeOn(map, scope)
+    : floor
+      ? { at: 'floor', levelKey: keyOf(floor) }
+      : { at: 'off' };
+  const shown = shownFor(map, at, locate);
   const target = shown && frameFor(shown);
-  if (!target) return alone;
+  if (!target || at.at === 'off') return alone;
   return (
-    <StickyPlan locationId={locationId} name={name} shown={shown} target={target} link={link}>
+    <StickyPlan
+      locationId={locationId}
+      name={name}
+      shown={shown}
+      target={target}
+      link={link}
+      in3d={{ map, at, scope, locate }}
+    >
       {floor && floors.length > 1 ? (
         <FloorSwitch floors={floors} floor={floor} onChange={setPicked} />
       ) : null}
@@ -189,6 +253,7 @@ function StickyPlan({
   shown,
   target,
   link,
+  in3d,
   children,
 }: {
   locationId: string;
@@ -197,6 +262,8 @@ function StickyPlan({
   target: PlanRect;
   /** Beside the plan. */
   link: ReactNode;
+  /** What the 3D picture shows. */
+  in3d: Pick<Excerpt3dProps, 'map' | 'at' | 'scope' | 'locate'>;
   /** Over the plan. */
   children: ReactNode;
 }) {
@@ -205,14 +272,20 @@ function StickyPlan({
   const ref = useRef<HTMLElement>(null);
   const { compact, top } = useStuck(ref);
   const frame = useZoom(locationId, target);
+  const { wanted, Picture, fail } = usePicture();
+  const [drawn, setDrawn] = useState(false);
+  // In 3D every page has the same height, from before it is here, so that its arrival moves nothing.
   const heightAt = (max: number) =>
-    `min(${max}px, calc((100cqw - ${CARD_INSET + LINK_INSET}px) * ${target.d / target.w}))`;
+    wanted
+      ? `${max}px`
+      : `min(${max}px, calc((100cqw - ${CARD_INSET + LINK_INSET}px) * ${target.d / target.w}))`;
   const height = heightAt(compact ? COMPACT_HEIGHT : MAX_HEIGHT);
   return (
     <nav
       ref={ref}
       aria-label={t`Map of ${name}`}
       data-map-excerpt=""
+      data-picture={Picture && drawn ? '3d' : '2d'}
       data-compact={compact || undefined}
       data-zooming={!sameRect(frame, target) || undefined}
       className="top-bar-tabs pointer-events-none sticky top-14 z-10 -my-2 grid min-w-0 [container-type:inline-size]"
@@ -226,10 +299,18 @@ function StickyPlan({
           {children}
           <div className="flex min-w-0 items-center gap-2">
             <div
-              className="grid min-w-0 flex-1 place-items-center overflow-clip transition-[height] duration-200 ease-out [container-type:size] motion-reduce:transition-none"
+              className="group/excerpt relative grid min-w-0 flex-1 place-items-center overflow-clip transition-[height] duration-200 ease-out [container-type:size] motion-reduce:transition-none"
               style={{ height }}
             >
               <Plan {...shown} places={places} frame={frame} />
+              {Picture ? (
+                <Picture
+                  {...in3d}
+                  locationId={locationId}
+                  onReady={() => setDrawn(true)}
+                  onFail={fail}
+                />
+              ) : null}
             </div>
             {link}
           </div>

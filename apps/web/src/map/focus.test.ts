@@ -1,7 +1,7 @@
 import { turnOffset } from '@kept/shared';
 import { describe, expect, it } from 'vitest';
-import type { MapCompartment } from '@/api/map/types';
-import { type FocusState, focusFor, frontAz, hasFront, upStep } from './focus';
+import type { MapCompartment, MapThingView } from '@/api/map/types';
+import { excerptAim, type FocusState, focusFor, frontAz, hasFront, upStep } from './focus';
 import type { Item } from './layout';
 
 // What the 3D map's camera frames for what is selected, and the steps back out of it.
@@ -91,6 +91,71 @@ describe('focusFor', () => {
     expect(focusFor(plan, { type: 'room', id: 'room' }, null, 'hidden')).toBeNull();
     expect(focusFor(plan, null, null, null)).toBeNull();
     expect(focusFor(plan, { type: 'item', id: 'gone' }, null, null)).toBeNull();
+  });
+});
+
+describe('excerptAim', () => {
+  const thing = (id: string, parentId: string, compartmentId: string | null = null) =>
+    ({ id, parentId, compartmentId }) as MapThingView;
+  const things = [
+    thing('book', 'shelf', 'bottom'),
+    thing('pen', 'case'),
+    thing('case', 'box'),
+    thing('switch', 'rack'),
+    thing('mug', 'room'),
+  ];
+  const on = { levelKey: 'up', roomId: 'room', noFloor: false };
+  const room = { at: 'room', ...on } as const;
+  const inRoom = { levelKey: 'up', roomId: 'room' };
+  const aim = (
+    ...rest: Parameters<typeof excerptAim> extends [unknown, unknown, ...infer R] ? R : never
+  ) => excerptAim(plan, things, ...rest);
+
+  it('is the floor of a location or a floor', () => {
+    const floor = { levelKey: 'up', roomId: null, target: null };
+    expect(aim({ at: 'floor', levelKey: 'up' })).toEqual(floor);
+    expect(aim({ at: 'floor', levelKey: 'up' }, ['up'], 'book')).toEqual(floor);
+  });
+
+  it('is the room, and the furniture in it', () => {
+    expect(aim(room, ['room'])).toEqual({ ...inRoom, target: null });
+    expect(aim({ at: 'node', ...on, nodeId: 'shelf' }, ['room', 'shelf'])).toEqual({
+      ...inRoom,
+      target: { kind: 'item', itemId: 'shelf' },
+    });
+  });
+
+  it('is a compartment, and for a place in it that isn’t drawn still the compartment', () => {
+    const target = { kind: 'item', itemId: 'shelf', partId: 'top' };
+    const inside = { at: 'inside', ...on, holderId: 'shelf' } as const;
+    expect(aim(inside, ['room', 'shelf', 'top'])).toEqual({ ...inRoom, target });
+    expect(aim(inside, ['room', 'shelf', 'top', 'tray'])).toEqual({ ...inRoom, target });
+  });
+
+  it('is a drawn box, and the room for a place nothing drawn holds', () => {
+    expect(aim({ at: 'node', ...on, nodeId: 'box' }, ['room', 'shelf', 'box'])).toEqual({
+      ...inRoom,
+      target: { kind: 'item', itemId: 'box' },
+    });
+    expect(aim({ at: 'inside', ...on, holderId: null }, ['room', 'nook'])).toEqual({
+      ...inRoom,
+      target: null,
+    });
+  });
+
+  it.each([
+    ['a drawn box itself', 'box', { itemId: 'box' }],
+    ['the compartment a thing is in', 'book', { itemId: 'shelf', partId: 'bottom' }],
+    ['the drawn box around a thing, however deep', 'pen', { itemId: 'box' }],
+    ['a rack’s gear where it is mounted', 'switch', { itemId: 'rack', partId: 'switch' }],
+  ])('locates %s', (_, id, target) => {
+    expect(aim(room, ['room'], id)).toEqual({ ...inRoom, target: { kind: 'item', ...target } });
+  });
+
+  it('stays on the place when what to locate isn’t drawn there', () => {
+    expect(aim(room, ['room'], 'mug').target).toBeNull();
+    expect(aim(room, ['room'], 'gone').target).toBeNull();
+    expect(aim({ ...room, roomId: 'attic' }, ['attic'], 'book').target).toBeNull();
   });
 });
 

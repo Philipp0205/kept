@@ -3048,6 +3048,10 @@ msgstr "3D"
 msgid "3D map"
 msgstr "3D 平面图"
 
+#: src/components/display-prefs.tsx
+msgid "3D map on top"
+msgstr "顶部显示 3D 平面图"
+
 #: src/components/hints/hint-copy.ts
 msgid "3D or plan"
 msgstr "3D 或平面图"
@@ -20523,6 +20527,10 @@ msgstr "已借出"
 #: src/routes/_app/settings.location.$id.track.tsx
 msgid "On once an AI provider is connected. Turn off to keep {name} out of AI."
 msgstr "连接 AI 服务商后即开启。关闭此项可避免将 {name} 的数据发送给 AI。"
+
+#: src/components/display-prefs.tsx
+msgid "On phones, the small map above a room or shelf is in 3D. Off, it’s a flat plan."
+msgstr "在手机上，房间或层架上方的小地图以 3D 显示。关闭后显示为普通平面图。"
 
 #: src/components/notifications/settings/scheduled-reports.tsx
 msgid "On the 1st of every month"
