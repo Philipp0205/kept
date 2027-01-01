@@ -463,6 +463,33 @@ describe('where there is no front', () => {
     expect(follows(searchBox('Desk drawer'), empty)).toBe(true);
   });
 
+  it('empty furniture offers an editor an Add a thing button that opens the create sheet here', async () => {
+    const state = handMade('furniture', '', []);
+    for (const x of state.inventory.things) if (x.placeId === P.deskDrawer) x.placeId = P.kitchen;
+    const { user, mock } = await renderApp(`/p/${P.deskDrawer}`, { state });
+    await screen.findByText('Nothing here yet');
+    expect(screen.queryByText(/Use Add here/)).toBeNull();
+    await user.click(await screen.findByRole('button', { name: 'Add a thing' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Add a thing to Desk drawer' });
+    await user.type(within(dialog).getByLabelText('Name'), 'Stapler{Enter}');
+    await waitFor(() =>
+      expect(mock.lastCall('POST', inventoryPaths.things)?.body).toMatchObject({
+        placeId: P.deskDrawer,
+        name: 'Stapler',
+      }),
+    );
+  });
+
+  it('empty furniture offers a viewer no add action', async () => {
+    const state = handMade('furniture', '', []);
+    for (const x of state.inventory.things) if (x.placeId === P.deskDrawer) x.placeId = P.kitchen;
+    const home = state.locations.find((l) => l.id === IDS.home);
+    if (home) home.role = 'viewer';
+    await renderApp(`/p/${P.deskDrawer}`, { state });
+    await screen.findByText('Nothing here yet');
+    expect(screen.queryByRole('button', { name: 'Add a thing' })).toBeNull();
+  });
+
   it.each(['a wide screen', 'the box-first layout off', 'the map asked for'])(
     'furniture with %s',
     async (how) => {

@@ -4244,6 +4244,7 @@ msgid "Add a tag"
 msgstr "Añadir una etiqueta"
 
 #: src/components/home/shortcuts.tsx
+#: src/components/places/add-here-sheet.tsx
 #: src/components/search/palette.tsx
 #: src/components/things/contents.tsx
 #: src/components/things/create-sheet.tsx
@@ -31723,14 +31724,6 @@ msgstr "Usar un plano de planta de ejemplo"
 #: src/components/capture/room-tray.tsx
 msgid "Use a sample room photo"
 msgstr "Usar una foto de habitación de ejemplo"
-
-#: src/routes/_app/p.$id.tsx
-msgid "Use Add here to put the first thing in <0>{name}</0>."
-msgstr "Usa Agregar aquí para poner el primer objeto en <0>{name}</0>."
-
-#: src/components/places/contents-list.tsx
-msgid "Use Add here to put the first thing in."
-msgstr "Usa Agregar aquí para poner el primer objeto."
 
 #: src/components/scan/claim-sheet.tsx
 msgid "Use another label"

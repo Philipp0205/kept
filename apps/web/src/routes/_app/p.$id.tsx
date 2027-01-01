@@ -66,7 +66,7 @@ import {
 } from '@/components/page';
 import { usePlaceTreeBeside } from '@/components/page-aside';
 import { ActionRow } from '@/components/places/action-row';
-import { AddHere } from '@/components/places/add-here-sheet';
+import { AddHere, AddThingButton } from '@/components/places/add-here-sheet';
 import { placeApi, subtreeOf, useInvalidateBrowse, usePlaceTree } from '@/components/places/api';
 import { Breadcrumb } from '@/components/places/breadcrumb';
 import { CompartmentsSection } from '@/components/places/compartments-lazy';
@@ -410,13 +410,19 @@ function PlaceBody({ place, location }: { place: PlaceView; location: LocationDe
         locate={locate}
         inFront={contentsFirst ? frontPlaces : null}
         empty={
-          <EmptyState icon={<BoxIcon />} title={<Trans>Nothing here yet</Trans>}>
-            {canEdit ? (
-              <Trans>
-                Use Add here to put the first thing in <bdi>{name}</bdi>.
-              </Trans>
-            ) : null}
-          </EmptyState>
+          <EmptyState
+            icon={<BoxIcon />}
+            title={<Trans>Nothing here yet</Trans>}
+            action={
+              canEdit ? (
+                <AddThingButton
+                  locationId={location.id}
+                  target={{ placeId: place.id }}
+                  hereName={name}
+                />
+              ) : undefined
+            }
+          />
         }
       />
     );

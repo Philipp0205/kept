@@ -41,7 +41,7 @@ import { plural } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
 import type { InfiniteData, UseInfiniteQueryResult } from '@tanstack/react-query';
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
-import type { Page, PlaceNode, ThingListParams, ThingRow } from '@/api/inventory/types';
+import type { MoveTarget, Page, PlaceNode, ThingListParams, ThingRow } from '@/api/inventory/types';
 import { useAllLocations } from '@/api/queries';
 import { ListExport } from '@/components/filters/list-export';
 import { filterParams } from '@/components/filters/params';
@@ -65,6 +65,7 @@ import { useOnline } from '@/lib/online';
 import { NO_SELECTION, pickRow, type RowSelection, toggleRow } from '@/lib/selection';
 import { firstOf, useListState } from '@/lib/url-state';
 import { cn } from '@/lib/utils';
+import { AddThingButton } from './add-here-sheet';
 import { holdsOf, useContentsQuery, usePlaceTree, useThingsQuery } from './api';
 import { useTypeName } from './labels';
 import { MoveThingsDialog, placeMatches } from './move-picker';
@@ -447,6 +448,15 @@ export function ContentsList({
     );
   };
 
+  // Where the empty state's button puts a thing: a location's Unplaced area, as Add here does.
+  const addTarget: MoveTarget | null =
+    parent.kind === 'location'
+      ? parent.unplacedId
+        ? { placeId: parent.unplacedId }
+        : null
+      : parent.kind === 'place'
+        ? { placeId: parent.id }
+        : { containerId: parent.id };
   const emptyState = empty ?? (
     <EmptyState
       icon={<BoxIcon />}
@@ -459,9 +469,16 @@ export function ContentsList({
           <Trans>Nothing here yet</Trans>
         )
       }
-    >
-      {canEdit ? <Trans>Use Add here to put the first thing in.</Trans> : null}
-    </EmptyState>
+      action={
+        canEdit && addTarget ? (
+          <AddThingButton
+            locationId={parent.locationId}
+            target={addTarget}
+            hereName={parent.name}
+          />
+        ) : undefined
+      }
+    />
   );
 
   const name = parent.name;
