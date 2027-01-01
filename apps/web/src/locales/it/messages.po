@@ -63,6 +63,10 @@ msgstr "«{clash}» è già un campo di questo tipo, di uno da cui eredita o di 
 msgid "“{typed}” isn't saved yet. Choose it in the list, or clear the box."
 msgstr "«{typed}» non è ancora salvato. Sceglilo nell'elenco o svuota il campo."
 
+#: src/components/things/custom-input.tsx
+msgid "“{value}” is no longer a choice. Remove it to save."
+msgstr "«{value}» non è più un'opzione. Rimuovila per salvare."
+
 #. placeholder {0}: c.seen
 #: src/components/inbox/currency-item.tsx
 msgid "“<0>{0}</0>” can mean more than one currency. Which was it?"
@@ -1911,6 +1915,7 @@ msgid "{more, plural, one {# more thing is counted in its place but not drawn.} 
 msgstr "{more, plural, one {# altro oggetto è contato al suo posto ma non disegnato.} other {# altri oggetti sono contati al loro posto ma non disegnati.}}"
 
 #: src/components/labels/batch-summary.ts
+#: src/components/labels/pending-prompt.tsx
 msgid "{more, plural, one {# more} other {# more}}"
 msgstr "{more, plural, one {# altro} other {altri #}}"
 
@@ -3849,6 +3854,7 @@ msgid "A type's field…"
 msgstr "Campo di un tipo…"
 
 #: src/components/money/value-section.tsx
+#: src/components/things/custom-input.tsx
 msgid "A value needs a currency."
 msgstr "Un valore ha bisogno di una valuta."
 
@@ -5271,6 +5277,10 @@ msgstr "Chiunque possa aprire il Comando rapido sul tuo telefono può registrare
 #: src/components/sharelinks/list.tsx
 msgid "Anyone who opens it sees \"This link has expired\" from now on. It can't be turned back on."
 msgstr "Chi lo apre da ora vede «Questo link è scaduto». Non si può riattivare."
+
+#: src/routes/_app/admin.settings.tsx
+msgid "Anyone with an account can do so too, through a webhook, ntfy or Apprise channel of their own."
+msgstr "Può farlo anche chiunque abbia un account, tramite un proprio canale webhook, ntfy o Apprise."
 
 #: src/routes/_app/admin.settings.tsx
 msgid "Anyone with the address can create an account"
@@ -9308,7 +9318,7 @@ msgstr "valuta"
 #: src/components/money/value-section.tsx
 #: src/components/services/fields.tsx
 #: src/components/things/create-sheet.tsx
-#: src/components/things/edit-form.tsx
+#: src/components/things/custom-input.tsx
 #: src/components/things/lifecycle-sheet.tsx
 #: src/components/things/purchase-sheet.tsx
 #: src/components/vehicles/costs-tab.tsx
@@ -10004,6 +10014,7 @@ msgstr "Disco"
 #: src/components/ai/prices.tsx
 #: src/components/inbox/claim-item.tsx
 #: src/components/inbox/sync-drop-item.tsx
+#: src/components/labels/pending-prompt.tsx
 #: src/components/sync-status.tsx
 #: src/map/phone.tsx
 #: src/pwa/insecure-banner.tsx
@@ -10698,6 +10709,7 @@ msgid "Edit {0}"
 msgstr "Modifica {0}"
 
 #: src/components/registries/registry-edit-sheet.tsx
+#: src/components/things/meters-section.tsx
 msgid "Edit {name}"
 msgstr "Modifica {name}"
 
@@ -10987,14 +10999,13 @@ msgstr "Inserisci un numero, come 60250."
 #: src/components/ai/prices.tsx
 #: src/components/labels/sheet-editor.tsx
 #: src/components/mailin/mailbox-settings.tsx
-#: src/components/places/place-fields.tsx
 #: src/components/templates/template-sheet.tsx
-#: src/components/things/edit-form.tsx
+#: src/components/things/custom-input.tsx
 #: src/components/things/size.tsx
 msgid "Enter a number."
 msgstr "Inserisci un numero."
 
-#: src/components/things/edit-form.tsx
+#: src/components/things/custom-input.tsx
 msgid "Enter a web address starting with https://."
 msgstr "Inserisci un indirizzo web che inizi con https://."
 
@@ -11025,7 +11036,7 @@ msgstr "Inserisci un importo maggiore di zero."
 #: src/components/schedules/complete-sheet.tsx
 #: src/components/services/log-service-sheet.tsx
 #: src/components/things/create-sheet.tsx
-#: src/components/things/edit-form.tsx
+#: src/components/things/custom-input.tsx
 #: src/components/things/lifecycle-sheet.tsx
 #: src/components/things/purchase-sheet.tsx
 msgid "Enter an amount, like 1250 or 1250.50."
@@ -19821,6 +19832,7 @@ msgstr "Non ancora impostato: {names}"
 msgid "Not set: name things by hand"
 msgstr "Non impostato: nomina gli oggetti a mano"
 
+#: src/components/places/place-fields.tsx
 #: src/components/things/purchase-section.tsx
 msgid "Not shown to viewers here"
 msgstr "Non visibile ai visualizzatori qui"
@@ -20146,7 +20158,12 @@ msgstr "Non è stato importato nulla"
 msgid "Nothing was imported, and no location was made."
 msgstr "Non è stato importato nulla e nessun luogo è stato creato."
 
+#: src/components/labels/pending-prompt.tsx
+msgid "Nothing was marked as printed. You can still print these labels from Labels."
+msgstr "Niente è stato segnato come stampato. Puoi ancora stampare queste etichette da Etichette."
+
 #: src/components/registries/registry-page.tsx
+#: src/components/registries/type-things.tsx
 msgid "Nothing yet"
 msgstr "Ancora niente"
 
@@ -20691,8 +20708,8 @@ msgid "One of the provider's addresses isn't https."
 msgstr "Uno degli indirizzi del provider non è https."
 
 #: src/components/notifications/settings/channels.tsx
-msgid "One or more, separated by spaces or commas, like discord://… or mailto://…. Apprise's documentation lists every service."
-msgstr "Una o più, separate da spazi o virgole, come discord://… o mailto://…. La documentazione di Apprise elenca tutti i servizi."
+msgid "One or more, separated by spaces or commas, like discord://… or tgram://…. Apprise's documentation lists every service."
+msgstr "Una o più, separate da spazi o virgole, come discord://… o tgram://…. La documentazione di Apprise elenca tutti i servizi."
 
 #: src/components/import/source-step.tsx
 msgid "One thing per row, with a header row naming the columns."
@@ -20809,6 +20826,10 @@ msgstr "Solo una parte del tuo Kept è su questo telefono."
 #: src/routes/_app/admin.status.tsx
 msgid "Only say yes once the two keys from kept admin recovery-kit are stored away from this server. Kept can't check."
 msgstr "Rispondi sì solo dopo aver conservato le due chiavi di kept admin recovery-kit lontano da questo server. Kept non può verificarlo."
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Only services with an address of their own work here, written like discord://… or tgram://…. For any other, an instance admin has to allow private addresses first."
+msgstr "Qui funzionano solo i servizi con un indirizzo proprio, scritti come discord://… o tgram://…. Per tutti gli altri, un amministratore dell’istanza deve prima consentire gli indirizzi privati."
 
 #: src/components/registries/registry-list.tsx
 #: src/components/tags/tag-page.tsx
@@ -20992,6 +21013,10 @@ msgstr "Apri nelle mappe"
 #: src/components/paperless/documents.tsx
 msgid "Open in Paperless"
 msgstr "Apri in Paperless"
+
+#: src/components/registries/type-things.tsx
+msgid "Open in Search"
+msgstr "Apri nella ricerca"
 
 #: src/components/moving/move-screen.tsx
 #: src/components/moving/unpack-answer.tsx
@@ -22016,9 +22041,11 @@ msgstr "Telefono"
 msgid "Photo"
 msgstr "Foto"
 
+#. placeholder {0}: fmt.num(at + 1)
 #. placeholder {0}: fmt.num(i + 1)
 #. placeholder {0}: fmt.num(index + 1)
 #. placeholder {1}: fmt.num(photos.length)
+#: src/components/inbox/draft-photo.tsx
 #: src/components/things/photo-viewer.tsx
 #: src/components/things/photos.tsx
 msgid "Photo {0} of {1}"
@@ -22756,6 +22783,10 @@ msgstr "Formati di pagina in stampa"
 #: src/components/labels/pending-prompt.tsx
 msgid "Print pending labels ({n})"
 msgstr "Stampa etichette in sospeso ({n})"
+
+#: src/components/labels/pending-prompt.tsx
+msgid "Print reminder dismissed"
+msgstr "Promemoria di stampa ignorato"
 
 #: src/components/labels/label-options.tsx
 #: src/components/labels/stock-picker.tsx
@@ -23903,8 +23934,8 @@ msgid "Reminders that are due, loans that are overdue, and news about your locat
 msgstr "Promemoria in scadenza, prestiti in ritardo e novità sui tuoi luoghi, con il passo successivo a portata di tocco."
 
 #: src/components/notifications/settings/channels.tsx
-msgid "Reminders to Discord, Slack, Matrix, Signal and over 100 other services, through this server's Apprise."
-msgstr "Promemoria su Discord, Slack, Matrix, Signal e oltre 100 altri servizi, tramite l’Apprise di questo server."
+msgid "Reminders to Discord, Slack, WhatsApp, Pushover and over 100 other services, through this server's Apprise."
+msgstr "Promemoria su Discord, Slack, WhatsApp, Pushover e oltre 100 altri servizi, tramite l’Apprise di questo server."
 
 #: src/components/ai/caps.tsx
 #: src/components/claims/claim-sheet.tsx
@@ -23970,6 +24001,7 @@ msgid "Remove {roomName}"
 msgstr "Rimuovi {roomName}"
 
 #: src/components/codes/own-codes.tsx
+#: src/components/things/choices-input.tsx
 msgid "Remove {value}"
 msgstr "Rimuovi {value}"
 
@@ -26071,7 +26103,7 @@ msgstr "Invio attivo"
 msgid "Sending…"
 msgstr "Invio…"
 
-#: src/components/things/edit-form.tsx
+#: src/components/things/custom-input.tsx
 msgid "Separate several with commas."
 msgstr "Separa più valori con una virgola."
 
@@ -26095,6 +26127,7 @@ msgstr "numero di serie"
 #: src/assistant/confirm-card.tsx
 #: src/components/history/labels.ts
 #: src/components/import/labels.ts
+#: src/components/inbox/item-card.tsx
 #: src/components/scan/barcode-sheet.tsx
 #: src/components/sheet/labels.ts
 #: src/components/things/create-sheet.tsx
@@ -28756,6 +28789,10 @@ msgstr "Il file sta ancora arrivando. Riprova tra un attimo."
 msgid "The file isn't in the archive, so it's left out."
 msgstr "Il file non è nell'archivio, quindi viene escluso."
 
+#: src/components/labels/pending-prompt.tsx
+msgid "The first {first} open together. The rest stay here until those are printed."
+msgstr "Le prime {first} si aprono insieme. Le altre restano qui finché quelle non sono stampate."
+
 #: src/components/ai/paste-key.tsx
 msgid "The first AI key is a secret Kept must be able to recover. Save the recovery kit on the status page, then paste the key again."
 msgstr "La prima chiave IA è un segreto che Kept deve poter recuperare. Salva il kit di recupero dalla pagina di stato, poi incolla di nuovo la chiave."
@@ -29762,6 +29799,10 @@ msgstr "Oggetti indicizzati per la ricerca"
 msgid "Things moved"
 msgstr "Oggetti spostati"
 
+#: src/components/registries/type-things.tsx
+msgid "Things of this type"
+msgstr "Oggetti di questo tipo"
+
 #: src/components/registries/registry-page.tsx
 msgid "Things show here when a purchase from here is recorded for them."
 msgstr "Gli oggetti compaiono qui quando registri per loro un acquisto da questo venditore."
@@ -29769,6 +29810,10 @@ msgstr "Gli oggetti compaiono qui quando registri per loro un acquisto da questo
 #: src/components/registries/registry-page.tsx
 msgid "Things show here when you set their brand."
 msgstr "Gli oggetti compaiono qui quando ne imposti la marca."
+
+#: src/components/registries/type-things.tsx
+msgid "Things show here when you set their type."
+msgstr "Gli oggetti compaiono qui quando ne imposti il tipo."
 
 #: src/components/registries/registry-page.tsx
 msgid "Things show here when you set who they belong to, on the thing's page."
@@ -30160,7 +30205,7 @@ msgstr "Verrà spostato in {target}"
 msgid "This needs a secure (HTTPS) connection to Kept."
 msgstr "Serve una connessione sicura (HTTPS) a Kept."
 
-#: src/components/things/edit-form.tsx
+#: src/components/things/custom-input.tsx
 msgid "This needs a value."
 msgstr "Questo campo è obbligatorio."
 
@@ -31215,6 +31260,7 @@ msgstr "Modifica annullata su {name}"
 #: src/components/connections/recent-changes.tsx
 #: src/components/history/timeline.tsx
 #: src/components/history/undo.ts
+#: src/components/labels/pending-prompt.tsx
 #: src/components/moving/box-screen.tsx
 #: src/components/moving/box-write.tsx
 #: src/components/tray/tray.tsx
@@ -33157,6 +33203,10 @@ msgstr "Funziona solo finché la configurazione non è completata. Sostituisce i
 #: src/components/markdown/markdown-field.tsx
 msgid "Write"
 msgstr "Scrivi"
+
+#: src/components/things/custom-input.tsx
+msgid "Write each date as year-month-day, like 2026-03-14."
+msgstr "Scrivi ogni data come anno-mese-giorno, ad esempio 2026-03-14."
 
 #: src/components/ops/ops-words.ts
 msgid "Wrong password"

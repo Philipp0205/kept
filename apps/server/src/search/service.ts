@@ -1,9 +1,8 @@
 import {
   type DerivedState,
-  normalize,
   parseRackAddress,
   type SemanticState,
-  searchVariants,
+  searchMatches,
   type VendorKind,
 } from '@kept/shared';
 import type pg from 'pg';
@@ -124,35 +123,18 @@ export type SearchResult = {
   semantic?: SemanticState | null;
 };
 
-const WORD = /[\p{L}\p{N}]+/gu;
-
-/** Both search forms of every word of `text`. */
-function indexOf(text: string): string[] {
-  return (normalize(text).match(WORD) ?? []).flatMap((w) => searchVariants(w));
-}
-
-/** Every word of `q` prefixes some indexed form of `text`: the JS twin of the tsquery match,
- * used to say which alias a result matched through. */
-export function wordsMatch(text: string, q: string): boolean {
-  const index = indexOf(text);
-  const words = normalize(q).match(WORD) ?? [];
-  return (
-    words.length > 0 &&
-    words.every((w) => searchVariants(w).some((v) => index.some((x) => x.startsWith(v))))
-  );
-}
-
-/** The alias `q` matched when the name itself doesn't match ("matched: display cable"). */
+/** The alias `q` matched when the name itself doesn't match ("matched: display cable"), by the JS
+ * twin of the tsquery match. */
 export function matchedAliasOf(
   name: string | null,
   aliases: Record<string, unknown>,
   q: string,
 ): string | undefined {
-  if (!q || wordsMatch(name ?? '', q)) return undefined;
+  if (!q || searchMatches(name ?? '', q)) return undefined;
   for (const list of Object.values(aliases ?? {})) {
     if (!Array.isArray(list)) continue;
     for (const alias of list) {
-      if (typeof alias === 'string' && wordsMatch(alias, q)) return alias;
+      if (typeof alias === 'string' && searchMatches(alias, q)) return alias;
     }
   }
   return undefined;
@@ -197,6 +179,22 @@ export async function thumbUrlOf(
     expiresIn: SIGNED_URL_TTL_SECONDS,
     disposition: 'inline',
     filename: 'thumb.jpg',
+    contentType: 'image/jpeg',
+  });
+}
+
+/** The same for a file's display size, from the same keys. */
+export async function displayUrlOf(
+  files: FileStorage | null,
+  keys: DerivativeKeys,
+  fileId: string,
+): Promise<string | null> {
+  const key = keys.get(fileId)?.get('display');
+  if (!files || !key) return null;
+  return files.blobs.signedUrl(key, {
+    expiresIn: SIGNED_URL_TTL_SECONDS,
+    disposition: 'inline',
+    filename: 'display.jpg',
     contentType: 'image/jpeg',
   });
 }

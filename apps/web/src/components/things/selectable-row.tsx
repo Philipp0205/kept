@@ -31,6 +31,8 @@ export function SelectableRow({
     onClickCapture: (e: MouseEvent) => {
       // No click count is the keyboard's; the checkbox (and its label) ticks by itself.
       if (e.detail === 0 || (e.target as Element).closest('label, input')) return;
+      // As in upstream's rows: Cmd/Ctrl/Alt-click on a link is the browser's (a new tab).
+      if ((e.metaKey || e.ctrlKey || e.altKey) && (e.target as Element).closest('a[href]')) return;
       e.preventDefault();
       e.stopPropagation();
       onToggle(e.shiftKey);

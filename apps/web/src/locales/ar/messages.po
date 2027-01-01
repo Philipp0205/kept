@@ -63,6 +63,10 @@ msgstr "«{clash}» حقل موجود في هذا النوع، أو في نوع 
 msgid "“{typed}” isn't saved yet. Choose it in the list, or clear the box."
 msgstr "لم يُحفظ «{typed}» بعد. اختره من القائمة، أو أفرغ الحقل."
 
+#: src/components/things/custom-input.tsx
+msgid "“{value}” is no longer a choice. Remove it to save."
+msgstr "لم يعد «{value}» من الخيارات. أزِله للحفظ."
+
 #. placeholder {0}: c.seen
 #: src/components/inbox/currency-item.tsx
 msgid "“<0>{0}</0>” can mean more than one currency. Which was it?"
@@ -1911,6 +1915,7 @@ msgid "{more, plural, one {# more thing is counted in its place but not drawn.} 
 msgstr "{more, plural, zero {لا أشياء أخرى غير مرسومة.} one {شيء واحد آخر محسوب في مكانه لكنه غير مرسوم.} two {شيئان آخران محسوبان في مكانيهما لكنهما غير مرسومين.} few {# أشياء أخرى محسوبة في أماكنها لكنها غير مرسومة.} many {# شيئًا آخر محسوبًا في أماكنه لكنه غير مرسوم.} other {# شيء آخر محسوب في أماكنه لكنه غير مرسوم.}}"
 
 #: src/components/labels/batch-summary.ts
+#: src/components/labels/pending-prompt.tsx
 msgid "{more, plural, one {# more} other {# more}}"
 msgstr "{more, plural, zero {لا شيء آخر} one {واحد آخر} two {اثنان آخران} few {# أخرى} many {# أخرى} other {# أخرى}}"
 
@@ -3849,6 +3854,7 @@ msgid "A type's field…"
 msgstr "حقل من نوع…"
 
 #: src/components/money/value-section.tsx
+#: src/components/things/custom-input.tsx
 msgid "A value needs a currency."
 msgstr "تحتاج القيمة إلى عملة."
 
@@ -5271,6 +5277,10 @@ msgstr "يمكن لأي شخص يستطيع فتح الاختصار على ها�
 #: src/components/sharelinks/list.tsx
 msgid "Anyone who opens it sees \"This link has expired\" from now on. It can't be turned back on."
 msgstr "من يفتحه من الآن يرى «انتهت صلاحية هذا الرابط». لا يمكن إعادة تشغيله."
+
+#: src/routes/_app/admin.settings.tsx
+msgid "Anyone with an account can do so too, through a webhook, ntfy or Apprise channel of their own."
+msgstr "ويمكن لأي شخص لديه حساب أن يفعل ذلك أيضًا، عبر قناة webhook أو ntfy أو Apprise خاصة به."
 
 #: src/routes/_app/admin.settings.tsx
 msgid "Anyone with the address can create an account"
@@ -9308,7 +9318,7 @@ msgstr "العملة"
 #: src/components/money/value-section.tsx
 #: src/components/services/fields.tsx
 #: src/components/things/create-sheet.tsx
-#: src/components/things/edit-form.tsx
+#: src/components/things/custom-input.tsx
 #: src/components/things/lifecycle-sheet.tsx
 #: src/components/things/purchase-sheet.tsx
 #: src/components/vehicles/costs-tab.tsx
@@ -10004,6 +10014,7 @@ msgstr "القرص"
 #: src/components/ai/prices.tsx
 #: src/components/inbox/claim-item.tsx
 #: src/components/inbox/sync-drop-item.tsx
+#: src/components/labels/pending-prompt.tsx
 #: src/components/sync-status.tsx
 #: src/map/phone.tsx
 #: src/pwa/insecure-banner.tsx
@@ -10698,6 +10709,7 @@ msgid "Edit {0}"
 msgstr "تعديل «{0}»"
 
 #: src/components/registries/registry-edit-sheet.tsx
+#: src/components/things/meters-section.tsx
 msgid "Edit {name}"
 msgstr "تعديل «{name}»"
 
@@ -10987,14 +10999,13 @@ msgstr "أدخل رقمًا، مثل ٦٠٢٥٠."
 #: src/components/ai/prices.tsx
 #: src/components/labels/sheet-editor.tsx
 #: src/components/mailin/mailbox-settings.tsx
-#: src/components/places/place-fields.tsx
 #: src/components/templates/template-sheet.tsx
-#: src/components/things/edit-form.tsx
+#: src/components/things/custom-input.tsx
 #: src/components/things/size.tsx
 msgid "Enter a number."
 msgstr "أدخل رقمًا."
 
-#: src/components/things/edit-form.tsx
+#: src/components/things/custom-input.tsx
 msgid "Enter a web address starting with https://."
 msgstr "أدخل عنوان ويب يبدأ بـ https://."
 
@@ -11025,7 +11036,7 @@ msgstr "أدخل مبلغًا أكبر من صفر."
 #: src/components/schedules/complete-sheet.tsx
 #: src/components/services/log-service-sheet.tsx
 #: src/components/things/create-sheet.tsx
-#: src/components/things/edit-form.tsx
+#: src/components/things/custom-input.tsx
 #: src/components/things/lifecycle-sheet.tsx
 #: src/components/things/purchase-sheet.tsx
 msgid "Enter an amount, like 1250 or 1250.50."
@@ -19821,6 +19832,7 @@ msgstr "لم يُعدّوه بعد: {names}"
 msgid "Not set: name things by hand"
 msgstr "غير مضبوط: سمِّ الأشياء يدويًا"
 
+#: src/components/places/place-fields.tsx
 #: src/components/things/purchase-section.tsx
 msgid "Not shown to viewers here"
 msgstr "لا يظهر للمشاهدين هنا"
@@ -20146,7 +20158,12 @@ msgstr "لم يُستورد شيء"
 msgid "Nothing was imported, and no location was made."
 msgstr "لم يُستورد شيء، ولم يُنشأ أي موقع."
 
+#: src/components/labels/pending-prompt.tsx
+msgid "Nothing was marked as printed. You can still print these labels from Labels."
+msgstr "لم يُسجَّل أي ملصق كمطبوع. لا يزال بإمكانك طبع هذه الملصقات من «الملصقات»."
+
 #: src/components/registries/registry-page.tsx
+#: src/components/registries/type-things.tsx
 msgid "Nothing yet"
 msgstr "لا شيء بعد"
 
@@ -20691,8 +20708,8 @@ msgid "One of the provider's addresses isn't https."
 msgstr "أحد عناوين المزوّد ليس https."
 
 #: src/components/notifications/settings/channels.tsx
-msgid "One or more, separated by spaces or commas, like discord://… or mailto://…. Apprise's documentation lists every service."
-msgstr "رابط واحد أو أكثر، تفصل بينها مسافات أو فواصل، مثل discord://… أو mailto://…. توثيق Apprise يسرد كل الخدمات."
+msgid "One or more, separated by spaces or commas, like discord://… or tgram://…. Apprise's documentation lists every service."
+msgstr "رابط واحد أو أكثر، تفصل بينها مسافات أو فواصل، مثل discord://… أو tgram://…. توثيق Apprise يسرد كل الخدمات."
 
 #: src/components/import/source-step.tsx
 msgid "One thing per row, with a header row naming the columns."
@@ -20809,6 +20826,10 @@ msgstr "جزء فقط من Kept موجود على هذا الهاتف."
 #: src/routes/_app/admin.status.tsx
 msgid "Only say yes once the two keys from kept admin recovery-kit are stored away from this server. Kept can't check."
 msgstr "لا تقل نعم إلا بعد حفظ المفتاحين من kept admin recovery-kit بعيدًا عن هذا الخادم. لا يستطيع Kept التحقق من ذلك."
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Only services with an address of their own work here, written like discord://… or tgram://…. For any other, an instance admin has to allow private addresses first."
+msgstr "لا تعمل هنا إلا الخدمات التي لها عنوان خاص بها، وتُكتب مثل discord://… أو tgram://…. ولأي خدمة أخرى، على مسؤول الخادم أن يسمح بالعناوين الخاصة أولًا."
 
 #: src/components/registries/registry-list.tsx
 #: src/components/tags/tag-page.tsx
@@ -20992,6 +21013,10 @@ msgstr "افتح في الخرائط"
 #: src/components/paperless/documents.tsx
 msgid "Open in Paperless"
 msgstr "افتح في Paperless"
+
+#: src/components/registries/type-things.tsx
+msgid "Open in Search"
+msgstr "فتح في البحث"
 
 #: src/components/moving/move-screen.tsx
 #: src/components/moving/unpack-answer.tsx
@@ -22016,9 +22041,11 @@ msgstr "هاتف"
 msgid "Photo"
 msgstr "صورة"
 
+#. placeholder {0}: fmt.num(at + 1)
 #. placeholder {0}: fmt.num(i + 1)
 #. placeholder {0}: fmt.num(index + 1)
 #. placeholder {1}: fmt.num(photos.length)
+#: src/components/inbox/draft-photo.tsx
 #: src/components/things/photo-viewer.tsx
 #: src/components/things/photos.tsx
 msgid "Photo {0} of {1}"
@@ -22756,6 +22783,10 @@ msgstr "مقاسات صفحات الطباعة"
 #: src/components/labels/pending-prompt.tsx
 msgid "Print pending labels ({n})"
 msgstr "اطبع الملصقات المعلّقة ({n})"
+
+#: src/components/labels/pending-prompt.tsx
+msgid "Print reminder dismissed"
+msgstr "أُخفي تذكير الطباعة"
 
 #: src/components/labels/label-options.tsx
 #: src/components/labels/stock-picker.tsx
@@ -23903,8 +23934,8 @@ msgid "Reminders that are due, loans that are overdue, and news about your locat
 msgstr "تذكيرات حان موعدها، وإعارات تأخرت، وأخبار مواقعك، والخطوة التالية على بُعد لمسة."
 
 #: src/components/notifications/settings/channels.tsx
-msgid "Reminders to Discord, Slack, Matrix, Signal and over 100 other services, through this server's Apprise."
-msgstr "تذكيرات إلى Discord وSlack وMatrix وSignal وأكثر من 100 خدمة أخرى، عبر Apprise الخاص بهذا الخادم."
+msgid "Reminders to Discord, Slack, WhatsApp, Pushover and over 100 other services, through this server's Apprise."
+msgstr "تذكيرات إلى Discord وSlack وWhatsApp وPushover وأكثر من 100 خدمة أخرى، عبر Apprise الخاص بهذا الخادم."
 
 #: src/components/ai/caps.tsx
 #: src/components/claims/claim-sheet.tsx
@@ -23970,6 +24001,7 @@ msgid "Remove {roomName}"
 msgstr "احذف «{roomName}»"
 
 #: src/components/codes/own-codes.tsx
+#: src/components/things/choices-input.tsx
 msgid "Remove {value}"
 msgstr "أزِل {value}"
 
@@ -26071,7 +26103,7 @@ msgstr "يُرسل"
 msgid "Sending…"
 msgstr "جارٍ الإرسال…"
 
-#: src/components/things/edit-form.tsx
+#: src/components/things/custom-input.tsx
 msgid "Separate several with commas."
 msgstr "افصل بين القيم بفواصل."
 
@@ -26095,6 +26127,7 @@ msgstr "الرقم التسلسلي"
 #: src/assistant/confirm-card.tsx
 #: src/components/history/labels.ts
 #: src/components/import/labels.ts
+#: src/components/inbox/item-card.tsx
 #: src/components/scan/barcode-sheet.tsx
 #: src/components/sheet/labels.ts
 #: src/components/things/create-sheet.tsx
@@ -28756,6 +28789,10 @@ msgstr "الملف لم يصل بعد. أعد المحاولة بعد قليل."
 msgid "The file isn't in the archive, so it's left out."
 msgstr "الملف ليس في الأرشيف، فيُستبعد."
 
+#: src/components/labels/pending-prompt.tsx
+msgid "The first {first} open together. The rest stay here until those are printed."
+msgstr "تُفتح أول {first} معًا. وتبقى البقية هنا حتى تُطبع تلك."
+
 #: src/components/ai/paste-key.tsx
 msgid "The first AI key is a secret Kept must be able to recover. Save the recovery kit on the status page, then paste the key again."
 msgstr "أول مفتاح ذكاء اصطناعي سرٌّ يجب أن يستطيع Kept استرداده. احفظ حزمة الاسترداد من صفحة الحالة، ثم الصق المفتاح مجددًا."
@@ -29762,6 +29799,10 @@ msgstr "الأشياء المفهرسة للبحث"
 msgid "Things moved"
 msgstr "الأشياء المنقولة"
 
+#: src/components/registries/type-things.tsx
+msgid "Things of this type"
+msgstr "أشياء من هذا النوع"
+
 #: src/components/registries/registry-page.tsx
 msgid "Things show here when a purchase from here is recorded for them."
 msgstr "تظهر الأشياء هنا عندما يُسجَّل لها شراء من هنا."
@@ -29769,6 +29810,10 @@ msgstr "تظهر الأشياء هنا عندما يُسجَّل لها شراء
 #: src/components/registries/registry-page.tsx
 msgid "Things show here when you set their brand."
 msgstr "تظهر الأشياء هنا عندما تحدد علامتها التجارية."
+
+#: src/components/registries/type-things.tsx
+msgid "Things show here when you set their type."
+msgstr "تظهر الأشياء هنا عندما تحدد نوعها."
 
 #: src/components/registries/registry-page.tsx
 msgid "Things show here when you set who they belong to, on the thing's page."
@@ -30160,7 +30205,7 @@ msgstr "سينقله هذا إلى «{target}»"
 msgid "This needs a secure (HTTPS) connection to Kept."
 msgstr "يتطلب هذا اتصالًا آمنًا (HTTPS) بـ Kept."
 
-#: src/components/things/edit-form.tsx
+#: src/components/things/custom-input.tsx
 msgid "This needs a value."
 msgstr "هذا يحتاج إلى قيمة."
 
@@ -31215,6 +31260,7 @@ msgstr "تم التراجع عن تغيير في «{name}»"
 #: src/components/connections/recent-changes.tsx
 #: src/components/history/timeline.tsx
 #: src/components/history/undo.ts
+#: src/components/labels/pending-prompt.tsx
 #: src/components/moving/box-screen.tsx
 #: src/components/moving/box-write.tsx
 #: src/components/tray/tray.tsx
@@ -33157,6 +33203,10 @@ msgstr "يعمل فقط إلى أن يكتمل الإعداد. يستبدل ال
 #: src/components/markdown/markdown-field.tsx
 msgid "Write"
 msgstr "كتابة"
+
+#: src/components/things/custom-input.tsx
+msgid "Write each date as year-month-day, like 2026-03-14."
+msgstr "اكتب كل تاريخ بالسنة ثم الشهر ثم اليوم، مثل 2026-03-14."
 
 #: src/components/ops/ops-words.ts
 msgid "Wrong password"

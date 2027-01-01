@@ -11,7 +11,7 @@ import type pg from 'pg';
 import { z } from 'zod';
 import { actorOf } from '../audit/actor.js';
 import { audited } from '../audit/audited.js';
-import type { FieldClass } from '../audit/classes.js';
+import { type FieldClass, moneyShaped, moneyShapedClasses } from '../audit/classes.js';
 import type { Scope, Tx } from '../db/scope.js';
 import { assertClientId, checkVersion } from '../http/conventions.js';
 import { AppError, conflict, forbidden, invalid, notFound } from '../http/errors.js';
@@ -229,11 +229,18 @@ const asFieldDef = (f: ResolvedField): FieldDef => ({
   ...(f.repeatable ? { repeatable: true } : {}),
 });
 
+/** No value at all: nothing, text of only spaces, or a list holding only those (#862). */
+const isBlank = (v: unknown): boolean =>
+  v === null ||
+  (typeof v === 'string' && v.trim() === '') ||
+  (Array.isArray(v) && v.every(isBlank));
+
 /**
  * The place's `custom` after a patch, validated against its kind's fields (D160): only the
  * kind's live fields take values, each of its kind; a secret field is refused (its value goes
- * through the secrets route); a required field can't be cleared; and a money field can't be
- * written by someone the money gate hides it from.
+ * through the secrets route); a required field can't be cleared or left blank; and a money field,
+ * or a key that holds an amount from another kind's money field, can't be written by someone the
+ * money gate hides it from.
  */
 function patchCustom(
   current: Record<string, unknown>,
@@ -251,17 +258,17 @@ function patchCustom(
     if (field?.secret) {
       throw invalid(`Check body.custom.${key}: secret fields are set through the secrets route.`);
     }
-    if (field?.kind === 'money') {
+    if (field?.kind === 'money' || moneyShaped(current[key])) {
       if (!showMoney) {
         throw new AppError('module_off', 409, 'Money is hidden for you in this location.');
       }
       classes[`custom.${key}`] = 'money';
     }
+    if (field?.required && field.archivedAt === null && isBlank(value)) {
+      throw invalid(`Check body.custom.${key}: it is required.`);
+    }
     if (value === null) {
       if (!field && !Object.hasOwn(current, key)) throw invalid(`Check body.custom.${key}.`);
-      if (field?.required && field.archivedAt === null) {
-        throw invalid(`Check body.custom.${key}: it is required.`);
-      }
       cleared.push(key);
     } else {
       set[key] = value;
@@ -381,20 +388,22 @@ export async function updatePlace(
       size: p.size ?? null,
       layout: p.layout ?? null,
     };
-    // Custom is audited per key (plan "Custom-field audit"), so a money field is classed alone.
+    // Custom is audited per key (plan "Custom-field audit"), so an amount is classed alone.
     const keys = new Set([...Object.keys(before.custom), ...Object.keys(after.custom)]);
     for (const key of keys) out[`custom.${key}`] = p.custom[key] ?? null;
     return out;
   };
   const moveOnly = parentChanges && Object.keys(body).every((k) => k === 'parentId');
+  const was = image(before);
+  const now = image(after);
   await audited(c.tx, {
     locationId: before.locationId,
     actor: actor(c.scope),
     action: moveOnly ? 'place.move' : 'place.update',
     entity: { type: 'place', id },
-    before: { ...image(before), ...(cell ? { cell } : {}) },
-    after: { ...image(after), ...(cell ? { cell: null } : {}) },
-    fieldClasses: classes,
+    before: { ...was, ...(cell ? { cell } : {}) },
+    after: { ...now, ...(cell ? { cell: null } : {}) },
+    fieldClasses: { ...moneyShapedClasses(was, now), ...classes },
     requestId: c.requestId,
     undoableUntil: undoableUntil(),
   });

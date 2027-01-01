@@ -347,13 +347,19 @@ describe('a fill’s card (#745, #746)', () => {
   };
 
   it('shows the station, the time of the fill and that a fill before it is missing', async () => {
-    await show(fill);
-    expect(await screen.findByText('Station')).toBeVisible();
-    expect(screen.getByText('Wataniya Heliopolis')).toBeVisible();
-    expect(screen.queryByText('Done by')).toBeNull();
-    // The day and the time, in the tests' zone (Africa/Cairo), not the day alone.
-    expect(screen.getByText(/Dec\s10\D+08:15/)).toBeVisible();
-    expect(screen.getByText('Missed a fill-up before this one')).toBeVisible();
+    // Dates in another year than today's also show the year: run it in the fill's year.
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-11T09:00:00.000Z') });
+    try {
+      await show(fill);
+      expect(await screen.findByText('Station')).toBeVisible();
+      expect(screen.getByText('Wataniya Heliopolis')).toBeVisible();
+      expect(screen.queryByText('Done by')).toBeNull();
+      // The day and the time, in the tests' zone (Africa/Cairo), not the day alone.
+      expect(screen.getByText(/Dec\s10\D+08:15/)).toBeVisible();
+      expect(screen.getByText('Missed a fill-up before this one')).toBeVisible();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('shows an old fill’s year with its time, and the fill’s note', async () => {

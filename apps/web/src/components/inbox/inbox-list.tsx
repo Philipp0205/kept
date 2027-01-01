@@ -406,14 +406,18 @@ export function InboxList({ local }: { local?: LocalQueue | null }) {
               className="sticky top-20 min-w-0 overflow-hidden rounded-[10px] border border-line bg-surface"
             >
               {current ? (
-                <ItemCard
-                  key={current.id}
-                  item={current}
-                  location={locationOf(current.locationId)}
-                  ai={aiOf.get(current.locationId)}
-                  current
-                  blocked={blocked}
-                />
+                // Never taller than the window: with a large photo and values to check, Save would
+                // be out of reach below it. Each item starts at its top.
+                <div key={current.id} className="max-h-[calc(100dvh-6rem)] overflow-y-auto">
+                  <ItemCard
+                    item={current}
+                    location={locationOf(current.locationId)}
+                    ai={aiOf.get(current.locationId)}
+                    current
+                    blocked={blocked}
+                    pane
+                  />
+                </div>
               ) : (
                 <p className="m-0 p-6 text-center text-ink-3">
                   <Trans>Choose an item to review it here.</Trans>
@@ -472,7 +476,8 @@ export function roomsFirst(items: readonly InboxItem[]): InboxItem[] {
 
 export function unnamedToName(items: InboxItem[], aiOf: Map<string, AiStatus>): InboxItem[] {
   return items.filter((i) => {
-    if (i.kind !== 'draft' || !i.thing || i.thing.name) return false;
+    // Named from its photo: one that came from a scanned code (#883) has none to read.
+    if (i.kind !== 'draft' || !i.thing || i.thing.name || !i.thing.photos.length) return false;
     if (!aiOf.get(i.locationId)?.resolved) return false;
     const x = i.extraction;
     return (

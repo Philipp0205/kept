@@ -39,6 +39,7 @@ import { cn } from '@/lib/utils';
 import { undoEventsOf, useInboxRun } from './actions';
 import { ClaimItem } from './claim-item';
 import { CurrencyItem } from './currency-item';
+import { useDraftPhotos } from './draft-photo';
 import { DuplicateReview } from './duplicate-review';
 import { useFailureText, useFieldLabels } from './labels';
 import { OverflowActions } from './overflow-actions';
@@ -57,6 +58,8 @@ export type ItemProps = {
   current: boolean;
   /** Why nothing can be changed now ("Needs a connection"). */
   blocked: Blocked;
+  /** In the review pane beside the list: a draft's photo is shown large. */
+  pane?: boolean;
 };
 
 export function ItemCard(props: ItemProps) {
@@ -199,6 +202,7 @@ function DraftCard({
   ai,
   current,
   blocked,
+  pane = false,
 }: ItemProps & { thing: NonNullable<InboxItem['thing']> }) {
   const { t } = useLingui();
   const typeName = useTypeName();
@@ -302,6 +306,7 @@ function DraftCard({
     drop: () => void discard(),
   });
 
+  const draftPhotos = useDraftPhotos(thing.photos, pane);
   const acceptedList = accepted(thing.fieldStatus);
   const typeLabel = typeName(thing.type);
   const facts = [thing.brand?.name, thing.model, typeLabel].filter((x): x is string => !!x);
@@ -310,7 +315,7 @@ function DraftCard({
       item={item}
       label={display}
       current={current}
-      photo={thing.photos[0]}
+      photos={draftPhotos}
       title={thing.name ? <bdi>{thing.name}</bdi> : <Trans>Unnamed thing</Trans>}
       titleExtra={<LabelTape code={thing.shortCode} printed={thing.labelPrinted} pending />}
       meta={
@@ -541,9 +546,9 @@ function DraftDetails({
 
 /**
  * #730: the fields Accept takes that the card doesn't show elsewhere, each only when it is set,
- * with the thing page's own labels and formats: quantity (when not 1), condition, barcode, other
- * names, whose it is, the minimum to keep, where it came from, its size, expiry, manual and tags.
- * People's words are shown as text in their own direction.
+ * with the thing page's own labels and formats: quantity (when not 1), condition, barcode, serial
+ * number, other names, whose it is, the minimum to keep, where it came from, its size, expiry,
+ * manual and tags. People's words are shown as text in their own direction.
  */
 function useAcceptFields(thing: NonNullable<InboxItem['thing']>): [string, string, ReactNode][] {
   const { t } = useLingui();
@@ -559,6 +564,7 @@ function useAcceptFields(thing: NonNullable<InboxItem['thing']>): [string, strin
   add('quantity', t`Quantity`, thing.quantity !== 1 ? fmt.num(thing.quantity) : null);
   add('condition', t`Condition`, thing.condition ? conditions[thing.condition] : null);
   add('barcode', t`Barcode`, filled(thing.barcode) ? <Printed>{thing.barcode}</Printed> : null);
+  add('serial', t`Serial number`, filled(thing.serial) ? <Printed>{thing.serial}</Printed> : null);
   const aliases = Object.values(thing.aliases ?? {})
     .flat()
     .filter((a) => !!a.trim());

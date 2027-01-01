@@ -58,6 +58,8 @@ describe("a vehicle's documents", () => {
   });
 
   it('adds the registration card with its issue date and cost', async () => {
+    // The issue date entered below (2 January) must not be in the future.
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(year, 5, 15, 9, 0, 0) });
     const { user, mock } = await render();
     await user.click(await screen.findByRole('button', { name: 'Add a document' }));
     const dialog = await screen.findByRole('dialog', { name: /^Expiring document for / });

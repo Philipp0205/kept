@@ -13,7 +13,7 @@ import type { ModuleId } from '@kept/shared';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
-import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useClaims, useThingLoans } from '@/api/household/queries';
 import { inventoryKeys, useThing } from '@/api/inventory/queries';
 import { useInvalidateThing } from '@/api/inventory/thing-api';
@@ -41,12 +41,11 @@ import {
   vehicleTabOrder,
 } from '@/components/vehicles/vehicle-tabs';
 import { addressOf, locationAddress } from '@/lib/address';
-import { hashHref } from '@/lib/base-path';
 import { isolate } from '@/lib/bidi';
 import { useFormat } from '@/lib/format';
 import { useLocationName } from '@/lib/labels';
 import { useBoxFirst } from '@/lib/prefs';
-import { cn } from '@/lib/utils';
+import { useAddressSheet } from '@/lib/use-address-sheet';
 import { ActionMenu, type SheetName, useCopyLink, useRunAction } from './action-menu';
 import { ContentsSection } from './contents';
 import { makeCtx, ThingProvider, useThingCtx } from './context';
@@ -71,6 +70,7 @@ import { MoveSheet } from './move-sheet';
 import { Overview } from './overview';
 import { PaperworkSection } from './paperwork';
 import { RetypeSheet } from './retype-sheet';
+import { SectionPills, sectionInAddress } from './section-pills';
 import { SplitSheet } from './split-sheet';
 import { ThingStepper } from './stepper';
 import { useStepKeys, useThingSteps } from './steps';
@@ -208,7 +208,7 @@ function tabsFor(thing: ThingView, moduleOn: (m: ModuleId) => boolean): ThingTab
 
 function Loaded({
   tab,
-  sheet,
+  sheet: asked,
   edit,
 }: {
   tab: ThingTab | undefined;
@@ -266,7 +266,9 @@ function Loaded({
   const openClaims = (claims.data?.items ?? []).filter(
     (c) => c.status === 'open' || c.status === 'in_repair',
   ).length;
-  const current: ThingTab = tab && tabs.includes(tab) ? tab : (tabs[0] ?? 'overview');
+  // A link to a section, copied on a phone, opens its tab on a wide screen (#864).
+  const linked = tab && tabs.includes(tab) ? undefined : sectionInAddress(tabs);
+  const current: ThingTab = tab && tabs.includes(tab) ? tab : (linked ?? tabs[0] ?? 'overview');
   const viewer = !can('things.edit') && !can('things.mark-seen');
 
   const setSearch = (
@@ -282,8 +284,28 @@ function Loaded({
       }) as never,
       replace,
     });
-  const openSheet = (s: SheetName) => setSearch({ sheet: s });
-  const closeSheet = () => setSearch({ sheet: undefined }, true);
+  // A phone turned to its side and back draws the pills anew, long after the page opened.
+  const opening = useRef(true);
+  const openedWide = useRef(wide);
+  useLayoutEffect(() => {
+    if (wide !== openedWide.current) opening.current = false;
+  }, [wide]);
+  // Opened wide, the address then says the tab itself: a filter in it, or Next, would drop the
+  // section. Not after a turn: writing the address goes to the top of the page.
+  const said = useRef<ThingTab | undefined>(undefined);
+  useEffect(() => {
+    if (!wide || !opening.current || said.current === linked) return;
+    said.current = linked;
+    if (linked) setSearch({ tab: linked }, true);
+  });
+  // A link's `?sheet=move` opens it; from the page it opens without touching the address.
+  const [sheet, setSheet] = useAddressSheet(
+    asked,
+    () => setSearch({ sheet: undefined }, true),
+    thing.id,
+  );
+  const openSheet = (s: SheetName) => setSheet(s);
+  const closeSheet = () => setSheet(null);
   const runAction = useRunAction(openSheet);
   const editTab: ThingTab = asVehicle ? 'details' : 'overview';
   const startEdit = () => {
@@ -543,34 +565,27 @@ function Loaded({
             ))}
           </Tabs>
         ) : (
-          <>
-            {/* One row that scrolls sideways: wrapped, History sat alone on a second row. */}
-            <nav
-              aria-label={t`Sections`}
-              data-tour="thing-tabs"
-              className="top-bar-tabs sticky top-14 z-10 -mx-3.5 flex gap-1.5 overflow-x-auto overscroll-x-contain bg-paper px-3.5 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-            >
-              {tabs.map((x) => (
-                <a
-                  key={x}
-                  href={hashHref(`thing-${x}`)}
-                  className={cn(
-                    'inline-flex min-h-9 shrink-0 items-center whitespace-nowrap rounded-full border border-line bg-surface px-3 text-[13px] font-medium text-ink-2 outline-none hover:text-ink focus-visible:outline-2 focus-visible:outline-info',
-                    x === current && 'border-ink text-ink',
-                  )}
-                >
-                  {titles[x]}
-                </a>
-              ))}
-            </nav>
+          // `contents`: the pills and the sections stay the page's own rows. The pills stick under
+          // the top bar as measured (`--page-bar`), which includes the standalone app's status inset.
+          <div className="contents">
+            <SectionPills
+              label={t`Sections`}
+              sections={tabs.map((x) => ({ id: x, title: titles[x] }))}
+              first={current}
+              opening={opening}
+            />
             {tabs.map((x) => (
-              <div key={x} id={`thing-${x}`} className="top-bar-anchor scroll-mt-28">
+              <div
+                key={x}
+                id={`thing-${x}`}
+                className="scroll-mt-[calc(var(--page-bar,3.5rem)+3.5rem)]"
+              >
                 {/* A vehicle's Overview is cards (h3) with no section heading of its own. */}
                 {asVehicle && x === 'overview' ? <h2 className="sr-only">{titles[x]}</h2> : null}
                 {panel(x)}
               </div>
             ))}
-          </>
+          </div>
         )}
 
         {can('things.edit') ? (

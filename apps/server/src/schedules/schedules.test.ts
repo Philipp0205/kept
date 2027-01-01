@@ -439,13 +439,14 @@ describe('the due point', () => {
     );
     if (every === undefined) throw new Error(`no whole-month interval lands on ${today}`);
     const anchorOn = addMonthsClamped(today, -every);
+    const dueOn = addMonthsClamped(anchorOn, every);
     const s = await schedule(ibrahim, {
       subject: { thingId: car.thing.id },
       name: 'Detailing',
       everyMonths: every,
       anchorOn,
     });
-    expect(s.next).toMatchObject({ dueOn: today, state: 'due' });
+    expect(s.next).toMatchObject({ dueOn, state: dueOn < today ? 'overdue' : 'due' });
     const skipped = ok(await post(louis, `/api/v1/schedules/${s.id}/skip`, {}, 1));
     expect(skipped).toMatchObject({
       skipNext: true,
@@ -455,7 +456,7 @@ describe('the due point', () => {
     const skip = events.find((e) => e.action === 'schedule.skip');
     expect(skip?.diff).toMatchObject({ skip_next: { before: false, after: true } });
     ok(await undo(louis, skip?.id as string));
-    expect(await scheduleOf(s.id)).toMatchObject({ skipNext: false, next: { dueOn: today } });
+    expect(await scheduleOf(s.id)).toMatchObject({ skipNext: false, next: { dueOn } });
     const once = await schedule(ibrahim, {
       subject: { thingId: car.thing.id },
       name: 'Once',
