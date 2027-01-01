@@ -3048,6 +3048,10 @@ msgstr "3D"
 msgid "3D map"
 msgstr "3D-мапа"
 
+#: src/components/display-prefs.tsx
+msgid "3D map on top"
+msgstr "3D-мапа вгорі"
+
 #: src/components/hints/hint-copy.ts
 msgid "3D or plan"
 msgstr "3D або план"
@@ -20523,6 +20527,10 @@ msgstr "Позичено"
 #: src/routes/_app/settings.location.$id.track.tsx
 msgid "On once an AI provider is connected. Turn off to keep {name} out of AI."
 msgstr "Увімкнено, коли підключено ШІ-провайдера. Вимкніть, щоб не передавати {name} в ШІ."
+
+#: src/components/display-prefs.tsx
+msgid "On phones, the small map above a room or shelf is in 3D. Off, it’s a flat plan."
+msgstr "На телефоні невелика мапа над кімнатою чи полицею показана у 3D. Якщо вимкнути, це буде плаский план."
 
 #: src/components/notifications/settings/scheduled-reports.tsx
 msgid "On the 1st of every month"

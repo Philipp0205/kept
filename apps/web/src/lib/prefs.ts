@@ -99,6 +99,12 @@ export const PLACE_TREE_BESIDE_KEY = 'kept.placeTreeBeside';
  */
 export const BOX_FIRST_KEY = 'kept.boxFirst';
 
+/**
+ * The small map on top of those pages in 3D (the default), or `off`: as a flat plan. Remembered per
+ * device; React decides, so no pre-paint step.
+ */
+export const MAP_EXCERPT_3D_KEY = 'kept.mapExcerpt3d';
+
 /** A width within the bounds. `limit` is what fits this page now; it never beats the minimum. */
 export function clampPlaceTreeWidth(px: number, limit: number = PLACE_TREE_MAX): number {
   const max = Math.max(PLACE_TREE_MIN, Math.min(limit, PLACE_TREE_MAX));
@@ -280,6 +286,10 @@ export function storedBoxFirst(): boolean {
   return read(BOX_FIRST_KEY) !== 'off';
 }
 
+export function storedMapExcerpt3d(): boolean {
+  return read(MAP_EXCERPT_3D_KEY) !== 'off';
+}
+
 export function storedPlaceTreeWidth(): number {
   return parsePlaceTreeWidth(read(PLACE_TREE_WIDTH_KEY));
 }
@@ -320,6 +330,7 @@ type State = {
   placeTreeWidth: number;
   placeTreeBeside: PlaceTreeBesidePref;
   boxFirst: boolean;
+  mapExcerpt3d: boolean;
 };
 
 let state: State = {
@@ -339,6 +350,7 @@ let state: State = {
   placeTreeWidth: storedPlaceTreeWidth(),
   placeTreeBeside: storedPlaceTreeBeside(),
   boxFirst: storedBoxFirst(),
+  mapExcerpt3d: storedMapExcerpt3d(),
 };
 state = {
   ...state,
@@ -506,6 +518,12 @@ export function setBoxFirst(boxFirst: boolean): void {
   set({ boxFirst });
 }
 
+/** The small map on top of a phone's pages in 3D; on is the default, so it forgets the choice. */
+export function setMapExcerpt3d(mapExcerpt3d: boolean): void {
+  write(MAP_EXCERPT_3D_KEY, mapExcerpt3d ? null : 'off');
+  set({ mapExcerpt3d });
+}
+
 /**
  * The column's width, on the root as the pre-paint script sets it, and nothing else: a drag calls
  * this on every move, and setPlaceTreeWidth once at its end. Going through `set` on each move
@@ -574,4 +592,9 @@ export function usePrefs(): State {
 /** Whether phones get the box-first layout. The caller checks that it is a phone. */
 export function useBoxFirst(): boolean {
   return usePrefs().boxFirst;
+}
+
+/** Whether the small map on top of a phone's pages is in 3D, where the device can draw it. */
+export function useMapExcerpt3d(): boolean {
+  return usePrefs().mapExcerpt3d;
 }

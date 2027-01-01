@@ -3048,6 +3048,10 @@ msgstr "3D"
 msgid "3D map"
 msgstr "3D-Karte"
 
+#: src/components/display-prefs.tsx
+msgid "3D map on top"
+msgstr "3D-Karte oben"
+
 #: src/components/hints/hint-copy.ts
 msgid "3D or plan"
 msgstr "3D oder Grundriss"
@@ -20523,6 +20527,10 @@ msgstr "Verliehen"
 #: src/routes/_app/settings.location.$id.track.tsx
 msgid "On once an AI provider is connected. Turn off to keep {name} out of AI."
 msgstr "An, sobald ein KI-Anbieter verbunden ist. Schalte es aus, um {name} von der KI fernzuhalten."
+
+#: src/components/display-prefs.tsx
+msgid "On phones, the small map above a room or shelf is in 3D. Off, it’s a flat plan."
+msgstr "Auf dem Handy ist die kleine Karte über einem Raum oder Regal in 3D. Ausgeschaltet ist sie ein flacher Grundriss."
 
 #: src/components/notifications/settings/scheduled-reports.tsx
 msgid "On the 1st of every month"

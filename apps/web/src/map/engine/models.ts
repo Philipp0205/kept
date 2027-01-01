@@ -99,8 +99,3 @@ export const isLoading = (key: MapShapeKey): boolean => {
   const glb = mapModel(key).glb;
   return !!glb && loads.has(glb) && !ready.has(glb);
 };
-
-export const wasRequested = (key: MapShapeKey): boolean => {
-  const glb = mapModel(key).glb;
-  return !!glb && loads.has(glb);
-};

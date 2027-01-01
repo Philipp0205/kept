@@ -113,19 +113,10 @@ import {
 } from './layout';
 import { addOn, type ListQuery, type ListShow, whereOf } from './list';
 import { FullScreenIcon, type PhoneAction, PhoneMore, PhoneNote } from './phone';
+import { QUALITY_KEY, storedQuality } from './quality';
 import { type PlaceScope, type ScopeAt, scopeOn } from './scope';
 import { WhatsIn } from './whats-in';
 import './map.css';
-
-const QUALITY_KEY = 'kept.map.quality';
-
-function storedQuality(): Quality {
-  try {
-    return localStorage.getItem(QUALITY_KEY) === 'simple' ? 'simple' : 'detailed';
-  } catch {
-    return 'detailed';
-  }
-}
 
 const clone = (p: Plan): Plan => ({
   levels: p.levels.map((l) => ({ ...l })),

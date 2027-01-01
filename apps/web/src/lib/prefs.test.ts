@@ -15,6 +15,7 @@ import {
   langTag,
   legacyRegionToSend,
   localeOfTag,
+  MAP_EXCERPT_3D_KEY,
   numberLocale,
   PLACE_TREE_BESIDE_KEY,
   PLACE_TREE_DEFAULT,
@@ -26,6 +27,7 @@ import {
   REGION_KEY,
   setBoxFirst,
   setLocale,
+  setMapExcerpt3d,
   setPlaceTreeBeside,
   setPlaceTreeCollapsed,
   setPlaceTreeWidth,
@@ -33,6 +35,7 @@ import {
   setThemePref,
   setWidthPref,
   storedBoxFirst,
+  storedMapExcerpt3d,
   storedPlaceTreeBeside,
   storedPlaceTreeCollapsed,
   storedPlaceTreeWidth,
@@ -51,6 +54,7 @@ afterEach(() => {
   setPlaceTreeCollapsed(false);
   setPlaceTreeBeside('wide');
   setBoxFirst(true);
+  setMapExcerpt3d(true);
 });
 
 describe('languages', () => {
@@ -274,6 +278,26 @@ describe('the box-first layout on phones', () => {
     vi.resetModules();
     const { useBoxFirst } = await import('./prefs');
     expect(renderHook(() => useBoxFirst()).result.current).toBe(false);
+  });
+});
+
+describe('the small map in 3D on phones', () => {
+  it('is on by default, stores only off, and reads anything else as on', () => {
+    expect(storedMapExcerpt3d()).toBe(true);
+    setMapExcerpt3d(false);
+    expect(localStorage.getItem(MAP_EXCERPT_3D_KEY)).toBe('off');
+    expect(storedMapExcerpt3d()).toBe(false);
+    setMapExcerpt3d(true);
+    expect(localStorage.getItem(MAP_EXCERPT_3D_KEY)).toBeNull();
+    localStorage.setItem(MAP_EXCERPT_3D_KEY, 'sometimes');
+    expect(storedMapExcerpt3d()).toBe(true);
+  });
+
+  it('is read back when the app starts again', async () => {
+    setMapExcerpt3d(false);
+    vi.resetModules();
+    const { useMapExcerpt3d } = await import('./prefs');
+    expect(renderHook(() => useMapExcerpt3d()).result.current).toBe(false);
   });
 });
 

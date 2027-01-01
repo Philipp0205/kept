@@ -4,7 +4,9 @@
  * furniture, its room and the floor. Pure: no three.js, no DOM (engine/engine.ts moves the camera).
  */
 import { baseModel, type MapModelKey, type MapShapeKey, mapModel } from '@kept/shared';
+import type { MapThingView } from '@/api/map/types';
 import type { Item, Plan } from './layout';
+import type { ScopeAt } from './scope';
 
 type Selected = { type: 'room' | 'item'; id: string } | null;
 
@@ -36,6 +38,54 @@ export function focusFor(
   if (!inner) return target(it, part);
   // A rack's gear is a compartment of its front under its own id (#373).
   return target(it, it.rack ? inner : innerPart);
+}
+
+/** What the small 3D map on a phone's page frames: a floor, a room on it, or something in there. */
+export type ExcerptAim = { levelKey: string; roomId: string | null; target: FocusTarget | null };
+
+/** The drawn thing that a thing or box is or is in, however deep, and the compartment of it. */
+function drawnHolder(
+  plan: Pick<Plan, 'items'>,
+  things: readonly MapThingView[],
+  id: string,
+): { it: Item; part: string | null } | null {
+  let inside: MapThingView | undefined;
+  let at = id;
+  for (let i = 0; i < 50; i++) {
+    const here = at;
+    const it = plan.items.find((x) => x.id === here);
+    // As in focusFor, a rack's gear is a compartment under its own id.
+    if (it) return { it, part: (it.rack ? inside?.id : inside?.compartmentId) ?? null };
+    inside = things.find((x) => x.id === here);
+    if (!inside) return null;
+    at = inside.parentId;
+  }
+  return null;
+}
+
+/**
+ * What a page's small 3D map frames. `at` is where its place is on the map and `path` the place
+ * and what it is in (none on the location's own page, which shows a floor); `locate` is a thing or
+ * box the page was opened to show, framed instead when it is in the same room.
+ */
+export function excerptAim(
+  plan: Pick<Plan, 'items'>,
+  things: readonly MapThingView[],
+  at: Exclude<ScopeAt, { at: 'off' }>,
+  path: readonly string[] = [],
+  locate?: string,
+): ExcerptAim {
+  if (at.at === 'floor') return { levelKey: at.levelKey, roomId: null, target: null };
+  const room = { levelKey: at.levelKey, roomId: at.roomId };
+  const held = locate ? drawnHolder(plan, things, locate) : null;
+  if (held?.it.roomId === at.roomId) {
+    const target = focusFor(plan, { type: 'item', id: held.it.id }, held.part, null);
+    return { ...room, target };
+  }
+  const id = at.at === 'node' ? at.nodeId : at.at === 'inside' ? at.holderId : null;
+  const it = id ? plan.items.find((x) => x.id === id) : undefined;
+  const part = it?.compartments?.find((c) => path.includes(c.id))?.id ?? null;
+  return { ...room, target: focusFor(plan, it ? { type: 'item', id: it.id } : null, part, null) };
 }
 
 /** Where the map is, for the next step back. */
