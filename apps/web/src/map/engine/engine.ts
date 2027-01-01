@@ -30,7 +30,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { MapAttentionKind } from '@/api/map/types';
 import { compartmentAt, compartmentBoxes } from '../compartments';
 import { declutter, LABEL_PRIORITY, type Rect, stagger } from '../declutter';
-import { frontAz, hasFront } from '../focus';
+import { framePad, frontAz, hasFront, tapsInside } from '../focus';
 import {
   ARROW_STEP,
   type Arrow,
@@ -156,7 +156,8 @@ export type EngineEvents = {
   /** The arrange hint to show. */
   onHint: (hint: Hint) => void;
   onStats?: (s: EngineStats) => void;
-  /** #238: a tap on furniture with compartments, and the compartment it hit (null: none). */
+  /** #238: a tap on focused furniture with compartments, and the compartment it hit (null: none, or
+   * back to the selected furniture as a whole, from a box opened inside it). */
   onPart?: (itemId: string, partId: string | null) => void;
   /** Compact: a tap on a thing in the room in view, or on a room. */
   onTap?: (sel: Sel) => void;
@@ -175,10 +176,6 @@ const CORNER_PX = 9;
 /** The closest the wheel, a pinch and a room's fit zoom; and a small box's or compartment's fit. */
 const MAX_ZOOM = 10;
 const ITEM_ZOOM = 40;
-/** The room left around a thing the camera frames, as a share of its size. */
-const ITEM_PAD = 1.3;
-/** The same around a compartment: enough to see the ones beside it. */
-const PART_PAD = 1.8;
 /** The most device pixels drawn per CSS pixel, and the same for a compact map. */
 const MAX_RATIO = 2;
 const COMPACT_RATIO = 1.5;
@@ -1414,7 +1411,7 @@ export class MapEngine {
     const across = s.x * Math.abs(cos) + s.z * Math.abs(sin);
     const deep = s.x * Math.abs(sin) + s.z * Math.abs(cos);
     const high = deep * Math.sin(ELEV) + s.y * Math.cos(ELEV);
-    const pad = this.s.focusedPart ? PART_PAD : ITEM_PAD;
+    const pad = framePad(it, this.s.focusedPart);
     const zoom = Math.max(
       0.2,
       Math.min(
@@ -2591,9 +2588,10 @@ export class MapEngine {
       const sel: Sel | null =
         p && p.type !== 'handle' && !still ? { type: p.type, id: p.id } : null;
       const key = sel ? `${sel.type}:${sel.id}` : '';
-      // A finger covers several compartments of furniture seen from across the room: its first tap
-      // selects the furniture, and the camera goes there; the next one picks in it.
-      const first = e.pointerType === 'touch' && !same(sel, this.s.selected);
+      // One step at a time, by finger, pen or mouse: the first tap on furniture selects it, and the
+      // camera goes there; the next one picks in it.
+      const again = same(sel, this.s.selected);
+      const inside = !!sel && tapsInside(this.s, sel.id);
       const now = performance.now();
       if (sel && key === this.lastTap.key && now - this.lastTap.t < 320) {
         const rid = this.roomIdOf(sel);
@@ -2603,11 +2601,10 @@ export class MapEngine {
       if (gesture.cut && !this.tw) this.tween(gesture.cut.to);
       this.lastTap = { t: now, key };
       // #238: a tap on furniture picks the compartment it hit, outside Arrange.
-      const furn =
-        sel?.type === 'item' && !this.s.arranging && !first ? this.itemOf(sel.id) : undefined;
-      if (furn?.compartments?.length) {
+      const furn = sel?.type === 'item' && !this.s.arranging ? this.itemOf(sel.id) : undefined;
+      if (furn && inside && furn.compartments?.length) {
         this.events.onPart?.(furn.id, this.partAt(e.clientX, e.clientY, furn));
-      }
+      } else if (furn && again && !inside) this.events.onPart?.(furn.id, null);
     }
     this.request();
   }
