@@ -28,6 +28,8 @@ import {
   isHouseholdChunk,
   isIconChunk,
   isLocaleChunk,
+  isRuntimeCachedChunk,
+  isShapeSprite,
   NAVIGATE_FALLBACK_DENYLIST,
 } from './sw-routes';
 import { UpdatePrompt } from './update-prompt';
@@ -119,6 +121,13 @@ describe('the service worker routes', () => {
     const denied = (p: string) => NAVIGATE_FALLBACK_DENYLIST.some((r) => r.test(p));
     expect(['/api/v1/me', '/f/abc', '/share'].every(denied)).toBe(true);
     expect(['/', '/things/1', '/capture'].some(denied)).toBe(false);
+  });
+
+  it('keeps the map shapes’ sprite at runtime, and no other picture', () => {
+    expect(isShapeSprite('/assets/shapes-Ab_3-x9Z.webp')).toBe(true);
+    expect(isRuntimeCachedChunk('/assets/shapes-Ab_3-x9Z.webp')).toBe(true);
+    for (const p of ['/f/shapes-abc.webp', '/assets/shapes-abc.js', '/assets/other-abc.webp'])
+      expect(isShapeSprite(p)).toBe(false);
   });
 
   it('keeps a new build’s catalogue in the languages in use, before the server drops it', () => {

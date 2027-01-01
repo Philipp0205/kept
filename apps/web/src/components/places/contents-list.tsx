@@ -43,6 +43,7 @@ import { Trans, useLingui } from '@lingui/react/macro';
 import type { InfiniteData, UseInfiniteQueryResult } from '@tanstack/react-query';
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import type { MoveTarget, Page, PlaceNode, ThingListParams, ThingRow } from '@/api/inventory/types';
+import { useLocationMap } from '@/api/map/queries';
 import { useAllLocations } from '@/api/queries';
 import { ListExport } from '@/components/filters/list-export';
 import { filterParams } from '@/components/filters/params';
@@ -292,7 +293,9 @@ export function ContentsList({
   const asOpened = Object.keys(common).length === 0 && !thingFilter;
   const canWalk =
     walk && parent.kind !== 'container' && !grid && !selecting && stagedIds.size === 0 && asOpened;
-  const walked = useWalk(parent, canWalk, query);
+  const map = useLocationMap(parent.locationId, canWalk).data;
+  const nodes = useMemo(() => new Map((map?.nodes ?? []).map((n) => [n.id, n])), [map]);
+  const walked = useWalk(parent, canWalk, query, map);
   const shown = walked.data?.pages.flatMap((pg) => pg.items) ?? [];
   const walking = canWalk && shown.some((e) => isCard(e, parent.kind));
   const isLocated = (e: Entry) => canWalk && idOf(e) === locate;
@@ -374,7 +377,11 @@ export function ContentsList({
           className={DROP_TARGET}
         >
           {walking ? (
-            <WalkCard entry={e} holds={holdsOf(tree.data?.places ?? [], e.place.id)} />
+            <WalkCard
+              entry={e}
+              node={nodes.get(e.place.id)}
+              holds={holdsOf(tree.data?.places ?? [], e.place.id)}
+            />
           ) : (
             <PlaceRowView place={e.place} />
           )}
@@ -388,6 +395,7 @@ export function ContentsList({
           <div {...dragProps(thing)}>
             <WalkCard
               entry={e}
+              node={nodes.get(thing.id)}
               things={boxes.get(thing.id)?.contentCount}
               notes={boxes.get(thing.id)?.notes}
               located={isLocated(e)}

@@ -11,9 +11,9 @@
  *   take over when the server no longer has this build's files (cataloguesToKeep, sw-routes.ts).
  *   Earlier builds' go when it does.
  * - **Cached on first use** (CacheFirst): lucide's icon chunks and DynamicIcon map
- *   (`kept-icons`), the catalogue of the language in use (`kept-locales`), and the chunks that
+ *   (`kept-icons`), the catalogue of the language in use (`kept-locales`), the chunks that
  *   need a connection anyway: step 4's sections and screens, settings, admin, the import
- *   (`kept-household`, vite.config.ts). The page fetches
+ *   (`kept-household`, vite.config.ts), and the map shapes' sprite (`kept-shapes`). The page fetches
  *   the ones it already loaded again once this worker controls it (register.ts), so the first
  *   visit's language works offline too.
  * - **Offline navigations** get the precached index.html, never for /api, /f or /share.
@@ -51,6 +51,7 @@ import {
   isHouseholdChunk,
   isIconChunk,
   isLocaleChunk,
+  isShapeSprite,
   NAVIGATE_FALLBACK_DENYLIST,
 } from './pwa/sw-routes';
 
@@ -170,6 +171,15 @@ const serwist = new Serwist({
     {
       matcher: ({ url, sameOrigin }) => sameOrigin && isLocaleChunk(url.pathname),
       handler: new CacheFirst({ cacheName: CATALOGUES }),
+    },
+    {
+      // The map shapes' sprite, once a walk card or the shape picker has shown it: this build's and
+      // the one before.
+      matcher: ({ url, sameOrigin }) => sameOrigin && isShapeSprite(url.pathname),
+      handler: new CacheFirst({
+        cacheName: 'kept-shapes',
+        plugins: [new ExpirationPlugin({ maxEntries: 2 })],
+      }),
     },
   ],
 });

@@ -62,9 +62,23 @@ export function isHouseholdChunk(pathname: string): boolean {
   return pathname.startsWith('/assets/household/');
 }
 
-/** Chunks the worker caches on first use rather than at install. */
+/**
+ * The map shapes' pictures, one fingerprinted sprite (map/thumbs/shapes.webp): the shape picker's
+ * and the walk cards' (places/shape-thumb.tsx). Kept when first used: 105 KB the precache has no
+ * room for.
+ */
+export function isShapeSprite(pathname: string): boolean {
+  return /^\/assets\/shapes-[\w-]+\.webp$/.test(pathname);
+}
+
+/** Files the worker caches on first use rather than at install. */
 export function isRuntimeCachedChunk(pathname: string): boolean {
-  return isIconChunk(pathname) || isLocaleChunk(pathname) || isHouseholdChunk(pathname);
+  return (
+    isIconChunk(pathname) ||
+    isLocaleChunk(pathname) ||
+    isHouseholdChunk(pathname) ||
+    isShapeSprite(pathname)
+  );
 }
 
 /** Navigations the precached shell must never answer: the API, files, the share target, and the
