@@ -148,6 +148,8 @@ const HOUSEHOLD_ROUTES = [
   '/src/routes/_app/counts.box.$id.tsx?tsr-split=component',
   // 1.x (#209): a tag's page reads the server; its chips and filter work offline elsewhere.
   '/src/routes/_app/tags.$id.tsx?tsr-split=component',
+  // A type's own page: the type editor reads and writes the server only.
+  '/src/routes/_app/types.$id.tsx?tsr-split=component',
   // #389: the printer test page reads the account's sheets and printers.
   '/src/routes/_print/label-test.tsx?tsr-split=component',
   // 1.5 (D233): a share link's public page needs the server; its error screen stays precached.
@@ -243,6 +245,7 @@ const COMPONENT_ONLY_ROUTES = new Set<string>([
   '/_app/counts/$id',
   '/_app/counts/box/$id',
   '/_app/tags/$id',
+  '/_app/types/$id',
 ]);
 /**
  * On-demand chunks named by their entry module: driver.js behind the hints and the tour
@@ -284,6 +287,10 @@ const ON_DEMAND_ENTRIES = [
   // #503: a thing's Edit photos, the cover, the order and Remove (things/photo-edit-lazy.tsx); it
   // writes the server only.
   '/src/components/things/photo-edit.tsx',
+  // The type editor (Account settings → Types, /types/<id>) and its secret-policy sheet (also
+  // Place kinds): they read and write the server only.
+  '/src/components/registries/type-editor.tsx',
+  '/src/components/registries/secret-policy-sheet.tsx',
   '/papaparse/papaparse.min.js',
   '/src/components/import/parse-config.ts',
 ];
@@ -399,6 +406,11 @@ const HOUSEHOLD_SHARED = [
   // page and Settings' preview); a vehicle's and the fuel log's words; the import's file parser
   // (the import, a vehicle's fuel import); Admin's Home Assistant backups; the authenticator's
   // setup; the export's, condition reports' and counts' own helpers.
+  '/src/components/registries/type-editor.tsx',
+  '/src/components/registries/secret-policy-sheet.tsx',
+  '/src/components/registries/convert-field-sheet.tsx',
+  '/src/components/registries/impact-preview.tsx',
+  '/src/components/registries/type-things.tsx',
   '/src/components/ai/caps.tsx',
   '/src/api/assistant/paths.ts',
   '/packages/shared/src/assistant.ts',

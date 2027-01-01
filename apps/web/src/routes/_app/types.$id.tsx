@@ -8,6 +8,7 @@ import { useLingui } from '@lingui/react/macro';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import * as z from 'zod/mini';
 import { useType } from '@/api/inventory/queries';
+import { TypeRouteError } from '@/components/on-demand-route-error';
 import { ErrorState, LoadingRows, Page } from '@/components/page';
 import { useAccountTypes, useRequestedAccountScope } from '@/components/registries/api';
 import { TypeEditor } from '@/components/registries/type-editor';
@@ -17,6 +18,7 @@ import { listSearch } from '@/lib/url-state';
 export const Route = createFileRoute('/_app/types/$id')({
   validateSearch: listSearch(SURFACE_FILTER_KEYS.things, { account: z.optional(z.string()) }),
   component: TypePage,
+  errorComponent: TypeRouteError,
 });
 
 function TypePage() {

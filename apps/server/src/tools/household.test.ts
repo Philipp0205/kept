@@ -358,7 +358,11 @@ describe('warranties and claims', () => {
       kind: 'manufacturer',
       term_months: 24,
     });
-    expect(w.ends_on.slice(0, 4)).toBe(String(Number(today.slice(0, 4)) + 2));
+    // A term ends the day before the same day 24 months later (31 December for 1 January).
+    const [y, m, d] = today.split('-').map(Number) as [number, number, number];
+    const lastDay = new Date(Date.UTC(y + 2, m, 0)).getUTCDate();
+    const anniversary = Date.UTC(y + 2, m - 1, Math.min(d, lastDay));
+    expect(w.ends_on).toBe(new Date(anniversary - 86_400_000).toISOString().slice(0, 10));
     // Undoable for 7 days, as the tools' other creates.
     expect(w.undo_until).toEqual(expect.any(String));
     const [row] = await own<{ term_months: number; starts_on: string }>(
