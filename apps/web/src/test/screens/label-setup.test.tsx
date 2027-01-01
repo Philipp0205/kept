@@ -87,6 +87,48 @@ describe('Account → Labels', () => {
     expectLogicalOnly();
   });
 
+  it('lists a Eurobox sheet with its full name and sizes, and its actions edit, copy and delete it', async () => {
+    const name = '20 L Euroboxes (A4, 8 labels)';
+    const state = withSetup();
+    state.capture.labelTemplates = [
+      sheet('01926f00-0000-7000-8000-0000000e1003', name, {
+        cols: 2,
+        rows: 4,
+        cell: { w: 99.1, h: 67.7 },
+      }),
+    ];
+    const { user } = await renderApp(`/settings/account/labels?account=${ACCOUNT}`, { state });
+    const title = await screen.findByText(name);
+    const text = title.closest('div') as HTMLElement;
+    const row = text.parentElement as HTMLElement;
+    expect(
+      within(row).getByText(/Page 210 × 297 mm.*2 × 4 labels, each 99\.1 × 67\.7 mm/),
+    ).toBeTruthy();
+    // On a phone the name and sizes take the whole row, the buttons wrap below; from sm up, one row.
+    expect(text.className).toContain('basis-full');
+    expect(text.className).toContain('sm:basis-0');
+    const actions = within(row)
+      .getAllByRole('button')
+      .map((b) => b.textContent);
+    expect(actions).toEqual(['Edit', 'Copy', 'Delete']);
+
+    await user.click(within(row).getByRole('button', { name: 'Edit' }));
+    expect(await screen.findByRole('textbox', { name: 'Name' })).toHaveValue(name);
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    await waitFor(() => expect(screen.queryByRole('textbox', { name: 'Name' })).toBeNull());
+
+    const rowNow = () => screen.getByText(name).closest('div')?.parentElement as HTMLElement;
+    await user.click(within(rowNow()).getByRole('button', { name: 'Copy' }));
+    expect(await screen.findByRole('textbox', { name: 'Name' })).toHaveValue(`${name} (copy)`);
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    await waitFor(() => expect(screen.queryByRole('textbox', { name: 'Name' })).toBeNull());
+
+    await user.click(within(rowNow()).getByRole('button', { name: 'Delete' }));
+    const dialog = await screen.findByRole('alertdialog');
+    await user.click(within(dialog).getByRole('button', { name: 'Delete' }));
+    await waitFor(() => expect(state.capture.labelTemplates).toHaveLength(0));
+  });
+
   it('a filter in the URL narrows the list: short ID only', async () => {
     await renderApp(`/settings/account/labels?account=${ACCOUNT}&f.content=code`, {
       state: withSetup(),
