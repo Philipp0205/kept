@@ -276,6 +276,8 @@ const ON_DEMAND_ENTRIES = [
   '/src/components/places/rack.tsx',
   // The map on top of a phone's location and place pages (places/map-excerpt.tsx).
   '/src/map/excerpt.tsx',
+  // A walk card's shape, guessed from the map's catalogue (places/walk.tsx).
+  '/src/components/places/shape-thumb.tsx',
   // #294: several things to the Trash at once (things/bulk-trash.tsx), from a place's Select and
   // the spreadsheet; it reads and writes the server only.
   '/src/components/things/bulk-trash.tsx',
