@@ -17,6 +17,10 @@
  * focused, or its room with it (or what holds it) selected, with a note when it isn't drawn or
  * its room is on no floor; a place the map doesn't have gets a note and a link instead of a map.
  *
+ * What is selected is what the 3D camera frames (./focus.ts): furniture, then a compartment or a
+ * box inside it. Escape and the breadcrumb go back a step at a time: the furniture, its room, the
+ * floor. Arrange and the plan view keep their own view.
+ *
  * On a phone (below the app's own phone line, `WIDE`: the width that has the tab bar) the map
  * covers the screen, as Capture and Scan do, under one bar: the way out (Cancel in Arrange), where
  * you are, Arrange or Done, and More (./phone.tsx) for the rest. Leaving full screen shows the page
@@ -88,6 +92,7 @@ import {
   turnRooms,
 } from './floor-plan/review';
 import { StartPlanSheet } from './floor-plan/start-sheet';
+import { focusFor, upStep } from './focus';
 import {
   type Arrow,
   bodyOf,
@@ -276,6 +281,8 @@ function MapBody({
     levelKey: startLevel,
     allFloors: false,
     focused: null,
+    focusedItem: null,
+    focusedPart: null,
     selected: null,
     planView: false,
     arranging: false,
@@ -496,11 +503,12 @@ function MapBody({
       // Pins and shadows changed before it was made.
       made.setPins(start.pins);
       if (!start.shadows) made.setShadows(false);
-      // A place's page: into its room at once, the place (or what holds it) or the room selected.
+      // A place's page: a room flown into from its floor; the place (or what holds it) selected in
+      // its room, and flown to from there once its card is open (the focus effect below).
       const at = scope?.at;
       if (at && at.at !== 'off' && at.at !== 'floor') {
-        made.drill(at.roomId, false);
         const item = at.at === 'node' ? at.nodeId : at.at === 'inside' ? at.holderId : null;
+        made.drill(at.roomId, !item);
         made.select(item ? { type: 'item', id: item } : { type: 'room', id: at.roomId });
       }
       setEs(made.state);
@@ -540,6 +548,45 @@ function MapBody({
   useEffect(() => {
     engineRef.current?.setPart(partItem ?? null, partItem ? part : null);
   }, [partItem, part]);
+
+  // The camera on what is selected, one level further for what is picked inside it. The engine
+  // lets go of it by itself going to a floor, arranging or in the plan view.
+  const aim =
+    es.arranging || es.planView || es.allFloors
+      ? null
+      : focusFor(
+          plan,
+          es.selected,
+          part,
+          inner,
+          inner ? data.things.find((x) => x.id === inner)?.compartmentId : null,
+        );
+  const aimItem = aim?.itemId ?? null;
+  const aimPart = aim?.partId ?? null;
+  useEffect(() => {
+    const e = engineRef.current;
+    if (!e) return;
+    if (!aimItem) e.unfocusItem();
+    else if (es.focusedItem !== aimItem || es.focusedPart !== aimPart)
+      e.focusItem(aimItem, aimPart);
+  }, [aimItem, aimPart, es.focusedItem, es.focusedPart]);
+
+  // On a phone the card covers the map's lower part: as it grows or shrinks (Details, a photo
+  // loaded), what the camera frames stays above it.
+  useEffect(() => {
+    const card = phone && es.focusedItem ? stageRef.current?.querySelector('.kmap-panel') : null;
+    if (!card) return;
+    if (typeof ResizeObserver === 'undefined') return;
+    let height = card.getBoundingClientRect().height;
+    const ro = new ResizeObserver(() => {
+      const now = card.getBoundingClientRect().height;
+      if (Math.abs(now - height) < 1) return;
+      height = now;
+      engineRef.current?.refit(true);
+    });
+    ro.observe(card);
+    return () => ro.disconnect();
+  }, [phone, es.focusedItem]);
 
   // A plan someone opened (here or on another visit) comes back with the map.
   useEffect(() => {
@@ -627,6 +674,18 @@ function MapBody({
   const placedByKept = plan.items.filter((i) => i.placedByKept).slice(0, 12);
   const focusedRoom = es.focused ? plan.rooms.find((r) => r.id === es.focused) : undefined;
   const sel: CardSel | null = es.selected;
+  // The path past the room, while the camera is on a thing: the furniture, and what is open in it.
+  const crumbItem =
+    es.focusedItem && sel?.type === 'item' ? plan.items.find((i) => i.id === sel.id) : undefined;
+  const crumbInner = !es.focusedItem
+    ? undefined
+    : inner
+      ? (plan.items.find((i) => i.id === inner) ?? data.things.find((x) => x.id === inner))?.name
+      : crumbItem?.compartments?.find((c) => c.id === part)?.name;
+  const leaveInside = () => {
+    setInner(null);
+    setPart(null);
+  };
 
   // On a phone where you are is one line that scrolls: at its end, where the current step is, with
   // no step cut at its start, whenever the path or the buttons beside it change.
@@ -634,7 +693,18 @@ function MapBody({
   // biome-ignore lint/correctness/useExhaustiveDependencies: what changes its width or its steps
   useLayoutEffect(() => {
     if (phone && crumbRef.current) return scrollToWholeSteps(crumbRef.current);
-  }, [phone, name, levelName, es.allFloors, focusedRoom?.name, es.arranging, saving, adding]);
+  }, [
+    phone,
+    name,
+    levelName,
+    es.allFloors,
+    focusedRoom?.name,
+    crumbItem?.name,
+    crumbInner,
+    es.arranging,
+    saving,
+    adding,
+  ]);
 
   const refresh = useCallback(async () => {
     await qc.invalidateQueries({ queryKey: mapKeys.map(locationId) });
@@ -1135,14 +1205,17 @@ function MapBody({
       if ((ev.target as HTMLElement | null)?.closest?.('input, textarea')) return;
       if (ev.key !== 'Escape') return;
       const e = engineRef.current;
-      if (inner) setInner(null);
-      else if (detail) setDetail(false);
-      else if (es.selected) e?.select(null);
-      else if (es.focused) e?.up();
+      const step = upStep({ focused: es.focused, selected: es.selected, part, inner, detail });
+      if (step === 'inside') {
+        setInner(null);
+        setPart(null);
+      } else if (step === 'detail') setDetail(false);
+      else if (step === 'selection') e?.select(null);
+      else if (step === 'room') e?.up();
     };
     addEventListener('keydown', onKey);
     return () => removeEventListener('keydown', onKey);
-  }, [inner, detail, es.selected, es.focused, es.arranging]);
+  }, [part, inner, detail, es.selected, es.focused, es.arranging]);
 
   const levels = plan.levels;
   const placesHere = plan.rooms.filter((r) => r.levelKey === es.levelKey);
@@ -1193,7 +1266,31 @@ function MapBody({
       {focusedRoom ? (
         <>
           <span aria-hidden="true">›</span>
-          <span>{focusedRoom.name}</span>
+          {es.focusedItem ? (
+            <button type="button" onClick={() => engine?.select(null)}>
+              {focusedRoom.name}
+            </button>
+          ) : (
+            <span>{focusedRoom.name}</span>
+          )}
+        </>
+      ) : null}
+      {crumbItem ? (
+        <>
+          <span aria-hidden="true">›</span>
+          {crumbInner ? (
+            <button type="button" onClick={leaveInside}>
+              {crumbItem.name}
+            </button>
+          ) : (
+            <span>{crumbItem.name}</span>
+          )}
+        </>
+      ) : null}
+      {crumbInner ? (
+        <>
+          <span aria-hidden="true">›</span>
+          <span>{crumbInner}</span>
         </>
       ) : null}
     </nav>

@@ -214,7 +214,7 @@ describe("a place's map", () => {
     await findHeading('Kitchen');
     const e = await engine();
     await waitFor(() =>
-      expect(e.calls).toEqual([`drill ${P.kitchen} at once`, `select room ${P.kitchen}`]),
+      expect(e.calls).toEqual([`drill ${P.kitchen}`, `select room ${P.kitchen}`]),
     );
     expect(within(await mapCrumb()).getByText('Kitchen')).toBeInTheDocument();
     expect(screen.queryByText(/isn’t/)).not.toBeInTheDocument();
@@ -270,7 +270,7 @@ describe("a place's map", () => {
     await findHeading('Office');
     const e = await engine();
     expect(e.s.levelKey).toBe(UPSTAIRS);
-    await waitFor(() => expect(e.calls[0]).toBe(`drill ${P.office} at once`));
+    await waitFor(() => expect(e.calls[0]).toBe(`drill ${P.office}`));
   });
 
   it('opens a place drawn on the map in its room, selected', async () => {
