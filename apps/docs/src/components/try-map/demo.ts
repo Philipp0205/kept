@@ -190,6 +190,8 @@ export function mount(root: HTMLElement, { lang, installHref, pack }: MountOptio
     levelKey: plan.levels[0]?.key ?? '_',
     allFloors: false,
     focused: null,
+    focusedItem: null,
+    focusedPart: null,
     selected: null,
     planView: false,
     arranging: false,

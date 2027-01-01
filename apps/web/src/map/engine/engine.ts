@@ -10,6 +10,8 @@
  * - Everything on a floor is drawn as one BatchedMesh per material; the selected or hovered
  *   thing (and whatever stands on it) shows its own body instead, so it can glow or move. Focus
  *   on a room fades everything else through the batches' faded copies.
+ * - Focus on a thing (focusItem) goes one level further: the camera flies to it or to one of its
+ *   compartments, from its front, and the rest of its room fades too (../focus.ts says to what).
  * - Arrange: drag things (onto counters, desks, shelves and boxes), move a room with everything
  *   in it by its floor (#301: hold it, or drag it once selected; a quick drag on a room still
  *   pans), drag a room's amber corner to resize it (a finger, from near it: reach.ts), draw a room
@@ -26,6 +28,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { MapAttentionKind } from '@/api/map/types';
 import { compartmentAt, compartmentBoxes } from '../compartments';
 import { declutter, LABEL_PRIORITY, type Rect, stagger } from '../declutter';
+import { frontAz, hasFront } from '../focus';
 import {
   ARROW_STEP,
   type Arrow,
@@ -97,6 +100,9 @@ export type EngineState = {
   levelKey: string;
   allFloors: boolean;
   focused: string | null;
+  /** The thing the camera frames, in the focused room, and the compartment of it (focusItem). */
+  focusedItem: string | null;
+  focusedPart: string | null;
   selected: Sel | null;
   planView: boolean;
   arranging: boolean;
@@ -161,6 +167,11 @@ const HOLD_MS = 350;
 /** A room's amber corner: its radius in metres, and the least it is drawn at on a touch screen, px. */
 const CORNER = 0.2;
 const CORNER_PX = 9;
+/** The closest the wheel, a pinch and a room's fit zoom; and a small box's or compartment's fit. */
+const MAX_ZOOM = 10;
+const ITEM_ZOOM = 40;
+/** The room left around a thing the camera frames, as a share of its size. */
+const ITEM_PAD = 1.3;
 /** How deep a wall thing is drawn in the plan view, along its wall (metres): a strip. */
 const STRIP = 0.05;
 /** A room's walls, in the order they are built. */
@@ -266,9 +277,13 @@ export class MapEngine {
   private tw: {
     from: { target: THREE.Vector3; zoom: number; az: number };
     to: { target?: THREE.Vector3; zoom?: number; az?: number };
-    start: number;
+    /** When its first frame was drawn; null until then. */
+    start: number | null;
     dur: number;
   } | null = null;
+  /** The turn to go back to from a focused thing, and what stays solid with it. */
+  private backAz = Math.PI / 4;
+  private solid = new Set<string>();
 
   private readonly pool: (HTMLDivElement & { _html?: string })[] = [];
   private hoverAt: [number, number] | null = null;
@@ -280,6 +295,8 @@ export class MapEngine {
     sx: number;
     sy: number;
     prev: ReturnType<MapEngine['snapshot']>;
+    /** The camera move this press stopped: a tap lets it go on. */
+    cut: MapEngine['tw'];
   } | null = null;
   private lastTap = { t: 0, key: '' };
   /** Set when two fingers turned the view; the room it was turned in remembers it (#150). */
@@ -333,6 +350,8 @@ export class MapEngine {
       levelKey: opts.levelKey,
       allFloors: false,
       focused: null,
+      focusedItem: null,
+      focusedPart: null,
       selected: null,
       planView: false,
       arranging: false,
@@ -401,6 +420,10 @@ export class MapEngine {
     }
     return this.s.planView && g.id !== it.id && g.hang !== undefined;
   }
+  /** Faded: outside the focused room, or beside the focused thing in it. */
+  private ghosted = (it: Item | undefined): boolean =>
+    !!this.s.focused &&
+    (it?.roomId !== this.s.focused || (!!this.s.focusedItem && !this.solid.has(it.id)));
 
   // ---- Lifecycle -----------------------------------------------------------------------------
 
@@ -417,6 +440,7 @@ export class MapEngine {
 
   /** A new plan from the server (after a save, an undo or a reload): rebuild everything. */
   setPlan(plan: Plan): void {
+    const was = this.itemOf(this.s.focusedItem);
     this.plan = plan;
     if (!plan.levels.some((l) => l.key === this.s.levelKey)) {
       this.s.levelKey = plan.levels[0]?.key ?? this.s.levelKey;
@@ -424,6 +448,11 @@ export class MapEngine {
     if (this.s.selected && !this.groupOfId(this.s.selected)) this.s.selected = null;
     if (this.s.focused && !this.roomOf(this.s.focused)) this.s.focused = null;
     this.rebuild();
+    // The focused thing is gone or in another room: back to the room. Moved in it: followed.
+    const now = was && this.itemOf(was.id);
+    if (was && now?.roomId !== this.s.focused) this.unfocusItem();
+    else if (was && now && (was.x !== now.x || was.z !== now.z || was.rot !== now.rot))
+      this.fitItem();
     this.emit();
   }
 
@@ -1039,7 +1068,7 @@ export class MapEngine {
         const it = this.itemOf(id);
         if (!it) continue;
         const own = solo.has(id);
-        const faded = !!this.s.focused && it.roomId !== this.s.focused;
+        const faded = this.ghosted(it);
         const gone = this.unseen(it);
         for (const s of list) s.bm.setVisibleAt(s.id, !gone && !own && s.fade === faded);
         const body = this.bodyOf(it);
@@ -1128,9 +1157,12 @@ export class MapEngine {
   setLevel(key: string, fit = true): void {
     if (this.levelIndex(key) < 0) return;
     const changed = this.s.allFloors || key !== this.s.levelKey;
+    const back = this.leaveItem();
     this.s.allFloors = false;
     this.s.levelKey = key;
     this.s.focused = null;
+    // Out of a focused thing: its card closes with it.
+    if (back !== undefined) this.select(null, false);
     const sel = this.s.selected;
     if (sel) {
       const lvl =
@@ -1139,7 +1171,7 @@ export class MapEngine {
     }
     this.applyLevels();
     this.applyFocus();
-    if (fit && changed) this.fitLevel(false);
+    if (fit && (changed || back !== undefined)) this.fitLevel(false, back);
     this.emit();
   }
 
@@ -1147,11 +1179,12 @@ export class MapEngine {
     if (this.s.arranging) this.setArranging(false);
     if (this.s.planView) this.setPlanView(false, false);
     this.select(null, false);
+    const back = this.leaveItem();
     this.s.allFloors = true;
     this.s.focused = null;
     this.applyLevels();
     this.applyFocus();
-    this.fitAll(false);
+    this.fitAll(false, back);
     this.emit();
   }
 
@@ -1255,7 +1288,7 @@ export class MapEngine {
     const zoom = Math.max(
       0.2,
       Math.min(
-        10,
+        MAX_ZOOM,
         (this.view.span * (wClear / full)) / (ext.x * 1.08),
         (this.view.span * (h / full)) / (ext.y * 1.1),
       ),
@@ -1290,25 +1323,118 @@ export class MapEngine {
     return { west, east };
   }
 
-  fitLevel = (animate = true): void =>
+  /** What the card covers: the map's lower part where it is a sheet, else one side of it. */
+  private cardReserved(): { west: number; east: number; bottom: number } {
+    const s = this.stage.getBoundingClientRect();
+    const r = this.stage.querySelector('.kmap-panel')?.getBoundingClientRect();
+    if (!r?.width) return { west: 0, east: 0, bottom: 0 };
+    if (r.width > s.width * 0.6) return { west: 0, east: 0, bottom: s.y + s.height - r.y + 8 };
+    const before = r.x - s.x;
+    const after = s.x + s.width - (r.x + r.width);
+    return before > after
+      ? { west: 0, east: s.width - before + 8, bottom: 0 }
+      : { west: s.width - after + 8, east: 0, bottom: 0 };
+  }
+
+  /** The focused compartment's box on the map, or the focused thing's with what stands on it. */
+  private boundsOfItem(it: Item): THREE.Box3 {
+    const wrap = this.itemGroups.get(it.id);
+    const part = this.s.focusedPart;
+    if (wrap && part && it.grid && it.compartments?.length) {
+      const c = compartmentBoxes(it.model, it.grid, it.compartments).get(part);
+      if (c) {
+        const m = mapModel(it.model);
+        wrap.updateWorldMatrix(true, false);
+        return new THREE.Box3()
+          .setFromCenterAndSize(
+            new THREE.Vector3(c.x - m.w / 2, c.y, c.z - m.d / 2),
+            new THREE.Vector3(c.w, c.h, c.d),
+          )
+          .applyMatrix4(wrap.matrixWorld);
+      }
+    }
+    const b = new THREE.Box3();
+    for (const id of [it.id, ...standingOn(this.plan.items, it.id)]) {
+      const t = this.itemOf(id);
+      const at = this.itemGroups.get(id)?.position;
+      if (!t || !at) continue;
+      const f = fp(t);
+      b.expandByPoint(new THREE.Vector3(at.x - f.w / 2, at.y, at.z - f.d / 2));
+      b.expandByPoint(new THREE.Vector3(at.x + f.w / 2, at.y + this.topOf(t), at.z + f.d / 2));
+    }
+    return b;
+  }
+
+  /** The turn a focused thing is seen at: straight at its front, else its room's. */
+  private itemTurn(it: Item): number {
+    if (hasFront(it.model)) return nearestTurn(this.view.az, frontAz(it.rot));
+    return this.roomTurn(it.roomId) ?? nearestTurn(this.view.az, this.backAz);
+  }
+
+  /** Frames the focused thing in the part of the map the controls and its card leave clear. */
+  private fitItem(animate = true, turn?: number): void {
+    const it = this.itemOf(this.s.focusedItem);
+    if (!it) return;
+    const az = turn ?? this.itemTurn(it);
+    const b = this.boundsOfItem(it);
+    if (b.isEmpty()) return;
+    const c = b.getCenter(new THREE.Vector3());
+    const s = b.getSize(new THREE.Vector3());
+    const w = this.stage.clientWidth || 1;
+    const full = this.stage.clientHeight || 1;
+    const { top, bottom } = this.reserved();
+    const card = this.cardReserved();
+    const low = Math.max(bottom, card.bottom);
+    const sin = Math.sin(az);
+    const cos = Math.cos(az);
+    const across = s.x * Math.abs(cos) + s.z * Math.abs(sin);
+    const deep = s.x * Math.abs(sin) + s.z * Math.abs(cos);
+    const high = deep * Math.sin(ELEV) + s.y * Math.cos(ELEV);
+    const zoom = Math.max(
+      0.2,
+      Math.min(
+        ITEM_ZOOM,
+        (this.view.span * (Math.max(80, w - card.west - card.east) / full)) / (across * ITEM_PAD),
+        (this.view.span * (Math.max(80, full - top - low) / full)) / (high * ITEM_PAD),
+      ),
+    );
+    // Centred in that part, as fitTo does: away from the camera, and to its right.
+    const px = this.view.span / zoom / full;
+    const away = (px * (top - low)) / 2 / Math.sin(ELEV);
+    const right = (px * (card.east - card.west)) / 2;
+    const target = new THREE.Vector3(
+      c.x - sin * away + cos * right,
+      c.y,
+      c.z - cos * away - sin * right,
+    );
+    this.tween({ target, zoom, az }, animate);
+  }
+
+  fitLevel = (animate = true, az?: number): void =>
     this.fitTo(
       this.boundsOfRooms(this.plan.rooms.filter((r) => r.levelKey === this.s.levelKey)),
       animate,
+      az,
     );
 
-  fitAll = (animate = true): void => {
-    if (this.s.allFloors) this.fitTo(this.boundsOfRooms(this.plan.rooms), animate);
-    else this.fitLevel(animate);
+  fitAll = (animate = true, az?: number): void => {
+    if (this.s.allFloors) this.fitTo(this.boundsOfRooms(this.plan.rooms), animate, az);
+    else this.fitLevel(animate, az);
   };
 
+  /** Within the zoom's limits; closer only where a focused thing's fit already is. */
+  private clampZoom = (z: number): number =>
+    Math.max(0.2, Math.min(Math.max(MAX_ZOOM, this.view.zoom), z));
+
   zoomBy(f: number): void {
-    this.tween({ zoom: Math.max(0.2, Math.min(10, this.view.zoom * f)) });
+    this.tween({ zoom: this.clampZoom(this.view.zoom * f) });
   }
 
   turnBy(quarters: number): void {
     const az = this.view.az + (quarters * Math.PI) / 2;
     this.tween({ az });
-    if (this.s.focused) writeTurn(this.s.focused, az);
+    // Turned round a focused thing, the room keeps its own turn.
+    if (this.s.focused && !this.s.focusedItem) writeTurn(this.s.focused, az);
   }
 
   /**
@@ -1321,11 +1447,14 @@ export class MapEngine {
     return want === null ? undefined : nearestTurn(this.view.az, want);
   }
 
-  /** The map's box changed (full screen on a phone, or out of it): framed again in the new one. */
-  refit(): void {
+  /** The map's box changed (full screen on a phone, or out of it), or the card's over a focused
+   * thing: framed again in the new one, at the same turn. A camera on its way goes on. */
+  refit(animate = this.tw !== null): void {
+    const az = this.tw?.to.az ?? this.view.az;
     const f = this.roomOf(this.s.focused);
-    if (f) this.fitTo(this.boundsOfRooms([f]), false);
-    else this.fitAll(false);
+    if (this.s.focusedItem) this.fitItem(animate, az);
+    else if (f) this.fitTo(this.boundsOfRooms([f]), animate, az);
+    else this.fitAll(animate, az);
   }
 
   /** On a phone the card opens over the map's lower part: moves the view so the selected room or
@@ -1409,6 +1538,7 @@ export class MapEngine {
 
   private tween(to: { target?: THREE.Vector3; zoom?: number; az?: number }, animate = true): void {
     if (!animate || reducedMotion()) {
+      this.tw = null;
       if (to.target) this.view.target.copy(to.target);
       if (to.zoom) this.view.zoom = to.zoom;
       if (to.az !== undefined) this.view.az = to.az;
@@ -1418,7 +1548,7 @@ export class MapEngine {
     this.tw = {
       from: { target: this.view.target.clone(), zoom: this.view.zoom, az: this.view.az },
       to,
-      start: performance.now(),
+      start: null,
       dur: 420,
     };
     this.request();
@@ -1426,11 +1556,16 @@ export class MapEngine {
 
   private stepTween(now: number): void {
     const tw = this.tw;
-    if (!tw) return;
+    // A map that opens flying in waits for its first drawing, which can take seconds.
+    if (!tw || this.firstDraw === null) return;
+    tw.start ??= now;
     let k = Math.min(1, (now - tw.start) / tw.dur);
     k = 1 - (1 - k) ** 3;
     if (tw.to.target) this.view.target.lerpVectors(tw.from.target, tw.to.target, k);
-    if (tw.to.zoom) this.view.zoom = tw.from.zoom + (tw.to.zoom - tw.from.zoom) * k;
+    if (tw.to.zoom && tw.to.target) {
+      // Moving too, what the map shows shrinks evenly, so where it is going stays in view.
+      this.view.zoom = 1 / (1 / tw.from.zoom + (1 / tw.to.zoom - 1 / tw.from.zoom) * k);
+    } else if (tw.to.zoom) this.view.zoom = tw.from.zoom + (tw.to.zoom - tw.from.zoom) * k;
     if (tw.to.az !== undefined) this.view.az = tw.from.az + (tw.to.az - tw.from.az) * k;
     if (k >= 1) this.tw = null;
   }
@@ -1486,7 +1621,7 @@ export class MapEngine {
       const close = this.view.zoom > 1.8 || !!focused;
       if (focused || planView) {
         for (const it of this.plan.items) {
-          if (this.itemLevel(it) !== levelKey || (focused && it.roomId !== focused)) continue;
+          if (this.itemLevel(it) !== levelKey || this.ghosted(it)) continue;
           const n = this.info.countIn(it);
           if (!planView && n === null) continue;
           if ((planView && it.on) || this.unseen(it)) continue;
@@ -1644,7 +1779,10 @@ export class MapEngine {
       const pick = o.userData.pick as Pick | undefined;
       if (o.parent?.userData.pinKind || pick?.type === 'handle') return;
       if (sel.type === 'room' && pick?.type !== 'room') return;
-      const dim = !!this.s.focused && this.roomIdOf(pick) !== this.s.focused;
+      const dim =
+        pick?.type === 'item'
+          ? this.ghosted(this.itemOf(pick.id))
+          : !!this.s.focused && this.roomIdOf(pick) !== this.s.focused;
       const b = this.baseOf(o);
       o.material = isSel
         ? this.tinted(this.glowMats, b, 0.35)
@@ -1669,6 +1807,8 @@ export class MapEngine {
   }
 
   private applyFocus(): void {
+    const item = this.s.focusedItem;
+    this.solid = new Set(item ? [item, ...standingOn(this.plan.items, item)] : []);
     for (const id of this.roomGroups.keys()) this.paint({ type: 'room', id });
     for (const id of this.itemGroups.keys()) this.paint({ type: 'item', id });
     this.showBatches();
@@ -1680,27 +1820,72 @@ export class MapEngine {
   drill(roomId: string, animate = true): void {
     const r = this.roomOf(roomId);
     if (!r) return;
+    const back = this.leaveItem();
     if (this.s.allFloors || r.levelKey !== this.s.levelKey) this.setLevel(r.levelKey, false);
     this.s.focused = roomId;
     this.applyFocus();
-    this.fitTo(this.boundsOfRooms([r]), animate, this.roomTurn(roomId));
+    this.fitTo(this.boundsOfRooms([r]), animate, this.roomTurn(roomId) ?? this.backTurn(back));
     this.emit();
   }
 
-  /** Out of the room, back to the floor. */
+  /** Out of the room, and of a thing in it with its card, back to the floor. */
   up(): void {
+    const back = this.leaveItem();
+    if (back !== undefined) this.select(null, false);
     this.s.focused = null;
     this.applyFocus();
-    this.fitLevel();
+    this.fitLevel(true, this.backTurn(back));
     this.emit();
   }
+
+  /**
+   * To a thing, or one of its compartments: into its room, the camera to its front, and everything
+   * beside it fades. Not while arranging or in the plan view, which keep their own view.
+   */
+  focusItem(itemId: string, partId: string | null = null, animate = true): void {
+    const it = this.itemOf(itemId);
+    const r = this.roomOf(it?.roomId);
+    if (!it || !r || this.s.arranging || this.s.planView) return;
+    // From one thing to the next, the way back stays the one from before the first.
+    if (!this.s.focusedItem) this.backAz = this.tw?.to.az ?? this.view.az;
+    this.leaveItem();
+    if (this.s.allFloors || r.levelKey !== this.s.levelKey) this.setLevel(r.levelKey, false);
+    this.s.focused = r.id;
+    this.s.focusedItem = it.id;
+    this.s.focusedPart = partId;
+    this.applyFocus();
+    this.fitItem(animate);
+    this.emit();
+  }
+
+  /** Back from a focused thing to its room. */
+  unfocusItem(animate = true): void {
+    const back = this.leaveItem();
+    if (back === undefined) return;
+    this.applyFocus();
+    const r = this.roomOf(this.s.focused);
+    if (r) this.fitTo(this.boundsOfRooms([r]), animate, this.roomTurn(r.id) ?? this.backTurn(back));
+    else this.fitAll(animate, this.backTurn(back));
+    this.emit();
+  }
+
+  /** Lets go of the focused thing, the camera and what is faded still to follow: the turn to go
+   * back to, or undefined when none was focused. */
+  private leaveItem(): number | undefined {
+    if (!this.s.focusedItem) return undefined;
+    this.s.focusedItem = null;
+    this.s.focusedPart = null;
+    return this.backAz;
+  }
+
+  private backTurn = (back: number | undefined): number | undefined =>
+    back === undefined ? undefined : nearestTurn(this.view.az, back);
 
   private applyPin(it: Item): void {
     for (const p of this.pinMeshes) {
       if (p.userData.item !== it.id) continue;
       const kind = p.userData.pinKind as MapAttentionKind;
-      p.visible =
-        this.shown[kind] && (!this.s.focused || it.roomId === this.s.focused) && !this.unseen(it);
+      p.visible = this.shown[kind] && !this.ghosted(it) && !this.unseen(it);
     }
   }
 
@@ -1708,11 +1893,7 @@ export class MapEngine {
     for (const p of this.pinMeshes) {
       const it = this.itemOf(p.userData.item as string);
       const kind = p.userData.pinKind as MapAttentionKind;
-      p.visible =
-        !!it &&
-        this.shown[kind] &&
-        (!this.s.focused || it.roomId === this.s.focused) &&
-        !this.unseen(it);
+      p.visible = !!it && this.shown[kind] && !this.ghosted(it) && !this.unseen(it);
     }
     this.request();
   }
@@ -1778,6 +1959,8 @@ export class MapEngine {
 
   setArranging(on: boolean): void {
     if (on && this.s.allFloors) this.setLevel(this.s.levelKey);
+    // Arranging starts from the room: a selection doesn't move the camera there.
+    if (on) this.unfocusItem();
     this.s.arranging = on;
     for (const [id, h] of this.handles) h.visible = on && !this.roomOf(id)?.locked;
     for (const g of this.roomGroups.values()) {
@@ -1849,6 +2032,8 @@ export class MapEngine {
 
   private pick(x: number, y: number): Pick | null {
     this.ray.setFromCamera(this.ndc(x, y), this.camera);
+    // A faded thing beside the focused one: only where nothing solid stands behind it.
+    let ghost: Pick | null = null;
     // Batched things hide their own bodies, but the bodies still answer the ray.
     const objs: THREE.Object3D[] = [];
     for (const g of this.levelGroups.values()) {
@@ -1866,9 +2051,13 @@ export class MapEngine {
         if (it && this.unseen(it)) continue;
       }
       if (this.s.focused && p.type !== 'handle' && this.roomIdOf(p) !== this.s.focused) continue;
-      return p;
+      if (p.type === 'item' && this.ghosted(this.itemOf(p.id))) {
+        ghost ??= p;
+        continue;
+      }
+      return p.type === 'item' ? p : (ghost ?? p);
     }
-    return null;
+    return ghost;
   }
 
   /** Where a point of the map is on the canvas, in its pixels. */
@@ -1977,7 +2166,7 @@ export class MapEngine {
       'wheel',
       (e) => {
         e.preventDefault();
-        this.view.zoom = Math.max(0.2, Math.min(10, this.view.zoom * Math.exp(-e.deltaY * 0.0015)));
+        this.view.zoom = this.clampZoom(this.view.zoom * Math.exp(-e.deltaY * 0.0015));
         this.request();
       },
       { passive: false },
@@ -2006,6 +2195,7 @@ export class MapEngine {
     }
     this.pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
     this.dropHold();
+    const cut = this.tw;
     this.tw = null;
     this.busy++;
     this.tip.hidden = true;
@@ -2016,6 +2206,7 @@ export class MapEngine {
       sx: e.clientX,
       sy: e.clientY,
       prev: this.snapshot(),
+      cut,
     };
     if (this.pts.size > 1) {
       // A second finger: a pinch or a pan, never a drag (a room stays where it got to).
@@ -2129,7 +2320,7 @@ export class MapEngine {
       const b = this.groundAt(now.mx, now.my);
       if (a && b) this.view.target.add(a.sub(b));
       if (now.n === 2 && prev.d > 0) {
-        this.view.zoom = Math.max(0.2, Math.min(10, (this.view.zoom * now.d) / prev.d));
+        this.view.zoom = this.clampZoom((this.view.zoom * now.d) / prev.d);
         if (!this.s.planView && now.ang !== prev.ang) {
           this.view.az -= now.ang - prev.ang;
           this.twisted = true;
@@ -2302,9 +2493,15 @@ export class MapEngine {
     }
     if (this.twisted) {
       this.twisted = false;
-      if (this.s.focused) writeTurn(this.s.focused, this.view.az);
+      if (this.s.focused && !this.s.focusedItem) writeTurn(this.s.focused, this.view.az);
     }
     if (performance.now() - gesture.start < 350 && gesture.moved < 8) {
+      // The second of a double tap while the first one's flight is under way: what is under the
+      // finger has moved, so it picks nothing and the flight goes on.
+      if (gesture.cut && this.s.focused && performance.now() - this.lastTap.t < 320) {
+        this.tween(gesture.cut.to);
+        return;
+      }
       let p = this.pick(e.clientX, e.clientY);
       // A finger's tap on a corner is a tap on its room.
       if (p?.type === 'handle' && e.pointerType === 'touch') p = { type: 'room', id: p.id };
@@ -2325,6 +2522,8 @@ export class MapEngine {
         const rid = this.roomIdOf(sel);
         if (rid && this.s.focused !== rid) this.drill(rid);
       } else if (!same(sel, this.s.selected)) this.select(sel);
+      // A tap isn't a pan: the camera goes on to where it was going, unless this took it elsewhere.
+      if (gesture.cut && !this.tw) this.tween(gesture.cut.to);
       this.lastTap = { t: now, key };
       // #238: a tap on furniture picks the compartment it hit, outside Arrange.
       const furn = sel?.type === 'item' && !this.s.arranging ? this.itemOf(sel.id) : undefined;
@@ -2339,6 +2538,13 @@ export class MapEngine {
     if (on && this.s.allFloors) {
       this.s.allFloors = false;
       this.applyLevels();
+      this.applyFocus();
+    }
+    // The plan view shows the room a focused thing is in.
+    const back = this.leaveItem();
+    if (back !== undefined) {
+      this.tw = null;
+      this.view.az = back;
       this.applyFocus();
     }
     this.s.planView = on;
