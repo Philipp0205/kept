@@ -539,7 +539,7 @@ describe.each([
   });
 
   it('is whole furniture at 77%, as before', () => {
-    expect(filled('shelf')).toBeCloseTo(1 / 1.3, 1);
+    expect(filled('shelf')).toBeCloseTo(1 / 1.3, 2);
   });
 });
 
