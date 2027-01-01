@@ -52,6 +52,7 @@ import { Segmented } from '@/components/ui/segmented';
 import { TickBox } from '@/components/ui/tick-box';
 import { isolate } from '@/lib/bidi';
 import { useFormat } from '@/lib/format';
+import { setCutLines, takesCutLines, useCutLines } from './cut-lines';
 import { labelsTooLong, useLabelMeasure } from './fit';
 import { LabelCell } from './label-cell';
 import { useLabelChoice, type WhichThings } from './label-choice';
@@ -61,7 +62,13 @@ import { cellMetrics, perPage } from './layout';
 import { usePrintPlace } from './print-place';
 import { useQrEncoder } from './qr';
 import { blankSample, StartCellPicker } from './start-cell';
-import { DEFAULT_STOCK, rememberedStock, StockPicker, useStockText } from './stock-picker';
+import {
+  CutLinesChoice,
+  DEFAULT_STOCK,
+  rememberedStock,
+  StockPicker,
+  useStockText,
+} from './stock-picker';
 import { useLabelStocks } from './stocks';
 
 /** Where the builder was opened from (the `/labels` search). */
@@ -156,6 +163,7 @@ export function BatchBuilder({
   // another account's): then the default.
   const stock = own.resolve(stockKey) ?? labelStock(DEFAULT_STOCK);
   const sheet = isSheet(stock);
+  const cutLines = useCutLines(stock.key);
   const [start, setStart] = useState(1);
   const startCell = sheet ? Math.min(start, perPage(stock)) : 1;
   const [blankCount, setBlankCount] = useState(() => {
@@ -388,6 +396,11 @@ export function BatchBuilder({
           </Notice>
         ) : null}
         <div className="grid gap-2">
+          {takesCutLines(stock) ? (
+            <div className="sm:max-w-sm">
+              <CutLinesChoice isSelected={cutLines} onChange={(on) => setCutLines(stock.key, on)} />
+            </div>
+          ) : null}
           <div className="flex flex-wrap gap-2">
             <Button
               onPress={() => create.mutate()}
