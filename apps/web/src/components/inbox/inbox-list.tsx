@@ -345,9 +345,11 @@ export function InboxList({ local }: { local?: LocalQueue | null }) {
               placeholder: t`Search names, shops, places`,
               // In the 384 px list column the strip's buttons get their own row (UI audit L6).
               ...(reviewPane ? { fullRow: true } : {}),
-              // Beside the search box, so it is there before anything is ticked.
+              // Beside the search box (on the buttons' row on a phone), so it is there before
+              // anything is ticked.
               ...(draftIds.length
                 ? {
+                    endFlows: true,
                     end: (
                       <SelectAllButton
                         order={draftIds}

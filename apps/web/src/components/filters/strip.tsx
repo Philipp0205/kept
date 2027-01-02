@@ -64,6 +64,11 @@ export type StripSearch = {
    * narrow column on a wide screen (the inbox's 384 px list, where Views wrapped; UI audit L6).
    */
   fullRow?: boolean;
+  /**
+   * Below md the box takes its own full row and `end` joins the buttons' row after it, instead of
+   * squeezing the box beside it (the inbox's Select all cut the placeholder at 390 px).
+   */
+  endFlows?: boolean;
 };
 
 export type FilterStripProps = {
@@ -471,6 +476,7 @@ function SearchBox({
   large,
   end,
   fullRow,
+  endFlows,
 }: StripSearch & {
   ref: RefObject<HTMLInputElement | null>;
   value: string;
@@ -505,7 +511,9 @@ function SearchBox({
         // Beside its end controls the box keeps room for its words (#321: a chip beside it took
         // all but "Search H"); a chip that doesn't fit then wraps to the next line.
         end
-          ? 'flex-1 md:min-w-48'
+          ? endFlows
+            ? 'basis-full md:flex-1 md:basis-auto md:min-w-48'
+            : 'flex-1 md:min-w-48'
           : fullRow
             ? 'basis-full'
             : 'basis-full md:min-w-64 md:flex-[1_1_16rem]',
@@ -576,6 +584,7 @@ function SearchBox({
         // Never narrower than the box's room and its end controls (#321: a chip beside it
         // covered Export); what doesn't fit beside it wraps to the next line.
         end && !fullRow && 'md:min-w-min md:flex-[1_1_16rem]',
+        end && endFlows && 'max-md:contents',
       )}
     >
       {box}
