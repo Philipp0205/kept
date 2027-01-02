@@ -2,7 +2,7 @@
  * Read-only share links (1.5): sharing a box from its page, the link shown once; the
  * location's list with its states, preview and revoke after an in-app confirm; the public page
  * with only the whitelisted fields, and "This link has expired" for a link that no longer opens;
- * and Search's list shared only when narrowed to one location.
+ * and Search's list not offered for sharing (hidden in this fork on purpose).
  */
 import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
@@ -165,27 +165,19 @@ describe('The public page', () => {
   });
 });
 
+// Hidden in this fork on purpose (SHOW_SHARE_SEARCH in routes/_app/search.tsx).
 describe('Search → Share this list', () => {
-  it('asks for one location first, then shares the words and filters', async () => {
-    await renderApp('/search?q=winter');
-    const share = await screen.findByRole('button', { name: 'Share this list' });
-    expect(share).toBeDisabled();
+  it.each([
+    ['a plain search', '/search?q=winter'],
+    ['a search narrowed to one location', `/search?q=winter&f.location=${IDS.home}`],
+  ])('is not offered on %s', async (_, path) => {
+    await renderApp(path);
+    // The result with its location's name: the search and the locations, which the action waits
+    // for, have both loaded.
     expect(
-      screen.getByText('Filter it to one location you run to share this list.'),
+      await screen.findByRole('link', { name: /Winter scarves.*Home/ }, { timeout: 3000 }),
     ).toBeInTheDocument();
-  });
-
-  it('shares a list narrowed to one location', async () => {
-    const { user, mock } = await renderApp(`/search?q=winter&f.location=${IDS.home}`);
-    await user.click(await screen.findByRole('button', { name: 'Share this list' }));
-    const sheet = within(await screen.findByRole('dialog', { name: 'Share a read-only link' }));
-    expect(sheet.getByRole('textbox', { name: 'Name on the page' })).toHaveValue('winter');
-    await user.click(sheet.getByRole('button', { name: 'Make link' }));
-    await sheet.findByText(/^http:\/\/kept\.test\/s\//);
-    expect(mock.lastCall('POST', sharelinkPaths.links(IDS.home))?.body).toEqual({
-      view: { q: 'winter' },
-      title: 'winter',
-      expiresInDays: 30,
-    });
+    // The button and its hints ("… to share this list.").
+    expect(screen.queryByText(/share this list/i)).toBeNull();
   });
 });
