@@ -242,13 +242,21 @@ export function EventRow({
           )}
         </div>
         <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-small text-ink-2">
+          {/* The comma binds to the part before it, in the same flex item, so no gap opens. */}
           {moved ? null : (
-            <>
+            <span>
               <bdi>{who}</bdi>
               <span aria-hidden="true">{sep().trim()}</span>
-            </>
+            </span>
           )}
-          <time dateTime={event.at}>{f.dateTime(event.at)}</time>
+          {event.mergedFrom ? (
+            <span>
+              <time dateTime={event.at}>{f.dateTime(event.at)}</time>
+              <span aria-hidden="true">{sep().trim()}</span>
+            </span>
+          ) : (
+            <time dateTime={event.at}>{f.dateTime(event.at)}</time>
+          )}
           {event.mergedFrom ? <MergedFrom name={event.mergedFrom.name} /> : null}
           {locationName ? (
             <Pill className="ms-1">
@@ -343,18 +351,15 @@ function Lines({ event }: { event: HistoryEvent }) {
  */
 function MergedFrom({ name }: { name: string | null }) {
   return (
-    <>
-      <span aria-hidden="true">{sep().trim()}</span>
-      <span>
-        {name ? (
-          <Trans>
-            merged from <bdi>{name}</bdi>
-          </Trans>
-        ) : (
-          <Trans>merged from a thing with no name</Trans>
-        )}
-      </span>
-    </>
+    <span>
+      {name ? (
+        <Trans>
+          merged from <bdi>{name}</bdi>
+        </Trans>
+      ) : (
+        <Trans>merged from a thing with no name</Trans>
+      )}
+    </span>
   );
 }
 

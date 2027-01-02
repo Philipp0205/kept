@@ -960,6 +960,20 @@ describe('Home: recent activity', () => {
     expect(within(recent).getAllByRole('article')[0]).toHaveTextContent('Added HDMI cable, 2 m');
   });
 
+  it('the comma sits right after the name, in the same box, and is hidden from readers', async () => {
+    await renderApp('/');
+    const recent = await section('Recent activity');
+    await waitFor(() => expect(within(recent).getAllByRole('article')).toHaveLength(3));
+    const article = within(recent).getAllByRole('article')[0] as HTMLElement;
+    const time = article.querySelector('time') as HTMLElement;
+    const group = time.previousElementSibling as HTMLElement;
+    const comma = group.querySelector('[aria-hidden="true"]') as HTMLElement;
+    expect(comma).toHaveTextContent(/^,$/);
+    expect(comma.previousElementSibling?.tagName).toBe('BDI');
+    expect(comma.nextSibling).toBeNull();
+    expect(group.textContent).toMatch(/\S,$/);
+  });
+
   it('five on desktop', async () => {
     media(['(min-width: 768px)']);
     await renderApp('/');
