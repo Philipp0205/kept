@@ -62,7 +62,15 @@ export type ListSurfaceProps<T> = {
   /** The list's accessible name. */
   label: string;
   /** The search box; `false` for a list too short to need one. */
-  search?: { placeholder?: string; label?: string; end?: ReactNode; fullRow?: boolean } | false;
+  search?:
+    | {
+        placeholder?: string;
+        label?: string;
+        end?: ReactNode;
+        fullRow?: boolean;
+        endFlows?: boolean;
+      }
+    | false;
   filters?: FilterDef[];
   /** The list's saved views (D205): `activity`, `trash`, `things`, `contents`, … */
   surface?: Surface;
@@ -322,6 +330,7 @@ export function ListSurface<T>({
                   placeholder: search.placeholder ?? t`Search`,
                   ...(search.end ? { end: search.end } : {}),
                   ...(search.fullRow ? { fullRow: true } : {}),
+                  ...(search.endFlows ? { endFlows: true } : {}),
                 }
           }
         />

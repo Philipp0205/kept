@@ -678,6 +678,19 @@ describe('the inbox', () => {
     expect(screen.queryByRole('toolbar', { name: 'Selected drafts' })).toBeNull();
   });
 
+  it('on a phone the search box takes its own row and Select all joins the buttons row', async () => {
+    await renderApp('/inbox');
+    await card('Bosch impact driver, 18 V');
+    const form = screen.getByRole('searchbox', { name: 'Search the inbox' }).closest('form');
+    const selectAll = screen.getByRole('button', { name: 'Select all' });
+    // The wrapper is no box below md, so Select all flows into the strip's row; from md it is
+    // beside the box as before.
+    const wrapper = form?.parentElement;
+    expect(wrapper).toContainElement(selectAll);
+    expect(wrapper).toHaveClass('max-md:contents');
+    expect(form).toHaveClass('basis-full', 'md:flex-1');
+  });
+
   it('the review pane shows a draft photo large, still there while naming, and opens it full screen', async () => {
     wide();
     const { user } = await renderApp('/inbox?f.kind=draft', { state: withPhotos() });
