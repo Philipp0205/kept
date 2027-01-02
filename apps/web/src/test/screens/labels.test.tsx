@@ -16,6 +16,7 @@ import { resetLabelLook } from '@/components/labels/label-look';
 import { resetPrintPlace } from '@/components/labels/print-place';
 import { setQrContent } from '@/components/labels/qr';
 import { FSI, PDI } from '@/lib/bidi';
+import { PHONE } from '@/lib/media';
 import { expectLogicalOnly } from '@/test/render';
 import { findHeading, pathOf, renderApp } from '../app';
 
@@ -46,6 +47,7 @@ function batchPosts() {
 
 afterEach(() => {
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
   // "Print the place" is remembered on this browser: each test starts with it on.
   localStorage.removeItem('kept.labels.place');
   resetPrintPlace();
@@ -221,6 +223,65 @@ describe('the batch builder', () => {
     await user.click(screen.getByRole('button', { name: '1 sheet (24)' }));
     expect(screen.getByRole('button', { name: 'Print 24 labels' })).toBeInTheDocument();
   });
+
+  /** True when `a` comes before `b` in the document (reading and tab order). */
+  const comesBefore = (a: HTMLElement, b: HTMLElement) =>
+    Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+
+  it('reads stock, then the sheet preview and start cell, then cut lines and Print (phone order)', async () => {
+    stubPhone(true);
+    const { user } = await renderApp(`/labels?loc=${IDS.home}&things=${T.hdmiCable},${T.box3}`);
+    expect(await screen.findByRole('img', { name: '7KQ4MZ' })).toBeInTheDocument();
+    await pickStock(user, /A4 sheet, 8 labels/);
+    const printButton = screen.getByRole('button', { name: 'Print 2 labels' });
+    const stockChange = screen.getByRole('button', { name: 'Change' });
+    const cell = screen.getByRole('radio', { name: 'Label 5, row 3, column 1' });
+    const cutLines = screen.getByRole('checkbox', { name: /Print cut lines/ });
+    expect(comesBefore(stockChange, cell)).toBe(true);
+    expect(comesBefore(cell, cutLines)).toBe(true);
+    expect(comesBefore(cutLines, printButton)).toBe(true);
+    // The start cell still works from its new place.
+    await user.click(cell);
+    expect(screen.getByText(/^Start at label 5/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Print 2 labels' })).toBeEnabled();
+  });
+
+  /** A phone (or not) for `useMediaQuery(PHONE)`; undone by `vi.unstubAllGlobals()` in afterEach. */
+  const stubPhone = (phone: boolean) =>
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: phone && query === PHONE,
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }));
+
+  it('a roll shows its label preview before Print, and a blank roll too', async () => {
+    stubPhone(true);
+    const { user } = await renderApp(`/labels?loc=${IDS.home}&blank=24`);
+    expect(await screen.findByRole('button', { name: 'Print 24 labels' })).toBeEnabled();
+    await pickStock(user, /40 × 30 mm roll/);
+    expect(
+      comesBefore(
+        screen.getByText('Label preview'),
+        screen.getByRole('button', { name: /^Print/ }),
+      ),
+    ).toBe(true);
+  });
+
+  it('keeps the desktop order: options and actions in the left column, then the preview', async () => {
+    // Desktop by matchMedia saying "not a phone", and by there being no matchMedia at all.
+    for (const stub of [false, true]) {
+      if (stub) stubPhone(false);
+      const view = await renderApp(`/labels?loc=${IDS.home}&things=${T.hdmiCable}`);
+      const cell = await screen.findByRole('radio', { name: /^Label 1,/ });
+      const cutLines = screen.getByRole('checkbox', { name: /Print cut lines/ });
+      const print = screen.getByRole('button', { name: 'Print 1 label' });
+      expect(comesBefore(cutLines, print)).toBe(true);
+      expect(comesBefore(print, cell)).toBe(true);
+      view.unmount();
+    }
+  });
+
   it('offers "Print the place" only on a stock that prints the place (#695)', async () => {
     const { user } = await renderApp(`/labels?loc=${IDS.home}&things=${T.hdmiCable}`);
     expect(await screen.findByRole('img', { name: '7KQ4MZ' })).toBeInTheDocument();

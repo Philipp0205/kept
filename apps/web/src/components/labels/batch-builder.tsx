@@ -52,6 +52,7 @@ import { Segmented } from '@/components/ui/segmented';
 import { TickBox } from '@/components/ui/tick-box';
 import { isolate } from '@/lib/bidi';
 import { useFormat } from '@/lib/format';
+import { PHONE, useMediaQuery } from '@/lib/media';
 import { setCutLines, takesCutLines, useCutLines } from './cut-lines';
 import { labelsTooLong, useLabelMeasure } from './fit';
 import { LabelCell } from './label-cell';
@@ -261,229 +262,255 @@ export function BatchBuilder({
     other: '# things were left out: their IDs are still pending.',
   });
 
-  return (
-    <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,380px)] md:items-start md:gap-7">
-      <div className="grid min-w-0 content-start gap-5">
-        {source.unprinted && onUnprintedKind && source.kind !== 'blank' ? (
-          <Segmented<'things' | 'places'>
-            label={t`What to label`}
-            value={source.kind}
-            onChange={onUnprintedKind}
-            options={[
-              { id: 'things', label: t`Things` },
-              { id: 'places', label: t`Places` },
-            ]}
-            description={
-              source.kind === 'places'
-                ? t`Every place in here with no printed label, the ones never labelled too: each gets its ID now.`
-                : t`Every thing in here with no printed label.`
-            }
-          />
-        ) : null}
-        {blank ? (
-          <BlankCount
-            value={blankCount}
-            onChange={setBlankCount}
-            max={maxBlank}
-            unclaimed={unclaimed}
-            sheetCount={sheet ? perPage(stock) : undefined}
-            startCell={startCell}
-          />
-        ) : (
-          <section className="grid gap-2">
-            <h2 className="eyebrow m-0">
-              {plural(count, { one: 'Printing #', other: 'Printing #' })}
-            </h2>
-            {choice.offered ? (
-              <Segmented<WhichThings>
-                label={t`Which things`}
-                value={choice.which}
-                onChange={choice.choose}
-                options={[
-                  { id: 'all', label: t`All` },
-                  { id: 'boxes', label: t`Boxes and loose things` },
-                ]}
-              />
-            ) : null}
-            {preview.isPending ? (
-              <LoadingRows rows={2} />
-            ) : labels.length === 0 && !preview.isError ? (
-              <EmptyState icon={<PrinterIcon />} title={t`Nothing to print`}>
-                {source.unprinted ? (
-                  <Trans>Everything here already has a printed label.</Trans>
-                ) : (
-                  <Trans>None of these has an ID yet.</Trans>
-                )}
-              </EmptyState>
-            ) : (
-              <ul className="m-0 grid list-none gap-0 overflow-hidden rounded-[10px] border border-line bg-surface p-0 sm:grid-cols-2">
-                {labels.map((l) => {
-                  const row = (
-                    <>
-                      {/* Not printed yet: the code quietly; amber is for a printed label. */}
-                      <IdChip code={l.code} variant="quiet" />
-                      <bdi className="min-w-0 text-small text-ink-2 [overflow-wrap:anywhere]">
-                        {l.name ?? ''}
-                      </bdi>
-                    </>
-                  );
-                  return (
-                    <li
-                      key={l.code}
-                      className="flex min-w-0 items-center gap-2.5 border-line px-3 py-2 not-first:border-t sm:nth-2:border-t-0 sm:even:border-s"
-                    >
-                      {choice.choosable ? (
-                        <TickBox
-                          isSelected={choice.isTicked(l)}
-                          onChange={(on) => choice.tick(l, on)}
-                          // The row keeps its own height: the padding is the box's, a 44 px target.
-                          className="-my-2 flex-1"
-                        >
-                          <span className="flex min-w-0 items-center gap-2.5">{row}</span>
-                        </TickBox>
-                      ) : (
-                        row
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </section>
-        )}
+  const phone = useMediaQuery(PHONE);
 
-        {pending > 0 ? (
-          <Notice title={pendingText}>
-            <Trans>
-              They get their IDs when the phone that captured them syncs. Print them then, from
-              "Print pending labels" on that phone.
-            </Trans>
-          </Notice>
-        ) : null}
-        {preview.isError ? <Notice tone="danger">{errorText(preview.error)}</Notice> : null}
-        {already ? <AlreadyOnASheet batch={already} resolve={own.resolve} /> : null}
-
-        <StockPicker
-          value={stock.key}
-          stocks={own.stocks}
-          accountId={location.ownerAccountId}
-          onChange={(key) => {
-            const next = own.resolve(key) ?? labelStock(DEFAULT_STOCK);
-            if (blank && blankCount === defaultBlankCount(stock, maxBlank)) {
-              setBlankCount(defaultBlankCount(next, maxBlank));
-            }
-            setStockKey(key);
-            setStart(1);
-          }}
+  const head = (
+    <>
+      {source.unprinted && onUnprintedKind && source.kind !== 'blank' ? (
+        <Segmented<'things' | 'places'>
+          label={t`What to label`}
+          value={source.kind}
+          onChange={onUnprintedKind}
+          options={[
+            { id: 'things', label: t`Things` },
+            { id: 'places', label: t`Places` },
+          ]}
+          description={
+            source.kind === 'places'
+              ? t`Every place in here with no printed label, the ones never labelled too: each gets its ID now.`
+              : t`Every thing in here with no printed label.`
+          }
         />
-        <LabelOptions
-          qr={hasQr(stock)}
-          // Only where this stock prints a place, and there are names to print it under.
-          place={cellMetrics(stock).place && !blank && standard}
+      ) : null}
+      {blank ? (
+        <BlankCount
+          value={blankCount}
+          onChange={setBlankCount}
+          max={maxBlank}
+          unclaimed={unclaimed}
+          sheetCount={sheet ? perPage(stock) : undefined}
+          startCell={startCell}
         />
-
-        {tooLong.length > 0 ? <TooLong labels={tooLong} /> : null}
-        {create.isError ? (
-          nothingLeft ? (
-            <NothingToLabel excluded={nothingLeft} />
-          ) : (
-            <Notice tone="danger">{errorText(create.error)}</Notice>
-          )
-        ) : null}
-        {tooMany ? (
-          <Notice tone="warn" title={t`To leave some out, tick at most ${maxListed}`}>
-            <Trans>Or tick them all to print them together.</Trans>
-          </Notice>
-        ) : null}
-        <div className="grid gap-2">
-          {takesCutLines(stock) ? (
-            <div className="sm:max-w-sm">
-              <CutLinesChoice isSelected={cutLines} onChange={(on) => setCutLines(stock.key, on)} />
-            </div>
+      ) : (
+        <section className="grid gap-2">
+          <h2 className="eyebrow m-0">
+            {plural(count, { one: 'Printing #', other: 'Printing #' })}
+          </h2>
+          {choice.offered ? (
+            <Segmented<WhichThings>
+              label={t`Which things`}
+              value={choice.which}
+              onChange={choice.choose}
+              options={[
+                { id: 'all', label: t`All` },
+                { id: 'boxes', label: t`Boxes and loose things` },
+              ]}
+            />
           ) : null}
-          <div className="flex flex-wrap gap-2">
-            <Button
-              onPress={() => create.mutate()}
-              isPending={create.isPending}
-              isDisabled={
-                count === 0 ||
-                tooMany ||
-                choice.waiting ||
-                // The old list's ids, while the new one is on its way.
-                (some && preview.isPlaceholderData) ||
-                preview.isError ||
-                preview.isPending ||
-                own.isPending
-              }
-            >
-              <PrinterIcon className="size-5" />
-              {plural(count, { one: 'Print # label', other: 'Print # labels' })}
-            </Button>
-            <Link
-              to="/labels"
-              className="inline-flex min-h-11 items-center rounded-[10px] px-3 font-semibold text-ink underline-offset-2 outline-none hover:underline focus-visible:outline-2 focus-visible:outline-info"
-            >
-              <Trans>Back</Trans>
-            </Link>
-          </div>
-          <p className="m-0 text-small text-ink-2">
-            {sheet ? (
-              <Trans>
-                Opens the print dialog at {stockTitle}, scale 100%. Afterwards Kept asks "Printed
-                OK?" and records the print date.
-              </Trans>
-            ) : (
-              <Trans>
-                Opens the print dialog: choose your label printer and this label size. Afterwards
-                Kept asks "Printed OK?" and records the print date.
-              </Trans>
-            )}
-          </p>
-        </div>
-      </div>
+          {preview.isPending ? (
+            <LoadingRows rows={2} />
+          ) : labels.length === 0 && !preview.isError ? (
+            <EmptyState icon={<PrinterIcon />} title={t`Nothing to print`}>
+              {source.unprinted ? (
+                <Trans>Everything here already has a printed label.</Trans>
+              ) : (
+                <Trans>None of these has an ID yet.</Trans>
+              )}
+            </EmptyState>
+          ) : (
+            <ul className="m-0 grid list-none gap-0 overflow-hidden rounded-[10px] border border-line bg-surface p-0 sm:grid-cols-2">
+              {labels.map((l) => {
+                const row = (
+                  <>
+                    {/* Not printed yet: the code quietly; amber is for a printed label. */}
+                    <IdChip code={l.code} variant="quiet" />
+                    <bdi className="min-w-0 text-small text-ink-2 [overflow-wrap:anywhere]">
+                      {l.name ?? ''}
+                    </bdi>
+                  </>
+                );
+                return (
+                  <li
+                    key={l.code}
+                    className="flex min-w-0 items-center gap-2.5 border-line px-3 py-2 not-first:border-t sm:nth-2:border-t-0 sm:even:border-s"
+                  >
+                    {choice.choosable ? (
+                      <TickBox
+                        isSelected={choice.isTicked(l)}
+                        onChange={(on) => choice.tick(l, on)}
+                        // The row keeps its own height: the padding is the box's, a 44 px target.
+                        className="-my-2 flex-1"
+                      >
+                        <span className="flex min-w-0 items-center gap-2.5">{row}</span>
+                      </TickBox>
+                    ) : (
+                      row
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
+      )}
 
-      <div className="grid min-w-0 content-start gap-2">
-        {sheet ? (
-          <StartCellPicker
-            stock={stock}
-            value={startCell}
-            onChange={setStart}
-            labels={picked}
-            count={count}
-            encode={encode}
-            measure={measure}
-          />
+      {pending > 0 ? (
+        <Notice title={pendingText}>
+          <Trans>
+            They get their IDs when the phone that captured them syncs. Print them then, from "Print
+            pending labels" on that phone.
+          </Trans>
+        </Notice>
+      ) : null}
+      {preview.isError ? <Notice tone="danger">{errorText(preview.error)}</Notice> : null}
+      {already ? <AlreadyOnASheet batch={already} resolve={own.resolve} /> : null}
+
+      <StockPicker
+        value={stock.key}
+        stocks={own.stocks}
+        accountId={location.ownerAccountId}
+        onChange={(key) => {
+          const next = own.resolve(key) ?? labelStock(DEFAULT_STOCK);
+          if (blank && blankCount === defaultBlankCount(stock, maxBlank)) {
+            setBlankCount(defaultBlankCount(next, maxBlank));
+          }
+          setStockKey(key);
+          setStart(1);
+        }}
+      />
+      <LabelOptions
+        qr={hasQr(stock)}
+        // Only where this stock prints a place, and there are names to print it under.
+        place={cellMetrics(stock).place && !blank && standard}
+      />
+
+      {tooLong.length > 0 ? <TooLong labels={tooLong} /> : null}
+      {create.isError ? (
+        nothingLeft ? (
+          <NothingToLabel excluded={nothingLeft} />
         ) : (
-          <>
-            <span className="eyebrow">
-              <Trans>Label preview</Trans>
-            </span>
-            <div className="justify-self-center overflow-hidden rounded-md border border-line shadow-[0_8px_24px_rgba(0,0,0,.1)]">
-              <div
-                // Printed size, zoomed to about 260 px wide.
-                style={{ zoom: 260 / ((stock.cell.w * 96) / 25.4) }}
-              >
-                <div style={{ inlineSize: `${stock.cell.w}mm`, blockSize: `${stock.cell.h}mm` }}>
-                  {/* Nothing ticked: empty paper, not a sample that looks like a blank label. */}
-                  {some && !first ? null : (
-                    <LabelCell
-                      label={first ?? blankSample()}
-                      stock={stock}
-                      encode={encode}
-                      measure={measure}
-                    />
-                  )}
-                </div>
+          <Notice tone="danger">{errorText(create.error)}</Notice>
+        )
+      ) : null}
+      {tooMany ? (
+        <Notice tone="warn" title={t`To leave some out, tick at most ${maxListed}`}>
+          <Trans>Or tick them all to print them together.</Trans>
+        </Notice>
+      ) : null}
+    </>
+  );
+
+  const previewPane = (
+    <>
+      {sheet ? (
+        <StartCellPicker
+          stock={stock}
+          value={startCell}
+          onChange={setStart}
+          labels={picked}
+          count={count}
+          encode={encode}
+          measure={measure}
+        />
+      ) : (
+        <>
+          <span className="eyebrow">
+            <Trans>Label preview</Trans>
+          </span>
+          <div className="justify-self-center overflow-hidden rounded-md border border-line shadow-[0_8px_24px_rgba(0,0,0,.1)]">
+            <div
+              // Printed size, zoomed to about 260 px wide.
+              style={{ zoom: 260 / ((stock.cell.w * 96) / 25.4) }}
+            >
+              <div style={{ inlineSize: `${stock.cell.w}mm`, blockSize: `${stock.cell.h}mm` }}>
+                {/* Nothing ticked: empty paper, not a sample that looks like a blank label. */}
+                {some && !first ? null : (
+                  <LabelCell
+                    label={first ?? blankSample()}
+                    stock={stock}
+                    encode={encode}
+                    measure={measure}
+                  />
+                )}
               </div>
             </div>
-            {blank ? (
-              <p className="m-0 text-small text-ink-2">
-                <Trans>Each blank label gets its own code when you print.</Trans>
-              </p>
-            ) : null}
-          </>
-        )}
+          </div>
+          {blank ? (
+            <p className="m-0 text-small text-ink-2">
+              <Trans>Each blank label gets its own code when you print.</Trans>
+            </p>
+          ) : null}
+        </>
+      )}
+    </>
+  );
+
+  const actions = (
+    <div className="grid gap-2">
+      {takesCutLines(stock) ? (
+        <div className="sm:max-w-sm">
+          <CutLinesChoice isSelected={cutLines} onChange={(on) => setCutLines(stock.key, on)} />
+        </div>
+      ) : null}
+      <div className="flex flex-wrap gap-2">
+        <Button
+          onPress={() => create.mutate()}
+          isPending={create.isPending}
+          isDisabled={
+            count === 0 ||
+            tooMany ||
+            choice.waiting ||
+            // The old list's ids, while the new one is on its way.
+            (some && preview.isPlaceholderData) ||
+            preview.isError ||
+            preview.isPending ||
+            own.isPending
+          }
+        >
+          <PrinterIcon className="size-5" />
+          {plural(count, { one: 'Print # label', other: 'Print # labels' })}
+        </Button>
+        <Link
+          to="/labels"
+          className="inline-flex min-h-11 items-center rounded-[10px] px-3 font-semibold text-ink underline-offset-2 outline-none hover:underline focus-visible:outline-2 focus-visible:outline-info"
+        >
+          <Trans>Back</Trans>
+        </Link>
       </div>
+      <p className="m-0 text-small text-ink-2">
+        {sheet ? (
+          <Trans>
+            Opens the print dialog at {stockTitle}, scale 100%. Afterwards Kept asks "Printed OK?"
+            and records the print date.
+          </Trans>
+        ) : (
+          <Trans>
+            Opens the print dialog: choose your label printer and this label size. Afterwards Kept
+            asks "Printed OK?" and records the print date.
+          </Trans>
+        )}
+      </p>
+    </div>
+  );
+
+  // Desktop (and no matchMedia): the original two columns, the preview beside the left column.
+  if (!phone) {
+    return (
+      <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,380px)] md:items-start md:gap-7">
+        <div className="grid min-w-0 content-start gap-5">
+          {head}
+          {actions}
+        </div>
+        <div className="grid min-w-0 content-start gap-2">{previewPane}</div>
+      </div>
+    );
+  }
+  // Phone: one column. What prints, stock and options, then the preview, then cut lines and Print.
+  return (
+    <div className="grid gap-5">
+      <div className="grid min-w-0 content-start gap-5">{head}</div>
+      <div className="grid min-w-0 content-start gap-2">{previewPane}</div>
+      {actions}
     </div>
   );
 }
