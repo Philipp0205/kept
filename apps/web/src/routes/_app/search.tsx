@@ -33,6 +33,9 @@ export const Route = createFileRoute('/_app/search')({
   component: SearchPage,
 });
 
+/** Hidden in this fork on purpose: sharing a list isn't a topic for now. `true` brings it back. */
+const SHOW_SHARE_SEARCH = false;
+
 function SearchPage() {
   const { t } = useLingui();
   const [list, setList] = useListState();
@@ -117,7 +120,7 @@ function SearchPage() {
       {searching ? (
         <>
           {/* 1.5 (D233): the list as a read-only link, for its location's owners and admins. */}
-          <ShareSearch list={list} />
+          {SHOW_SHARE_SEARCH ? <ShareSearch list={list} /> : null}
           <SearchResults params={params} onOpen={remember_} onSuggest={(q) => setList({ q })} />
         </>
       ) : (
