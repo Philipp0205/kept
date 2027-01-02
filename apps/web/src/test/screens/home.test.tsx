@@ -392,6 +392,44 @@ describe('Home', () => {
     );
   });
 
+  it('a location card lists its flags after the details, and has no flags row without any', async () => {
+    const none = { overdue: 0, due: 0, expiring: 0, lentOut: 0, uncertain: 0, lowStock: 0 };
+    await renderApp('/', {
+      setup: (m) => {
+        homeIs({
+          locations: [
+            { id: IDS.personal, thingCount: 9, unplacedCount: 0 },
+            { id: IDS.home, thingCount: 214, unplacedCount: 2 },
+            { id: IDS.garage, thingCount: 63, unplacedCount: 0 },
+          ],
+        })(m);
+        m.on('GET', p.homeOverview, () => ({
+          locations: [
+            { id: IDS.personal, places: 0, flags: none },
+            { id: IDS.home, places: 7, flags: { ...none, overdue: 3, lentOut: 1, lowStock: 4 } },
+            { id: IDS.garage, places: 5, flags: { ...none, due: 2 } },
+          ],
+          top: {},
+          insights: null,
+        }));
+      },
+    });
+    const cards = await section('Locations');
+    const card = (name: RegExp) => within(cards).getByRole('link', { name });
+    const flags = (name: RegExp) => card(name).querySelector('[data-flags]');
+    await waitFor(() => expect(card(/Home.*Apartment/)).toHaveTextContent('7 places'));
+    expect([...(flags(/Home.*Apartment/)?.children ?? [])].map((pill) => pill.textContent)).toEqual(
+      ['2 things need a place', '3 overdue', '1 lent out', '4 low'],
+    );
+    // Read after what the location holds, and part of the one link.
+    expect(card(/Home.*Apartment/)).toHaveTextContent(/7 places.*2 things need a place.*4 low$/);
+    expect(card(/Home.*Apartment/).querySelector('a, button')).toBeNull();
+    // A flag without anything unplaced still has its row.
+    expect(flags(/Garage/)).toHaveTextContent(/^2 due$/);
+    expect(card(/Personal/)).toHaveTextContent(/2 things$/);
+    expect(flags(/Personal/)).toBeNull();
+  });
+
   it('renders in Arabic, right to left, with Eastern digits', async () => {
     await renderApp('/', { locale: 'ar' });
     expect(await screen.findByText('تم ٣ من ٧')).toBeInTheDocument();
